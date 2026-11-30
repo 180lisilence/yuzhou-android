@@ -96,8 +96,15 @@ public class ChatActivity extends BaseActivity {
             return;
         }
         for (Store.Msg m : list) {
-            if ("user".equals(m.role)) addUserMessage(m.text, false);
-            else addAiMessage(m.text, false);
+            if ("user".equals(m.role)) {
+                if (m.text != null && m.text.startsWith("[图片]")) {
+                    addUserImage(m.text.substring(4), false);
+                } else {
+                    addUserMessage(m.text, false);
+                }
+            } else {
+                addAiMessage(m.text, false);
+            }
         }
     }
     /* ---------------- 顶部 ---------------- */
@@ -322,10 +329,72 @@ public class ChatActivity extends BaseActivity {
                 input.setSelection(input.getText().length());
             }
         } else if (req == REQ_IMAGE) {
-            input.setText("[图片] 请帮我描述这张图片的内容");
-            input.setSelection(input.getText().length());
-            toast("已选择图片（演示：当前仅发送文字占位）");
+            sendImage(data.getData());
         }
+    }
+
+    /** 把相册图片拷到本地缓存并作为气泡发出，点击可看大图 */
+    private void sendImage(android.net.Uri uri) {
+        if (uri == null) return;
+        try {
+            java.io.InputStream in = getContentResolver().openInputStream(uri);
+            final java.io.File dir = new java.io.File(getCacheDir(), "img");
+            if (!dir.exists()) dir.mkdirs();
+            final java.io.File f = new java.io.File(dir, "img_" + System.currentTimeMillis() + ".jpg");
+            java.io.FileOutputStream out = new java.io.FileOutputStream(f);
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+            out.flush();
+            out.close();
+            in.close();
+            addUserImage(f.getAbsolutePath(), true);
+            toast("图片已发送（当前接口为纯文本模型，图片保存在本地会话）");
+        } catch (Exception e) {
+            toast("读取图片失败：" + e.getMessage());
+        }
+    }
+
+    private void addUserImage(String path, boolean persist) {
+        LinearLayout row = Ui.row(this);
+        row.setGravity(Gravity.RIGHT);
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        rlp.topMargin = Ui.dp(this, 10);
+        row.setLayoutParams(rlp);
+
+        final java.io.File f = new java.io.File(path);
+        android.widget.ImageView iv = new android.widget.ImageView(this);
+        int size = Ui.dp(this, 160);
+        LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(size, size);
+        iv.setLayoutParams(ilp);
+        iv.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+        iv.setBackground(Ui.round(Ui.chipBg(this), Ui.dp(this, 12)));
+        try {
+            android.graphics.Bitmap bm = android.graphics.BitmapFactory.decodeFile(path);
+            if (bm != null) {
+                iv.setImageBitmap(android.graphics.Bitmap.createScaledBitmap(bm, size, size, true));
+            }
+        } catch (Throwable ignored) { }
+        iv.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { previewImage(path); }
+        });
+        row.addView(iv);
+        messages.addView(row);
+        if (persist) Store.addMessage(this, sid, "user", "[图片]" + path);
+        scrollBottom();
+    }
+
+    private void previewImage(String path) {
+        android.widget.ImageView big = new android.widget.ImageView(this);
+        big.setAdjustViewBounds(true);
+        big.setScaleType(android.widget.ImageView.ScaleType.FIT_CENTER);
+        big.setImageBitmap(android.graphics.BitmapFactory.decodeFile(path));
+        new AlertDialog.Builder(this)
+                .setTitle("图片预览")
+                .setView(big)
+                .setPositiveButton("关闭", null)
+                .show();
     }
     /* ---------------- 发送 / 流式 ---------------- */
 
@@ -604,8 +673,12 @@ public class ChatActivity extends BaseActivity {
     private void rebuildMessages(List<Store.Msg> all) {
         messages.removeAllViews();
         for (Store.Msg m : all) {
-            if ("user".equals(m.role)) addUserMessage(m.text, false);
-            else addAiMessage(m.text, false);
+            if ("user".equals(m.role)) {
+                if (m.text != null && m.text.startsWith("[图片]")) addUserImage(m.text.substring(4), false);
+                else addUserMessage(m.text, false);
+            } else {
+                addAiMessage(m.text, false);
+            }
         }
         scrollBottom();
     }
@@ -620,6 +693,17 @@ public class ChatActivity extends BaseActivity {
 
     static SpannableStringBuilder md(String s) {
         SpannableStringBuilder sb = new SpannableStringBuilder(s);
+        // 代码块 ``` ... ``` → 等宽字体 + 浅底色
+        int k2 = 0;
+        while (true) {
+            int a = sb.toString().indexOf("```", k2);
+            if (a < 0) break;
+            int b = sb.toString().indexOf("```", a + 3);
+            if (b < 0) break;
+            sb.setSpan(new android.text.style.TypefaceSpan("monospace"), a, b + 3, 0);
+            sb.setSpan(new BackgroundColorSpan(0x14303A54), a, b + 3, 0);
+            k2 = b + 3;
+        }
         int i = 0;
         while (true) {
             int a = sb.toString().indexOf("**", i);

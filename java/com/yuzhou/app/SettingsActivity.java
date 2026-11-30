@@ -75,18 +75,16 @@ public class SettingsActivity extends BaseActivity {
         tlp.bottomMargin = Ui.dp(this, 8);
         tip.setLayoutParams(tlp);
         page.addView(tip);
+        page.addView(entry("测试接口连通性", new View.OnClickListener() {
+            @Override public void onClick(View v) { testInterface(); }
+        }));
 
         page.addView(section("隐私与数据"));
         page.addView(toggleRow("匿名使用统计", Store.analytics(this), new OnToggle() {
             @Override public void onChanged(boolean v) { Store.setAnalytics(SettingsActivity.this, v); }
         }));
         page.addView(entry("清除本地缓存", new View.OnClickListener() {
-            @Override public void onClick(View v) {
-                getSharedPreferences("doubao.store", MODE_PRIVATE).edit()
-                        .remove("msgs_").apply();
-                getSharedPreferences("doubao", MODE_PRIVATE).edit().clear().apply();
-                toast("已清除缓存（登录态与消息已重置）");
-            }
+            @Override public void onClick(View v) { clearCacheDialog(); }
         }));
 
         page.addView(section("其他"));
@@ -139,6 +137,74 @@ public class SettingsActivity extends BaseActivity {
                         toast("已清除崩溃日志");
                     }
                 })
+                .show();
+    }
+
+    /** 连通性测试：请求 /models，看状态码和返回头 */
+    private void testInterface() {
+        final String base = Store.baseUrl(this);
+        final String key = Store.apiKey(this);
+        if (key.length() == 0) { toast("先填写 API Key 再测试"); return; }
+        toast("正在测试…");
+        new Thread(new Runnable() {
+            @Override public void run() {
+                String result;
+                try {
+                    java.net.URL u = new java.net.URL(base.replaceAll("/+$", "") + "/models");
+                    java.net.HttpURLConnection conn = (java.net.HttpURLConnection) u.openConnection();
+                    conn.setConnectTimeout(6000);
+                    conn.setReadTimeout(8000);
+                    conn.setRequestProperty("Authorization", "Bearer " + key);
+                    int code = conn.getResponseCode();
+                    java.io.InputStream in = code >= 200 && code < 300
+                            ? conn.getInputStream() : conn.getErrorStream();
+                    StringBuilder sb = new StringBuilder();
+                    if (in != null) {
+                        byte[] buf = new byte[2048];
+                        int n;
+                        while ((n = in.read(buf)) > 0 && sb.length() < 1200) {
+                            sb.append(new String(buf, 0, n, "UTF-8"));
+                        }
+                        in.close();
+                    }
+                    conn.disconnect();
+                    if (code >= 200 && code < 300) result = "连接成功（HTTP " + code + "）";
+                    else result = "失败 HTTP " + code + "\n" + sb.toString();
+                } catch (final Exception e) {
+                    result = "连接异常：" + e.getMessage();
+                }
+                final String r = result;
+                runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        new android.app.AlertDialog.Builder(SettingsActivity.this)
+                                .setTitle("接口测试")
+                                .setMessage(r)
+                                .setPositiveButton("知道了", null)
+                                .show();
+                    }
+                });
+            }
+        }).start();
+    }
+
+    /** 清缓存：只清消息 / 全清 */
+    private void clearCacheDialog() {
+        String[] ops = {"只清空所有会话消息", "全部重置（含登录态与设置）"};
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("清除本地缓存")
+                .setItems(ops, new android.content.DialogInterface.OnClickListener() {
+                    @Override public void onClick(android.content.DialogInterface d, int w) {
+                        if (w == 0) {
+                            Store.clearAllMessages(SettingsActivity.this);
+                            toast("已清空所有会话消息");
+                        } else {
+                            getSharedPreferences("doubao", MODE_PRIVATE).edit().clear().apply();
+                            getSharedPreferences("doubao.store", MODE_PRIVATE).edit().clear().apply();
+                            toast("已全部重置，重启应用生效");
+                        }
+                    }
+                })
+                .setNegativeButton("取消", null)
                 .show();
     }
 

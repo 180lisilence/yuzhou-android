@@ -73,6 +73,33 @@ public class MainActivity extends BaseActivity {
         });
         setContentView(root);
         Update.checkSilently(this);
+        showChangelogIfNeeded();
+    }
+
+    /** 升级后首次启动展示更新日志，同一版本只弹一次 */
+    private void showChangelogIfNeeded() {
+        int code = Update.localCode(this);
+        if (Store.shownChangelog(this) >= code) return;
+        Store.setShownChangelog(this, code);
+        String notes;
+        if (code >= 9) {
+            notes = "· 消息长按新增「重新生成」「删除这条」\n"
+                    + "· 接口失败可直接点气泡重试\n"
+                    + "· 主题支持跟随系统（浅色/深色三档）\n"
+                    + "· 启动静默检查更新，我的页显示「新」红点\n"
+                    + "· 下载支持断点续传与失败重试\n"
+                    + "· 崩溃日志可在设置页查看\n"
+                    + "· 智能体支持编辑与删除\n"
+                    + "· 图片可发出并点击看大图\n"
+                    + "· 接口连通性可一键测试";
+        } else {
+            return;
+        }
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("更新到 " + Update.localName(this))
+                .setMessage(notes)
+                .setPositiveButton("开始使用", null)
+                .show();
     }
 
     @Override
@@ -793,9 +820,19 @@ public class MainActivity extends BaseActivity {
         logout.setLayoutParams(lolp);
         logout.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) {
-                getSharedPreferences("doubao", MODE_PRIVATE).edit().putBoolean("logged", false).apply();
-                startActivity(new Intent(MainActivity.this, LoginActivity.class));
-                finish();
+                new android.app.AlertDialog.Builder(MainActivity.this)
+                        .setTitle("退出登录")
+                        .setMessage("退出后本地对话记录仍会保留，下次登录可继续查看。")
+                        .setPositiveButton("退出", new android.content.DialogInterface.OnClickListener() {
+                            @Override public void onClick(android.content.DialogInterface d, int w) {
+                                getSharedPreferences("doubao", MODE_PRIVATE).edit()
+                                        .putBoolean("logged", false).apply();
+                                startActivity(new Intent(MainActivity.this, LoginActivity.class));
+                                finish();
+                            }
+                        })
+                        .setNegativeButton("取消", null)
+                        .show();
             }
         });
         page.addView(logout);

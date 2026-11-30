@@ -247,6 +247,33 @@ public class Store {
         catch (Exception e) { return new JSONArray(); }
     }
 
+    public static void updateAgent(Context c, int index, String name, String persona) {
+        JSONArray arr = agents(c);
+        try {
+            org.json.JSONObject o = arr.getJSONObject(index);
+            o.put("name", name);
+            o.put("persona", persona);
+        } catch (Exception e) { return; }
+        p(c).edit().putString("agents", arr.toString()).apply();
+    }
+
+    public static void deleteAgent(Context c, int index) {
+        JSONArray arr = agents(c);
+        JSONArray out = new JSONArray();
+        for (int i = 0; i < arr.length(); i++) {
+            if (i != index) { try { out.put(arr.getJSONObject(i)); } catch (Exception ignored) { } }
+        }
+        p(c).edit().putString("agents", out.toString()).apply();
+    }
+
+    /** 清空所有会话消息，保留会话列表与设置 */
+    public static void clearAllMessages(Context c) {
+        List<Session> list = sessions(c);
+        android.content.SharedPreferences.Editor e = p(c).edit();
+        for (Session s : list) e.remove("msgs_" + s.id);
+        e.apply();
+    }
+
     /* ---------- 通知 ---------- */
 
     public static List<Notice> notices(Context c) {
@@ -390,8 +417,11 @@ public class Store {
         p(c).edit().remove("pendingCode").remove("pendingName").apply();
     }
 
-    /* ---------- 崩溃日志 ---------- */
+    /** 上次展示更新日志的版本号，用于升级后首启弹窗 */
+    public static int shownChangelog(Context c) { return p(c).getInt("shownChangelog", 0); }
+    public static void setShownChangelog(Context c, int v) { p(c).edit().putInt("shownChangelog", v).apply(); }
 
+    /* ---------- 崩溃日志 ---------- */
     public static void addCrash(Context c, String body) {
         String old = p(c).getString("crashLog", "");
         String all = body + "\n\n" + old;

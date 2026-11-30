@@ -152,7 +152,9 @@ public class PagesActivity extends BaseActivity {
         for (int i = 0; i < arr.length(); i++) {
             try {
                 org.json.JSONObject o = arr.getJSONObject(i);
+                final int idx = i;
                 final String name = o.optString("name");
+                final String persona0 = o.optString("persona");
                 LinearLayout card = card();
                 LinearLayout row = Ui.row(this);
                 AvatarView av = new AvatarView(this);
@@ -184,12 +186,82 @@ public class PagesActivity extends BaseActivity {
                         startActivity(i);
                     }
                 });
+                card.setOnLongClickListener(new View.OnLongClickListener() {
+                    @Override public boolean onLongClick(View v) {
+                        String[] ops = {"编辑名称与人设", "删除这个智能体"};
+                        new android.app.AlertDialog.Builder(PagesActivity.this)
+                                .setItems(ops, new android.content.DialogInterface.OnClickListener() {
+                                    @Override public void onClick(android.content.DialogInterface d, int w) {
+                                        if (w == 0) editAgentDialog(idx, name, persona0);
+                                        else confirmDeleteAgent(idx, name);
+                                    }
+                                }).show();
+                        return true;
+                    }
+                });
                 list.addView(card);
             } catch (Exception ignored) { }
         }
     }
 
     /* ---------- 通知 ---------- */
+
+    /** 编辑智能体：名称 + 人设，一个对话框里两行输入 */
+    private void editAgentDialog(final int idx, final String name, final String persona) {
+        LinearLayout box = Ui.column(this);
+        int p = Ui.dp(this, 18);
+        box.setPadding(p, Ui.dp(this, 8), p, 0);
+
+        final EditText nameInput = new EditText(this);
+        nameInput.setText(name);
+        nameInput.setTextColor(Ui.textMain(this));
+        nameInput.setHintTextColor(Ui.textHint(this));
+        nameInput.setTextSize(14);
+        nameInput.setSingleLine(true);
+        box.addView(nameInput);
+
+        final EditText personaInput = new EditText(this);
+        personaInput.setText(persona);
+        personaInput.setTextColor(Ui.textMain(this));
+        personaInput.setHintTextColor(Ui.textHint(this));
+        personaInput.setTextSize(13);
+        personaInput.setMinLines(3);
+        personaInput.setGravity(Gravity.TOP);
+        box.addView(personaInput);
+
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("编辑智能体")
+                .setView(box)
+                .setPositiveButton("保存", new android.content.DialogInterface.OnClickListener() {
+                    @Override public void onClick(android.content.DialogInterface d, int w) {
+                        String n = nameInput.getText().toString().trim();
+                        String per = personaInput.getText().toString().trim();
+                        if (n.length() == 0) { toast("名称不能为空"); return; }
+                        Store.updateAgent(PagesActivity.this, idx, n, per);
+                        toast("已保存");
+                        list.removeAllViews();
+                        fillAgents();
+                    }
+                })
+                .setNegativeButton("取消", null)
+                .show();
+    }
+
+    private void confirmDeleteAgent(final int idx, final String name) {
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("删除智能体")
+                .setMessage("确定删除「" + name + "」吗？已存在的会话不会被删除。")
+                .setPositiveButton("删除", new android.content.DialogInterface.OnClickListener() {
+                    @Override public void onClick(android.content.DialogInterface d, int w) {
+                        Store.deleteAgent(PagesActivity.this, idx);
+                        toast("已删除");
+                        list.removeAllViews();
+                        fillAgents();
+                    }
+                })
+                .setNegativeButton("取消", null)
+                .show();
+    }
 
     private void fillNotices() {
         TextView mark = Ui.text(this, "全部标记为已读", 12, Ui.BRAND, false);
@@ -331,6 +403,7 @@ public class PagesActivity extends BaseActivity {
         list.addView(histTitle);
 
         String[][] changelog = {
+                {"1.9.0", "图片发送与大图预览 · 智能体编辑/删除 · 接口连通性测试 · 升级后更新日志 · 清缓存分级 · 退出确认"},
                 {"1.8.0", "消息删除 / 重新生成 / 失败重试 · 主题跟随系统 · 更新红点与断点续传 · 崩溃日志"},
                 {"1.7.0", "包名迁移为 com.yuzhou.app · 自有服务器更新通道"},
                 {"1.6.0", "品牌改名为「语舟」· 更新服务器切到 8081"},
