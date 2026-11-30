@@ -1,4 +1,4 @@
-package com.doubao.clone;
+package com.yuzhou.app;
 
 import android.app.Activity;
 import android.content.Intent;

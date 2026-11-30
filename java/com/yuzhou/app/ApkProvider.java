@@ -1,4 +1,4 @@
-package com.doubao.clone;
+package com.yuzhou.app;
 
 import android.content.ContentProvider;
 import android.content.ContentValues;
@@ -14,7 +14,7 @@ import java.io.File;
 /** 只做一件事：把 cache/apk 目录里的安装包以 content:// 形式交给系统安装器 */
 public class ApkProvider extends ContentProvider {
 
-    public static final String AUTHORITY = "com.doubao.clone.apk";
+    public static final String AUTHORITY = "com.yuzhou.app.apk";
 
     private File fileOf(Uri uri) {
         String name = uri.getLastPathSegment();

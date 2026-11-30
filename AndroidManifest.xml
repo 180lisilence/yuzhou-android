@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
-    package="com.doubao.clone"
+    package="com.yuzhou.app"
     android:versionCode="1"
     android:versionName="1.0.0">
 
@@ -39,7 +39,7 @@
         <activity android:name=".AgentDetailActivity" android:exported="false" />
         <provider
             android:name=".ApkProvider"
-            android:authorities="com.doubao.clone.apk"
+            android:authorities="com.yuzhou.app.apk"
             android:exported="false"
             android:grantUriPermissions="true" />
     </application>

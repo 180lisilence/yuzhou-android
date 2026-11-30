@@ -1,10 +1,10 @@
 {
   "versionCode": 7,
   "versionName": "1.6.0",
-  "url": "https://raw.githubusercontent.com/180lisilence/yuzhou-android/main/apk/yuzhou-1.6.0.apk",
+  "url": "http://59.110.105.227/yuzhou/yuzhou-1.6.0.apk",
   "size": 83778,
-  "md5": "a3bc9366fa7229e6fac69c7a69725dc1",
-  "notes": "语舟 1.6.0：包名改为 com.yuzhou.app，独立应用",
+  "md5": "71d1cf4108924559f2e50a76141ddae5",
+  "notes": "语舟 1.6.0：独立包名 com.yuzhou.app，更新走自有服务器",
   "force": false,
-  "time": "2026-11-30 23:45:00"
+  "time": "2026-11-30 23:48:00"
 }

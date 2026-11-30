@@ -1,4 +1,4 @@
-package com.doubao.clone;
+package com.yuzhou.app;
 
 import android.app.Activity;
 import android.app.AlertDialog;
@@ -28,6 +28,7 @@ public class Update {
 
     /** 版本清单地址，可被设置页覆盖 */
     public static final String[] DEFAULT_MANIFESTS = {
+            "http://59.110.105.227/yuzhou/version.json",
             "https://cdn.jsdelivr.net/gh/180lisilence/yuzhou-android@main/version.json",
             "https://raw.githubusercontent.com/180lisilence/yuzhou-android/main/version.json",
             "http://192.168.137.1:8090/version.json"
@@ -257,7 +258,7 @@ public class Update {
                 act.startActivity(s);
                 return;
             }
-            String authority = "com.doubao.clone.apk";
+            String authority = "com.yuzhou.app.apk";
             Uri uri = Uri.parse("content://" + authority + "/" + apk.getName());
             Intent i = new Intent(Intent.ACTION_VIEW);
             i.setDataAndType(uri, "application/vnd.android.package-archive");

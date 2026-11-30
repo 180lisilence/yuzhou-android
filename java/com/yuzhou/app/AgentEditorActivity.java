@@ -1,4 +1,4 @@
-package com.doubao.clone;
+package com.yuzhou.app;
 
 import android.os.Bundle;
 import android.view.Gravity;

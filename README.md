@@ -1,21 +1,21 @@
 # 语舟 (Yuzhou)
 
-仿豆包风格的 Android 原生客户端：纯 Java + framework API，无第三方依赖，手工 aapt2/javac/d8/apksigner 构建。
+Android 原生客户端（纯 Java + framework API，无第三方依赖，手工 aapt2/javac/d8/apksigner 构建）。
 
-## 功能
-- 对话列表 / 聊天流式回复 / 搜索 / 智能体编辑 / 深色模式 / 启动页与登录页
-- 应用内自更新：拉 version.json → 比 versionCode → 下载 → 校验 MD5 → 拉起系统安装器
+- 包名：`com.yuzhou.app`　显示名：语舟
+- 应用内更新：拉 version.json → 比 versionCode → 下载 → 校验 MD5 → 拉起系统安装器
 
-## 更新链路
-- 清单：`https://raw.githubusercontent.com/180lisilence/yuzhou-android/main/version.json`（备用 jsDelivr CDN）
-- APK：`apk/yuzhou-x.y.z.apk` 直链 raw
-- 发布步骤：改 `version.properties` → `build.ps1` → 把新 apk 放 `apk/` → 写 `version.json` → commit & push
+## 更新托管
+1. 自有服务器（主）：`http://59.110.105.227/yuzhou/version.json`
+2. jsDelivr CDN（备）：`https://cdn.jsdelivr.net/gh/180lisilence/yuzhou-android@main/version.json`
+3. GitHub raw（备）：`https://raw.githubusercontent.com/180lisilence/yuzhou-android/main/version.json`
+
+服务器部署：`server/install.sh` + `server/nginx-yuzhou.conf`
 
 ## 构建
 - Windows：`build.ps1`（读 `version.properties` 注入版本号）
 - Linux/macOS：`build.sh`（需 build-tools + platform android-35）
 
 ## 版本
-- 1.5.0 (versionCode 6)：公网 CDN 更新通道验证
-- 1.4.0 (versionCode 5)：更新通道切公网
-- 1.3.0 (versionCode 4)：品牌更名 豆包 → 语舟
+- 1.6.0 (code 7)：独立包名 com.yuzhou.app，更新走自有服务器
+- 1.3.0 / 1.4.0 / 1.5.0：旧包名 com.doubao.clone（品牌更名与公网通道验证）
