@@ -1,10 +1,10 @@
 {
-  "versionCode": 6,
-  "versionName": "1.5.0",
-  "url": "https://raw.githubusercontent.com/180lisilence/yuzhou-android/main/apk/yuzhou-1.5.0.apk",
+  "versionCode": 7,
+  "versionName": "1.6.0",
+  "url": "https://raw.githubusercontent.com/180lisilence/yuzhou-android/main/apk/yuzhou-1.6.0.apk",
   "size": 83778,
-  "md5": "a61d985ebea3722f03e107f7a463c5d0",
-  "notes": "语舟 1.5.0：公网 CDN 更新通道验证版",
+  "md5": "a3bc9366fa7229e6fac69c7a69725dc1",
+  "notes": "语舟 1.6.0：包名改为 com.yuzhou.app，独立应用",
   "force": false,
-  "time": "2026-11-30 23:42:00"
+  "time": "2026-11-30 23:45:00"
 }
