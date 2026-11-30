@@ -28,8 +28,9 @@ public class Update {
 
     /** 版本清单地址，可被设置页覆盖 */
     public static final String[] DEFAULT_MANIFESTS = {
-            "http://192.168.137.1:8090/version.json",
-            "http://127.0.0.1:8090/version.json"
+            "https://cdn.jsdelivr.net/gh/180lisilence/yuzhou-android@main/version.json",
+            "https://raw.githubusercontent.com/180lisilence/yuzhou-android/main/version.json",
+            "http://192.168.137.1:8090/version.json"
     };
 
     private static final Handler UI = new Handler(Looper.getMainLooper());

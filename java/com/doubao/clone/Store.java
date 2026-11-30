@@ -47,6 +47,7 @@ public class Store {
                 Session s = new Session();
                 s.id = o.optString("id");
                 s.name = o.optString("name");
+                if ("豆包".equals(s.name)) s.name = "语舟"; // 老数据品牌迁移
                 s.desc = o.optString("desc");
                 s.time = o.optString("time", "刚刚");
                 s.pinned = o.optBoolean("pinned");
