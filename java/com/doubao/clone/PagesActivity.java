@@ -1,0 +1,388 @@
+package com.doubao.clone;
+
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.content.Intent;
+import android.graphics.Typeface;
+import android.os.Bundle;
+import android.text.InputType;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+
+import org.json.JSONArray;
+
+/** 通用功能页：收藏 / 创作记录 / 我的智能体 / 通知 / 帮助 / 关于 / 用量 / 反馈 */
+public class PagesActivity extends BaseActivity {
+
+    private LinearLayout list;
+    private String mode = "about";
+
+    @Override
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        mode = getIntent().getStringExtra("mode");
+        if (mode == null) mode = "about";
+
+        LinearLayout root = Ui.column(this);
+        root.setBackgroundColor(Ui.pageBg(this));
+        root.setPadding(0, 0, 0, Ui.navBarHeight(this));
+        root.addView(backBar(title()));
+
+        ScrollView scroll = new ScrollView(this);
+        list = Ui.column(this);
+        list.setPadding(Ui.dp(this, 14), Ui.dp(this, 12), Ui.dp(this, 14), Ui.dp(this, 30));
+        scroll.addView(list);
+        root.addView(scroll, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+        setContentView(root);
+
+        fill();
+    }
+
+    private String title() {
+        switch (mode) {
+            case "favorites": return "我的收藏";
+            case "records": return "创作记录";
+            case "agents": return "我的智能体";
+            case "notices": return "通知";
+            case "help": return "帮助中心";
+            case "usage": return "用量与额度";
+            case "feedback": return "意见反馈";
+            default: return "关于语舟";
+        }
+    }
+
+    private void fill() {
+        if ("favorites".equals(mode)) fillFavorites();
+        else if ("records".equals(mode)) fillRecords();
+        else if ("agents".equals(mode)) fillAgents();
+        else if ("notices".equals(mode)) fillNotices();
+        else if ("help".equals(mode)) fillHelp();
+        else if ("usage".equals(mode)) fillUsage();
+        else if ("feedback".equals(mode)) fillFeedback();
+        else fillAbout();
+    }
+
+    /* ---------- 收藏 ---------- */
+
+    private void fillFavorites() {
+        JSONArray arr = Store.favorites(this);
+        if (arr.length() == 0) { empty("还没有收藏，长按消息即可收藏"); return; }
+        for (int i = arr.length() - 1; i >= 0; i--) {
+            final int idx = i;
+            final String text = arr.optString(i);
+            LinearLayout card = card();
+            TextView t = Ui.text(this, text, 13, Ui.textMain(this), false);
+            card.addView(t);
+            TextView meta = Ui.text(this, "点击复制 · 长按删除", 11, Ui.textHint(this), false);
+            LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            mlp.topMargin = Ui.dp(this, 8);
+            meta.setLayoutParams(mlp);
+            card.addView(meta);
+            card.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                    cm.setPrimaryClip(ClipData.newPlainText("fav", text));
+                    toast("已复制到剪贴板");
+                }
+            });
+            card.setOnLongClickListener(new View.OnLongClickListener() {
+                @Override public boolean onLongClick(View v) {
+                    Store.removeFavorite(PagesActivity.this, idx);
+                    toast("已删除收藏");
+                    list.removeAllViews();
+                    fillFavorites();
+                    return true;
+                }
+            });
+            list.addView(card);
+        }
+    }
+
+    /* ---------- 创作记录 ---------- */
+
+    private void fillRecords() {
+        JSONArray arr = Store.records(this);
+        if (arr.length() == 0) { empty("还没有创作记录，去「创建」里试试 AI 生图 / 帮我写作"); return; }
+        for (int i = arr.length() - 1; i >= 0; i--) {
+            try {
+                org.json.JSONObject o = arr.getJSONObject(i);
+                LinearLayout card = card();
+                TextView t = Ui.text(this, o.optString("title"), 14, Ui.textMain(this), true);
+                card.addView(t);
+                TextView body = Ui.text(this, o.optString("body"), 12, Ui.textSub(this), false);
+                LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                blp.topMargin = Ui.dp(this, 6);
+                body.setLayoutParams(blp);
+                card.addView(body);
+                TextView time = Ui.text(this, o.optString("time"), 11, Ui.textHint(this), false);
+                LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                tlp.topMargin = Ui.dp(this, 6);
+                time.setLayoutParams(tlp);
+                card.addView(time);
+                list.addView(card);
+            } catch (Exception ignored) { }
+        }
+    }
+
+    /* ---------- 我的智能体 ---------- */
+
+    private void fillAgents() {
+        LinearLayout add = card();
+        TextView addT = Ui.text(this, "＋ 创建我的智能体", 14, Ui.BRAND, true);
+        add.setGravity(Gravity.CENTER);
+        add.addView(addT);
+        add.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                startActivity(new Intent(PagesActivity.this, AgentEditorActivity.class));
+            }
+        });
+        list.addView(add);
+
+        JSONArray arr = Store.agents(this);
+        if (arr.length() == 0) { empty("还没有自建智能体"); return; }
+        for (int i = 0; i < arr.length(); i++) {
+            try {
+                org.json.JSONObject o = arr.getJSONObject(i);
+                final String name = o.optString("name");
+                LinearLayout card = card();
+                LinearLayout row = Ui.row(this);
+                AvatarView av = new AvatarView(this);
+                av.setLayoutParams(new LinearLayout.LayoutParams(Ui.dp(this, 40), Ui.dp(this, 40)));
+                av.config(name, 1, Ui.BRAND, 0xFF7E93FF);
+                row.addView(av);
+                TextView t = Ui.text(this, name, 14, Ui.textMain(this), true);
+                LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0,
+                        LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+                tlp.leftMargin = Ui.dp(this, 10);
+                t.setLayoutParams(tlp);
+                row.addView(t);
+                TextView go = Ui.text(this, "对话 ›", 12, Ui.BRAND, false);
+                row.addView(go);
+                card.addView(row);
+                TextView persona = Ui.text(this, o.optString("persona"), 11, Ui.textSub(this), false);
+                LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                plp.topMargin = Ui.dp(this, 8);
+                persona.setMaxLines(2);
+                persona.setLayoutParams(plp);
+                card.addView(persona);
+                card.setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View v) {
+                        Store.Session s = Store.addSession(PagesActivity.this, name, "自建智能体", Ui.BRAND);
+                        Intent i = new Intent(PagesActivity.this, ChatActivity.class);
+                        i.putExtra("name", name);
+                        i.putExtra("sid", s.id);
+                        startActivity(i);
+                    }
+                });
+                list.addView(card);
+            } catch (Exception ignored) { }
+        }
+    }
+
+    /* ---------- 通知 ---------- */
+
+    private void fillNotices() {
+        TextView mark = Ui.text(this, "全部标记为已读", 12, Ui.BRAND, false);
+        mark.setGravity(Gravity.RIGHT);
+        mark.setPadding(0, 0, Ui.dp(this, 6), Ui.dp(this, 6));
+        mark.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                Store.markNoticesRead(PagesActivity.this);
+                toast("已全部标记为已读");
+                recreate();
+            }
+        });
+        list.addView(mark);
+
+        for (Store.Notice n : Store.notices(this)) {
+            LinearLayout card = card();
+            LinearLayout row = Ui.row(this);
+            View dot = new View(this);
+            dot.setBackground(Ui.round(n.read ? 0xFFD8DCE6 : Ui.BRAND, Ui.dp(this, 5)));
+            LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(
+                    Ui.dp(this, 10), Ui.dp(this, 10));
+            dlp.rightMargin = Ui.dp(this, 8);
+            dot.setLayoutParams(dlp);
+            row.addView(dot);
+            TextView t = Ui.text(this, n.title, 14, Ui.textMain(this), true);
+            row.addView(t);
+            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            row.setLayoutParams(rlp);
+            card.addView(row);
+            TextView body = Ui.text(this, n.body, 12, Ui.textSub(this), false);
+            LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            blp.topMargin = Ui.dp(this, 6);
+            body.setLayoutParams(blp);
+            card.addView(body);
+            TextView time = Ui.text(this, n.time, 11, Ui.textHint(this), false);
+            LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            tlp.topMargin = Ui.dp(this, 6);
+            time.setLayoutParams(tlp);
+            card.addView(time);
+            list.addView(card);
+        }
+    }
+
+    /* ---------- 帮助 / 关于 / 用量 ---------- */
+
+    private void fillHelp() {
+        String[][] qa = {
+                {"怎么换成真模型？", "打开「我的 → 设置 → 模型接口」，填 Base URL、Model、API Key（任意 OpenAI 兼容服务），回聊天页即可流式输出。"},
+                {"没有网络能用吗？", "可以，未配置接口时使用本地预设回复，界面与交互全部可用。"},
+                {"消息会丢吗？", "会话与消息存在本机 SharedPreferences，卸载或清缓存会清空。"},
+                {"怎么导出内容？", "长按消息可复制；收藏的内容在「我的收藏」里可再次复制。"},
+                {"深色模式在哪里开？", "设置页第一项，切换后立即生效。"},
+        };
+        for (String[] pair : qa) {
+            LinearLayout card = card();
+            TextView q = Ui.text(this, pair[0], 14, Ui.textMain(this), true);
+            card.addView(q);
+            TextView a = Ui.text(this, pair[1], 12, Ui.textSub(this), false);
+            LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            alp.topMargin = Ui.dp(this, 6);
+            a.setLayoutParams(alp);
+            card.addView(a);
+            list.addView(card);
+        }
+    }
+
+    private void fillUsage() {
+        int tokens = Store.usedTokens(this);
+        LinearLayout card = card();
+        card.addView(Ui.text(this, "本月已用", 13, Ui.textSub(this), false));
+        TextView big = Ui.text(this, String.valueOf(tokens), 26, Ui.textMain(this), true);
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        blp.topMargin = Ui.dp(this, 6);
+        big.setLayoutParams(blp);
+        card.addView(big);
+        TextView unit = Ui.text(this, "字符（本地估算）· 额度 100,000", 11, Ui.textHint(this), false);
+        card.addView(unit);
+        list.addView(card);
+
+        LinearLayout card2 = card();
+        card2.addView(Ui.text(this, "当前套餐", 13, Ui.textSub(this), false));
+        card2.addView(Ui.text(this, "免费版 · 本地演示", 15, Ui.textMain(this), true));
+        list.addView(card2);
+
+        LinearLayout card3 = card();
+        card3.setGravity(Gravity.CENTER);
+        card3.addView(Ui.text(this, "查看会员权益（演示占位）", 13, Ui.BRAND, true));
+        list.addView(card3);
+    }
+
+    private void fillAbout() {
+        LinearLayout card = card();
+        AvatarView av = new AvatarView(this);
+        av.setLayoutParams(new LinearLayout.LayoutParams(Ui.dp(this, 64), Ui.dp(this, 64)));
+        av.config("语舟", 0, Ui.BRAND, 0xFF7E93FF);
+        LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(
+                Ui.dp(this, 64), Ui.dp(this, 64));
+        alp.gravity = Gravity.CENTER_HORIZONTAL;
+        av.setLayoutParams(alp);
+        card.addView(av);
+        TextView name = Ui.text(this, "语舟", 16, Ui.textMain(this), true);
+        name.setGravity(Gravity.CENTER_HORIZONTAL);
+        LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        nlp.topMargin = Ui.dp(this, 10);
+        name.setLayoutParams(nlp);
+        card.addView(name);
+        TextView ver = Ui.text(this, "版本 1.1.0 · 原生 Android", 12, Ui.textSub(this), false);
+        ver.setGravity(Gravity.CENTER_HORIZONTAL);
+        card.addView(ver);
+        list.addView(card);
+
+        String[][] rows = {
+                {"用户协议", "演示版：仅用于界面与交互学习"},
+                {"隐私政策", "本应用不采集通讯录/位置；数据默认留在本机"},
+                {"开源许可", "Android framework API + 自绘矢量图标"},
+        };
+        for (String[] r : rows) {
+            LinearLayout c = card();
+            c.addView(Ui.text(this, r[0], 14, Ui.textMain(this), true));
+            c.addView(Ui.text(this, r[1], 12, Ui.textSub(this), false));
+            list.addView(c);
+        }
+    }
+
+    /* ---------- 反馈 ---------- */
+
+    private void fillFeedback() {
+        LinearLayout card = card();
+        card.addView(Ui.text(this, "问题描述", 13, Ui.textSub(this), false));
+        final EditText e = new EditText(this);
+        e.setHint("说说遇到什么问题、希望加什么功能…");
+        e.setHintTextColor(Ui.textHint(this));
+        e.setTextColor(Ui.textMain(this));
+        e.setMinLines(4);
+        e.setGravity(Gravity.TOP);
+        e.setBackground(null);
+        e.setTextSize(13);
+        card.addView(e);
+        list.addView(card);
+
+        final EditText contact = new EditText(this);
+        contact.setHint("联系方式（选填）");
+        contact.setHintTextColor(Ui.textHint(this));
+        contact.setTextColor(Ui.textMain(this));
+        contact.setSingleLine(true);
+        contact.setInputType(InputType.TYPE_CLASS_TEXT);
+        contact.setBackground(null);
+        contact.setTextSize(13);
+        LinearLayout card2 = card();
+        card2.addView(contact);
+        list.addView(card2);
+
+        LinearLayout submit = card();
+        submit.setGravity(Gravity.CENTER);
+        TextView st = Ui.text(this, "提交反馈", 14, 0xFFFFFFFF, true);
+        submit.setBackground(Ui.gradient(Ui.BRAND, Ui.BRAND_DEEP, Ui.dp(this, 14)));
+        submit.addView(st);
+        submit.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                String text = e.getText().toString().trim();
+                if (text.length() < 5) { toast("描述太短了，再多写几句吧"); return; }
+                Store.addRecord(PagesActivity.this, "反馈：" + text.substring(0, Math.min(14, text.length())), text);
+                toast("已提交，感谢反馈（本地保存）");
+                finish();
+            }
+        });
+        list.addView(submit);
+    }
+
+    /* ---------- 复用 ---------- */
+
+    private LinearLayout card() {
+        LinearLayout c = Ui.column(this);
+        c.setBackground(Ui.card(this, 14));
+        Ui.elevate(c, this, 1f);
+        c.setPadding(Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.bottomMargin = Ui.dp(this, 10);
+        c.setLayoutParams(lp);
+        return c;
+    }
+
+    private void empty(String text) {
+        TextView t = Ui.text(this, text, 13, Ui.textHint(this), false);
+        t.setGravity(Gravity.CENTER);
+        t.setPadding(0, Ui.dp(this, 40), 0, 0);
+        list.addView(t);
+    }
+}

@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">语舟</string>
+    <string name="slogan">你的 AI 朋友，随时都在</string>
+    <string name="chat_hint">发消息或按住说话…</string>
+    <string name="ai_note">内容由 AI 生成</string>
+    <string name="login_title">登录</string>
+    <string name="login_sub">登录后可同步你的对话记录</string>
+    <string name="agree">我已阅读并同意《用户协议》和《隐私政策》</string>
+    <string name="one_key_login">本机号码一键登录</string>
+</resources>

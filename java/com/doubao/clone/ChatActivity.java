@@ -1,0 +1,608 @@
+package com.doubao.clone;
+
+import android.app.AlertDialog;
+import android.content.ClipData;
+import android.content.ClipboardManager;
+import android.content.Context;
+import android.content.Intent;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.speech.RecognizerIntent;
+import android.speech.tts.TextToSpeech;
+import android.text.Editable;
+import android.text.SpannableStringBuilder;
+import android.text.TextWatcher;
+import android.text.style.BackgroundColorSpan;
+import android.text.style.StyleSpan;
+import android.view.Gravity;
+import android.view.View;
+import android.view.inputmethod.InputMethodManager;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.HorizontalScrollView;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/** 聊天页：历史持久化 / 流式模型 / 停止生成 / 长按菜单 / 朗读 / 语音输入 / 图片输入 */
+public class ChatActivity extends BaseActivity {
+
+    private LinearLayout messages;
+    private ScrollView scroll;
+    private EditText input;
+    private TextView sendBtn;
+    private String agentName = "语舟";
+    private String sid = "s1";
+
+    private final Handler ui = new Handler(Looper.getMainLooper());
+    private final Llm llm = new Llm();
+    private TextToSpeech tts;
+    private boolean generating = false;
+    private TextView typingView;
+    private Runnable typingTick;
+
+    private static final int REQ_VOICE = 1001;
+    private static final int REQ_IMAGE = 1002;
+
+    @Override
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        agentName = getIntent().getStringExtra("name");
+        if (agentName == null) agentName = "语舟";
+        sid = getIntent().getStringExtra("sid");
+        if (sid == null) sid = "s1";
+
+        LinearLayout root = Ui.column(this);
+        root.setBackgroundColor(Ui.pageBg(this));
+        root.setPadding(0, 0, 0, Ui.navBarHeight(this));
+
+        root.addView(buildHeader());
+        root.addView(buildMessages(), new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+        root.addView(buildQuickChips());
+        root.addView(buildInputBar());
+
+        setContentView(root);
+        loadHistory();
+
+        String prompt = getIntent().getStringExtra("prompt");
+        if (prompt != null && prompt.length() > 0) {
+            input.setText(prompt);
+            input.setSelection(prompt.length());
+        }
+
+        tts = new TextToSpeech(this, new TextToSpeech.OnInitListener() {
+            @Override public void onInit(int status) { }
+        });
+    }
+
+    private void loadHistory() {
+        List<Store.Msg> list = Store.messages(this, sid);
+        if (list.isEmpty()) {
+            if ("语舟".equals(agentName)) {
+                addAiMessage("你好，我是你的 AI 朋友语舟！希望我能帮到你。\n你可以试着问我：\n· 宇宙是怎么诞生的？\n· 介绍一下第一次世界大战\n· 推荐几本值得读的书", false);
+            } else {
+                addAiMessage("你好，我是" + agentName + "，很高兴见到你！\n你可以直接把问题发给我，我来帮你。", false);
+            }
+            return;
+        }
+        for (Store.Msg m : list) {
+            if ("user".equals(m.role)) addUserMessage(m.text, false);
+            else addAiMessage(m.text, false);
+        }
+    }
+    /* ---------------- 顶部 ---------------- */
+
+    private View buildHeader() {
+        LinearLayout header = Ui.row(this);
+        header.setBackgroundColor(Ui.cardBg(this));
+        header.setPadding(Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10), Ui.dp(this, 10));
+        Ui.elevate(header, this, 2f);
+
+        ImageView back = Ui.icon(this, R.drawable.ic_back, 22);
+        back.setLayoutParams(new LinearLayout.LayoutParams(Ui.dp(this, 34), Ui.dp(this, 34)));
+        back.setContentDescription("返回");
+        back.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { finish(); }
+        });
+        header.addView(back);
+
+        FrameLayout avWrap = new FrameLayout(this);
+        LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(Ui.dp(this, 36), Ui.dp(this, 36));
+        alp.leftMargin = Ui.dp(this, 4);
+        avWrap.setLayoutParams(alp);
+        AvatarView av = new AvatarView(this);
+        av.setLayoutParams(new FrameLayout.LayoutParams(Ui.dp(this, 34), Ui.dp(this, 34)));
+        av.config(agentName, 0, Ui.BRAND, 0xFF7E93FF);
+        avWrap.addView(av);
+        header.addView(avWrap);
+
+        LinearLayout names = Ui.column(this);
+        LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        nlp.leftMargin = Ui.dp(this, 9);
+        names.setLayoutParams(nlp);
+        names.addView(Ui.text(this, agentName, 15, Ui.textMain(this), true));
+        TextView sub = Ui.text(this, "内容由 AI 生成", 11, Ui.textHint(this), false);
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        slp.topMargin = Ui.dp(this, 2);
+        sub.setLayoutParams(slp);
+        names.addView(sub);
+        header.addView(names);
+
+        ImageView phone = Ui.icon(this, R.drawable.ic_phone, 21);
+        phone.setContentDescription("语音通话");
+        phone.setLayoutParams(new LinearLayout.LayoutParams(Ui.dp(this, 32), Ui.dp(this, 32)));
+        header.addView(phone);
+        ImageView speaker = Ui.icon(this, R.drawable.ic_speaker, 21);
+        speaker.setContentDescription("朗读对话");
+        speaker.setLayoutParams(new LinearLayout.LayoutParams(Ui.dp(this, 32), Ui.dp(this, 32)));
+        header.addView(speaker);
+
+        phone.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { toast("语音通话为演示占位，可用下方语音输入"); }
+        });
+        speaker.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { readLast(); }
+        });
+        return header;
+    }
+
+    /* ---------------- 消息区 ---------------- */
+
+    private View buildMessages() {
+        scroll = new ScrollView(this);
+        scroll.setBackgroundColor(Ui.pageBg(this));
+        messages = Ui.column(this);
+        messages.setPadding(Ui.dp(this, 14), Ui.dp(this, 12), Ui.dp(this, 14), Ui.dp(this, 16));
+        scroll.addView(messages);
+        return scroll;
+    }
+
+    private View buildQuickChips() {
+        HorizontalScrollView hsv = new HorizontalScrollView(this);
+        hsv.setHorizontalScrollBarEnabled(false);
+        hsv.setBackgroundColor(Ui.pageBg(this));
+        LinearLayout row = Ui.row(this);
+        row.setPadding(Ui.dp(this, 12), Ui.dp(this, 4), Ui.dp(this, 12), Ui.dp(this, 8));
+        final String[] chips = {"快速", "帮我写作", "打电话", "AI 创作", "同声传译"};
+        final String[] seeds = {"帮我总结一下今天的新闻", "帮我写一段产品介绍文案",
+                "", "帮我写一首关于秋天的短诗", "帮我把这句话翻译成英文：今天天气很好"};
+        for (int i = 0; i < chips.length; i++) {
+            TextView chip = Ui.text(this, chips[i], 12, Ui.textMain(this), false);
+            chip.setBackground(Ui.card(this, 15));
+            chip.setPadding(Ui.dp(this, 13), Ui.dp(this, 7), Ui.dp(this, 13), Ui.dp(this, 7));
+            Ui.elevate(chip, this, 1f);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            lp.rightMargin = Ui.dp(this, 8);
+            chip.setLayoutParams(lp);
+            final int idx = i;
+            chip.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    if (idx == 2) { toast("语音通话为演示占位"); return; }
+                    String seed = seeds[idx];
+                    if (seed.length() > 0) {
+                        input.setText(seed);
+                        input.setSelection(seed.length());
+                    } else {
+                        toast("该功能为演示占位");
+                    }
+                }
+            });
+            row.addView(chip);
+        }
+        hsv.addView(row);
+        return hsv;
+    }
+    private View buildInputBar() {
+        LinearLayout bar = Ui.row(this);
+        bar.setBackgroundColor(Ui.cardBg(this));
+        bar.setPadding(Ui.dp(this, 12), Ui.dp(this, 10), Ui.dp(this, 12), Ui.dp(this, 10));
+        Ui.elevate(bar, this, 4f);
+
+        LinearLayout pill = Ui.row(this);
+        GradientDrawable pillBg = Ui.round(Ui.chipBg(this), Ui.dp(this, 22));
+        pillBg.setStroke(Ui.dp(this, 1), Ui.cardLine(this));
+        pill.setBackground(pillBg);
+        pill.setPadding(Ui.dp(this, 10), Ui.dp(this, 4), Ui.dp(this, 6), Ui.dp(this, 4));
+        pill.setLayoutParams(new LinearLayout.LayoutParams(0, Ui.dp(this, 44), 1f));
+
+        ImageView cam = Ui.icon(this, R.drawable.ic_camera, 20);
+        cam.setContentDescription("发图片");
+        cam.setLayoutParams(new LinearLayout.LayoutParams(Ui.dp(this, 26), Ui.dp(this, 40)));
+        cam.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { pickImage(); }
+        });
+        pill.addView(cam);
+
+        input = new EditText(this);
+        input.setHint("发消息或按住说话…");
+        input.setHintTextColor(Ui.textHint(this));
+        input.setTextSize(14);
+        input.setTextColor(Ui.textMain(this));
+        input.setBackground(null);
+        input.setSingleLine(false);
+        input.setMaxLines(4);
+        input.setPadding(Ui.dp(this, 8), 0, Ui.dp(this, 6), 0);
+        LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        ilp.gravity = Gravity.CENTER_VERTICAL;
+        input.setLayoutParams(ilp);
+        pill.addView(input);
+
+        ImageView mic = Ui.icon(this, R.drawable.ic_mic, 20);
+        mic.setContentDescription("语音输入");
+        mic.setLayoutParams(new LinearLayout.LayoutParams(Ui.dp(this, 28), Ui.dp(this, 40)));
+        mic.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { startVoice(); }
+        });
+        pill.addView(mic);
+        bar.addView(pill);
+
+        sendBtn = Ui.text(this, "↑", 18, 0xFFFFFFFF, true);
+        sendBtn.setGravity(Gravity.CENTER);
+        sendBtn.setBackground(Ui.round(Ui.disabledBg(this), Ui.dp(this, 22)));
+        Ui.elevate(sendBtn, this, 2f);
+        sendBtn.setContentDescription("发送");
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(Ui.dp(this, 44), Ui.dp(this, 44));
+        slp.leftMargin = Ui.dp(this, 9);
+        sendBtn.setLayoutParams(slp);
+        sendBtn.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                if (generating) stopGenerating();
+                else send();
+            }
+        });
+        bar.addView(sendBtn);
+
+        input.addTextChangedListener(new TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int a, int b, int c) { }
+            @Override public void onTextChanged(CharSequence s, int a, int b, int c) { }
+            @Override public void afterTextChanged(Editable s) { refreshSendStyle(); }
+        });
+        return bar;
+    }
+
+    private void refreshSendStyle() {
+        boolean has = input.getText().toString().trim().length() > 0;
+        if (generating) {
+            sendBtn.setText("■");
+            sendBtn.setTextColor(Ui.BRAND);
+            sendBtn.setBackground(Ui.round(Ui.chipBg(this), Ui.dp(this, 22)));
+            return;
+        }
+        sendBtn.setText("↑");
+        sendBtn.setTextColor(0xFFFFFFFF);
+        sendBtn.setBackground(Ui.round(has ? Ui.BRAND : Ui.disabledBg(this), Ui.dp(this, 22)));
+    }
+
+    /* ---------------- 语音 / 图片 ---------------- */
+
+    private void startVoice() {
+        try {
+            Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+            i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, "zh-CN");
+            i.putExtra(RecognizerIntent.EXTRA_PROMPT, "请说话，我转成文字");
+            startActivityForResult(i, REQ_VOICE);
+        } catch (Exception e) {
+            toast("本机没有可用的语音识别服务");
+        }
+    }
+
+    private void pickImage() {
+        try {
+            Intent i = new Intent(Intent.ACTION_PICK);
+            i.setType("image/*");
+            startActivityForResult(i, REQ_IMAGE);
+        } catch (Exception e) {
+            toast("无法打开相册");
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int req, int res, Intent data) {
+        super.onActivityResult(req, res, data);
+        if (res != RESULT_OK || data == null) return;
+        if (req == REQ_VOICE) {
+            ArrayList<String> list = data.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS);
+            if (list != null && !list.isEmpty()) {
+                input.setText(list.get(0));
+                input.setSelection(input.getText().length());
+            }
+        } else if (req == REQ_IMAGE) {
+            input.setText("[图片] 请帮我描述这张图片的内容");
+            input.setSelection(input.getText().length());
+            toast("已选择图片（演示：当前仅发送文字占位）");
+        }
+    }
+    /* ---------------- 发送 / 流式 ---------------- */
+
+    private void send() {
+        String text = input.getText().toString().trim();
+        if (text.length() == 0) return;
+        input.setText("");
+        hideIme();
+        addUserMessage(text, true);
+
+        List<Store.Msg> all = Store.messages(this, sid);
+        List<String[]> history = new ArrayList<>();
+        for (Store.Msg m : all) {
+            history.add(new String[]{"user".equals(m.role) ? "user" : "assistant", m.text});
+        }
+
+        final TextView bubble = addAiPlaceholder();
+        generating = true;
+        refreshSendStyle();
+
+        if (!llm.hasKey(this)) {
+            demoReply(text, bubble);
+            return;
+        }
+
+        final StringBuilder acc = new StringBuilder();
+        llm.send(this, history, "你是" + agentName + "，用中文口语化回答，简洁有条理。",
+                new Llm.Callback() {
+            @Override public void onDelta(String piece) {
+                acc.append(piece);
+                bubble.setText(md(acc.toString()));
+            }
+            @Override public void onDone(String full) {
+                generating = false;
+                stopTyping();
+                if (acc.length() > 0) Store.addMessage(ChatActivity.this, sid, "ai", acc.toString());
+                scrollBottom();
+                refreshSendStyle();
+                if (Store.readAloud(ChatActivity.this)) speak(acc.toString());
+            }
+            @Override public void onError(String message) {
+                generating = false;
+                stopTyping();
+                bubble.setText("请求失败：" + message + "\n请到「设置」检查接口地址、模型和 Key。");
+                refreshSendStyle();
+            }
+        });
+    }
+
+    private void stopGenerating() {
+        llm.stop();
+        generating = false;
+        stopTyping();
+        if (input.length() == 0) refreshSendStyle();
+        else refreshSendStyle();
+        toast("已停止生成");
+    }
+
+    private void demoReply(String text, TextView bubble) {
+        String reply = demoAnswer(text);
+        final StringBuilder acc = new StringBuilder();
+        final int step = 6;
+        final Runnable[] r = new Runnable[1];
+        r[0] = new Runnable() {
+            @Override public void run() {
+                if (!generating) return;
+                int n = Math.min(acc.length() + step, reply.length());
+                acc.append(reply.substring(acc.length(), n));
+                bubble.setText(md(acc.toString()));
+                scrollBottom();
+                if (n >= reply.length()) {
+                    generating = false;
+                    stopTyping();
+                    Store.addMessage(ChatActivity.this, sid, "ai", reply);
+                    refreshSendStyle();
+                    if (Store.readAloud(ChatActivity.this)) speak(reply);
+                    return;
+                }
+                ui.postDelayed(r[0], 90);
+            }
+        };
+        typingTick = r[0];
+        ui.post(r[0]);
+    }
+
+    private String demoAnswer(String q) {
+        String q2 = q.toLowerCase(Locale.CHINA);
+        if (q.contains("翻译") || q2.contains("translate")) {
+            return "可以，把要翻译的中文或英文发给我，我按语气来翻。\n例：今天天气很好 → The weather is lovely today.";
+        }
+        if (q.contains("写") || q.contains("文案") || q.contains("周报")) {
+            return "给你一版初稿：\n\n1. 开头点题，一句话说明做了什么；\n2. 中间用三个要点把过程讲清楚；\n3. 结尾给出下一步计划。\n\n告诉我具体产品、对象和语气，我再按你的风格改一版。";
+        }
+        if (q.contains("书")) return "推荐三本：《人类简史》讲大历史，《活着》讲人的韧性，《代码大全》讲工程习惯。先挑一本读 30 页再决定要不要继续。";
+        if (q.contains("宇宙")) return "主流说法是大爆炸：约 138 亿年前，空间从极高温高密状态开始膨胀，逐步形成基本粒子、原子、恒星与星系。\n\n这只是最被支持的模型，宇宙之前有没有“之前”，目前还没有定论。";
+        if (q.contains("一战") || q.contains("第一次世界大战")) return "起因可归为四点：\n· 列强争霸与殖民矛盾\n· 军备竞赛与同盟体系\n· 民族主义与巴尔干火药桶\n· 萨拉热窝事件成为导火索\n\n1914 年开战，1918 年以同盟国失败结束。";
+        if (q.contains("新闻")) return "当前未接入联网搜索，先把要闻标题或链接发我，我帮你提炼成三条要点。";
+        if (q.contains("诗")) return "《秋意》\n风从街角来，卷走最后一片黄叶。\n路灯亮起的瞬间，影子比昨天更长了一点。";
+        if (q.length() > 0 && q.length() <= 12) return "关于「" + q + "」，我先给一个简版答案：核心在于先明确目标，再拆成可执行的两三步。\n\n你可以补充一点背景，我再展开说明。";
+        return "我收到了这条内容。\n\n当前是本地演示模式：到「设置」填写接口地址、模型和 API Key 后，就会走真实模型的流式回答。\n先告诉我你想解决的具体问题，我可以帮你梳理思路。";
+    }
+    /* ---------------- 气泡渲染 ---------------- */
+
+    private int maxBubbleWidth() {
+        int w = getResources().getDisplayMetrics().widthPixels;
+        return (int) (w * 0.74f);
+    }
+
+    private void addUserMessage(String text, boolean persist) {
+        LinearLayout row = Ui.row(this);
+        row.setGravity(Gravity.RIGHT);
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        rlp.topMargin = Ui.dp(this, 10);
+        row.setLayoutParams(rlp);
+
+        TextView bubble = Ui.text(this, text, 14, 0xFFFFFFFF, false);
+        bubble.setLineSpacing(Ui.dp(this, 3), 1f);
+        bubble.setMaxWidth(maxBubbleWidth());
+        bubble.setBackground(Ui.gradient(Ui.BRAND, Ui.BRAND_DEEP, Ui.dp(this, 14)));
+        Ui.elevate(bubble, this, 2f);
+        bubble.setPadding(Ui.dp(this, 13), Ui.dp(this, 10), Ui.dp(this, 13), Ui.dp(this, 10));
+        attachMenu(bubble, text);
+        row.addView(bubble);
+        messages.addView(row);
+
+        if (persist) {
+            Store.addMessage(this, sid, "user", text);
+        }
+        scrollBottom();
+    }
+
+    private TextView addAiPlaceholder() {
+        LinearLayout row = Ui.row(this);
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        rlp.topMargin = Ui.dp(this, 10);
+        row.setLayoutParams(rlp);
+        row.setGravity(Gravity.TOP);
+
+        AvatarView av = new AvatarView(this);
+        av.config(agentName, 0, Ui.BRAND, 0xFF7E93FF);
+        LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(Ui.dp(this, 30), Ui.dp(this, 30));
+        alp.rightMargin = Ui.dp(this, 8);
+        av.setLayoutParams(alp);
+        row.addView(av);
+
+        TextView bubble = Ui.text(this, " ", 14, Ui.textMain(this), false);
+        bubble.setLineSpacing(Ui.dp(this, 3), 1f);
+        bubble.setMaxWidth(maxBubbleWidth() - Ui.dp(this, 38));
+        bubble.setBackground(Ui.card(this, 14));
+        Ui.elevate(bubble, this, 2f);
+        bubble.setPadding(Ui.dp(this, 13), Ui.dp(this, 10), Ui.dp(this, 13), Ui.dp(this, 10));
+        row.addView(bubble);
+        messages.addView(row);
+        typingView = bubble;
+        scrollBottom();
+        return bubble;
+    }
+
+    private void addAiMessage(String text, boolean persist) {
+        LinearLayout row = Ui.row(this);
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        rlp.topMargin = Ui.dp(this, 10);
+        row.setLayoutParams(rlp);
+        row.setGravity(Gravity.TOP);
+
+        AvatarView av = new AvatarView(this);
+        av.config(agentName, 0, Ui.BRAND, 0xFF7E93FF);
+        LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(Ui.dp(this, 30), Ui.dp(this, 30));
+        alp.rightMargin = Ui.dp(this, 8);
+        av.setLayoutParams(alp);
+        row.addView(av);
+
+        TextView bubble = Ui.text(this, "", 14, Ui.textMain(this), false);
+        bubble.setText(md(text));
+        bubble.setLineSpacing(Ui.dp(this, 3), 1f);
+        bubble.setMaxWidth(maxBubbleWidth() - Ui.dp(this, 38));
+        bubble.setBackground(Ui.card(this, 14));
+        Ui.elevate(bubble, this, 2f);
+        bubble.setPadding(Ui.dp(this, 13), Ui.dp(this, 10), Ui.dp(this, 13), Ui.dp(this, 10));
+        attachMenu(bubble, text);
+        row.addView(bubble);
+        messages.addView(row);
+
+        if (persist) Store.addMessage(this, sid, "ai", text);
+        scrollBottom();
+    }
+
+    private void attachMenu(final TextView bubble, final String raw) {
+        bubble.setOnLongClickListener(new View.OnLongClickListener() {
+            @Override public boolean onLongClick(View v) {
+                String[] items = {"复制", "收藏", "朗读", "删除这条"};
+                new AlertDialog.Builder(ChatActivity.this)
+                        .setItems(items, new android.content.DialogInterface.OnClickListener() {
+                            @Override public void onClick(android.content.DialogInterface d, int which) {
+                                if (which == 0) {
+                                    ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                                    cm.setPrimaryClip(ClipData.newPlainText("doubao", raw));
+                                    toast("已复制");
+                                } else if (which == 1) {
+                                    Store.addFavorite(ChatActivity.this, raw);
+                                    toast("已收藏，可在「我的-收藏」查看");
+                                } else if (which == 2) {
+                                    speak(raw);
+                                } else if (which == 3) {
+                                    toast("删除历史消息：请在列表页长按会话处理");
+                                }
+                            }
+                        }).show();
+                return false;
+            }
+        });
+    }
+
+    private void scrollBottom() {
+        scroll.post(new Runnable() {
+            @Override public void run() { scroll.fullScroll(View.FOCUS_DOWN); }
+        });
+    }
+
+    /* ---------------- Markdown 轻渲染 ---------------- */
+
+    static SpannableStringBuilder md(String s) {
+        SpannableStringBuilder sb = new SpannableStringBuilder(s);
+        int i = 0;
+        while (true) {
+            int a = sb.toString().indexOf("**", i);
+            if (a < 0) break;
+            int b = sb.toString().indexOf("**", a + 2);
+            if (b < 0) break;
+            sb.setSpan(new StyleSpan(Typeface.BOLD), a, b + 2, 0);
+            i = b + 2;
+        }
+        int k = 0;
+        while (true) {
+            int a = sb.toString().indexOf("`", k);
+            if (a < 0) break;
+            int b = sb.toString().indexOf("`", a + 1);
+            if (b < 0) break;
+            sb.setSpan(new BackgroundColorSpan(0x1A4F6BFF), a, b + 1, 0);
+            k = b + 1;
+        }
+        return sb;
+    }
+
+    /* ---------------- 朗读 / 工具 ---------------- */
+
+    private void readLast() {
+        List<Store.Msg> list = Store.messages(this, sid);
+        for (int i = list.size() - 1; i >= 0; i--) {
+            if ("ai".equals(list.get(i).role)) { speak(list.get(i).text); return; }
+        }
+        toast("还没有可以朗读的回复");
+    }
+
+    private void speak(String text) {
+        if (tts == null) { toast("朗读引擎未就绪"); return; }
+        tts.setLanguage(Locale.CHINA);
+        tts.speak(text, TextToSpeech.QUEUE_FLUSH, null);
+        toast("开始朗读");
+    }
+
+    private void hideIme() {
+        InputMethodManager im = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+        im.hideSoftInputFromWindow(input.getWindowToken(), 0);
+    }
+
+    private void stopTyping() {
+        if (typingTick != null) ui.removeCallbacks(typingTick);
+    }
+
+    @Override
+    protected void onDestroy() {
+        llm.stop();
+        if (tts != null) { tts.stop(); tts.shutdown(); }
+        super.onDestroy();
+    }
+}

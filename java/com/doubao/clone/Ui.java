@@ -1,0 +1,198 @@
+package com.doubao.clone;
+
+import android.content.Context;
+import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.util.TypedValue;
+import android.view.Gravity;
+import android.view.View;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+/** 轻量 UI 工具：dp 换算、圆角背景、文本工厂 */
+public class Ui {
+
+    public static final int BRAND = 0xFF4F6BFF;
+    public static final int BRAND_DEEP = 0xFF3350F0;
+    public static final int BRAND_LIGHT = 0xFFE8EDFF;
+    public static final int BUBBLE = 0xFFD9E4FF;
+    public static final int TEXT_MAIN = 0xFF1F2429;
+    public static final int TEXT_SUB = 0xFF8A8F99;
+    public static final int TEXT_HINT = 0xFFB4B8C0;
+    public static final int DIVIDER = 0xFFEDEEF2;
+    public static final int CHAT_BG = 0xFFF4F5FA;
+    public static final int CHIP_BG = 0xFFF4F5F7;
+    public static final int CARD = 0xFFFFFFFF;
+    public static final int CARD_LINE = 0xFFE9EBF2;
+
+    /** 主色渐变（左上→右下），用于按钮、用户气泡 */
+    public static GradientDrawable gradient(int c1, int c2, float radiusPx) {
+        GradientDrawable d = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[]{c1, c2});
+        d.setCornerRadius(radiusPx);
+        return d;
+    }
+
+    /** 主色渐变 + 指定四角圆角（用户气泡用右下角小圆角） */
+    public static GradientDrawable gradientCorners(int c1, int c2, float tl, float tr, float br, float bl) {
+        GradientDrawable d = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                new int[]{c1, c2});
+        d.setCornerRadii(new float[]{tl, tl, tr, tr, br, br, bl, bl});
+        return d;
+    }
+
+    /** 白卡片：圆角 + 极淡描边 + 阴影 */
+    public static GradientDrawable card(Context c, float radiusDp) {
+        GradientDrawable d = round(cardBg(c), dp(c, radiusDp));
+        d.setStroke(dp(c, 0.5f) + 1, cardLine(c));
+        return d;
+    }
+
+    /* ---------- 深浅色自适应配色 ---------- */
+
+    public static boolean dark(Context c) {
+        return Store.dark(c);
+    }
+
+    public static int pageBg(Context c) {
+        return dark(c) ? 0xFF14161C : 0xFFF4F5FA;
+    }
+
+    public static int cardBg(Context c) {
+        return dark(c) ? 0xFF1D2029 : 0xFFFFFFFF;
+    }
+
+    public static int chipBg(Context c) {
+        return dark(c) ? 0xFF262A35 : 0xFFF1F3F9;
+    }
+
+    public static int cardLine(Context c) {
+        return dark(c) ? 0xFF2C313D : 0xFFE9EBF2;
+    }
+
+    public static int textMain(Context c) {
+        return dark(c) ? 0xFFEDEFF5 : 0xFF1F2429;
+    }
+
+    public static int textSub(Context c) {
+        return dark(c) ? 0xFF9AA1AF : 0xFF8A8F99;
+    }
+
+    public static int textHint(Context c) {
+        return dark(c) ? 0xFF6B7280 : 0xFFB4B8C0;
+    }
+
+    public static int disabledBg(Context c) {
+        return dark(c) ? 0xFF2E3340 : 0xFFD8DCE6;
+    }
+
+    /** 字号缩放：100 = 标准，按设置里 85~130 生效 */
+    public static Context wrap(Context base) {
+        int s = Store.fontScale(base);
+        if (s == 100) return base;
+        android.content.res.Configuration cfg =
+                new android.content.res.Configuration();
+        cfg.setTo(base.getResources().getConfiguration());
+        cfg.fontScale = s / 100f;
+        return base.createConfigurationContext(cfg);
+    }
+
+    /** 兼容旧调用（无实际作用，保留避免编译错误） */
+    public static void applyFontScale(android.app.Activity a) { }
+
+    public static void elevate(View v, Context c, float dpVal) {
+        v.setElevation(dp(c, dpVal));
+    }
+
+    public static int dp(Context c, float v) {
+        return (int) (v * c.getResources().getDisplayMetrics().density + 0.5f);
+    }
+
+    public static GradientDrawable round(int color, float radiusPx) {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(color);
+        d.setCornerRadius(radiusPx);
+        return d;
+    }
+
+    public static GradientDrawable round(int color, float r, int strokeColor, float strokeW) {
+        GradientDrawable d = round(color, r);
+        d.setStroke((int) strokeW, strokeColor);
+        return d;
+    }
+
+    public static GradientDrawable roundCorners(int color, float tl, float tr, float br, float bl) {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(color);
+        d.setCornerRadii(new float[]{tl, tl, tr, tr, br, br, bl, bl});
+        return d;
+    }
+
+    public static TextView text(Context c, String s, float sp, int color, boolean bold) {
+        TextView t = new TextView(c);
+        t.setText(s);
+        t.setTextSize(sp);
+        t.setTextColor(color);
+        if (bold) t.setTypeface(Typeface.DEFAULT_BOLD);
+        t.setIncludeFontPadding(false);
+        return t;
+    }
+
+    public static ImageView icon(Context c, int res, int sizeDp) {
+        ImageView iv = new ImageView(c);
+        iv.setImageResource(res);
+        int s = dp(c, sizeDp);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(s, s);
+        iv.setLayoutParams(lp);
+        return iv;
+    }
+
+    public static View divider(Context c, int heightDp) {
+        View v = new View(c);
+        v.setBackgroundColor(DIVIDER);
+        v.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(c, heightDp)));
+        return v;
+    }
+
+    public static View spacer(Context c, int heightDp) {
+        View v = new View(c);
+        v.setLayoutParams(new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, dp(c, heightDp)));
+        return v;
+    }
+
+    public static LinearLayout row(Context c) {
+        LinearLayout l = new LinearLayout(c);
+        l.setOrientation(LinearLayout.HORIZONTAL);
+        l.setGravity(Gravity.CENTER_VERTICAL);
+        return l;
+    }
+
+    public static LinearLayout column(Context c) {
+        LinearLayout l = new LinearLayout(c);
+        l.setOrientation(LinearLayout.VERTICAL);
+        return l;
+    }
+
+    public static int alphaColor(int color, int alpha) {
+        return Color.argb(alpha, Color.red(color), Color.green(color), Color.blue(color));
+    }
+
+    public static int sp(Context c, float v) {
+        return (int) TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, v, c.getResources().getDisplayMetrics());
+    }
+
+    /** 系统底部导航栏高度（避免内容被压在导航栏下面） */
+    public static int navBarHeight(Context c) {
+        int id = c.getResources().getIdentifier("navigation_bar_height", "dimen", "android");
+        if (id > 0) return c.getResources().getDimensionPixelSize(id);
+        return dp(c, 48);
+    }
+
+    public static int statusBarHeight(Context c) {
+        int id = c.getResources().getIdentifier("status_bar_height", "dimen", "android");
+        if (id > 0) return c.getResources().getDimensionPixelSize(id);
+        return dp(c, 24);
+    }
+}

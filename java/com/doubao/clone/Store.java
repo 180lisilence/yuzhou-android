@@ -1,0 +1,351 @@
+package com.doubao.clone;
+
+import android.content.Context;
+import android.content.SharedPreferences;
+
+import org.json.JSONArray;
+import org.json.JSONObject;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** 极简本地数据层：会话 / 消息 / 收藏 / 自建智能体 / 通知 / 设置，全部落 SharedPreferences */
+public class Store {
+
+    public static class Session {
+        public String id, name, desc, time;
+        public boolean pinned, custom;
+        public int color;
+    }
+
+    public static class Msg {
+        public String role, text, time;
+    }
+
+    public static class Notice {
+        public String title, body, time;
+        public boolean read;
+    }
+
+    private static SharedPreferences p(Context c) {
+        return c.getSharedPreferences("doubao.store", Context.MODE_PRIVATE);
+    }
+
+    /* ---------- 会话 ---------- */
+
+    public static List<Session> sessions(Context c) {
+        List<Session> out = new ArrayList<>();
+        String raw = p(c).getString("sessions", null);
+        if (raw == null) {
+            seed(c);
+            raw = p(c).getString("sessions", "[]");
+        }
+        try {
+            JSONArray arr = new JSONArray(raw);
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject o = arr.getJSONObject(i);
+                Session s = new Session();
+                s.id = o.optString("id");
+                s.name = o.optString("name");
+                s.desc = o.optString("desc");
+                s.time = o.optString("time", "刚刚");
+                s.pinned = o.optBoolean("pinned");
+                s.custom = o.optBoolean("custom");
+                s.color = o.optInt("color", 0xFF4F6BFF);
+                out.add(s);
+            }
+        } catch (Exception e) { e.printStackTrace(); }
+        return out;
+    }
+
+    private static void save(Context c, List<Session> list) {
+        JSONArray arr = new JSONArray();
+        try {
+            for (Session s : list) {
+                JSONObject o = new JSONObject();
+                o.put("id", s.id);
+                o.put("name", s.name);
+                o.put("desc", s.desc);
+                o.put("time", s.time);
+                o.put("pinned", s.pinned);
+                o.put("custom", s.custom);
+                o.put("color", s.color);
+                arr.put(o);
+            }
+        } catch (Exception e) { e.printStackTrace(); }
+        p(c).edit().putString("sessions", arr.toString()).apply();
+    }
+
+    private static void seed(Context c) {
+        String[][] base = {
+                {"语舟", "你好，我是你的 AI 朋友语舟！希望我能…", "#4F6BFF"},
+                {"英语学习助手", "Hello, I'm your English learning assistan…", "#3F985F"},
+                {"超爱聊天的小宁", "你好，我是小宁，很高兴认识你。你可…", "#B07CC6"},
+                {"全能写作助手", "你好，请需要什么类型的文案创作？你…", "#E9A23B"},
+                {"每日星座", "欢迎，寻找天体引导的人。我是每日星…", "#2F6FB5"},
+                {"情感建议", "嗨，我在这里提供恋爱建议。分享你的…", "#E0555A"},
+        };
+        List<Session> list = new ArrayList<>();
+        for (int i = 0; i < base.length; i++) {
+            Session s = new Session();
+            s.id = "s" + (i + 1);
+            s.name = base[i][0];
+            s.desc = base[i][1];
+            s.time = i < 2 ? "刚刚" : "前天";
+            s.color = android.graphics.Color.parseColor(base[i][2]);
+            s.pinned = i == 0;
+            list.add(s);
+        }
+        save(c, list);
+    }
+
+    public static Session addSession(Context c, String name, String desc, int color) {
+        List<Session> list = sessions(c);
+        Session s = new Session();
+        s.id = "s" + System.currentTimeMillis();
+        s.name = name;
+        s.desc = desc;
+        s.time = "刚刚";
+        s.color = color;
+        list.add(0, s);
+        save(c, list);
+        return s;
+    }
+
+    public static void updateSession(Context c, String id, String name, String desc) {
+        List<Session> list = sessions(c);
+        for (Session s : list) {
+            if (s.id.equals(id)) {
+                if (name != null) s.name = name;
+                if (desc != null) s.desc = desc;
+            }
+        }
+        save(c, list);
+    }
+
+    public static void togglePin(Context c, String id) {
+        List<Session> list = sessions(c);
+        for (Session s : list) if (s.id.equals(id)) s.pinned = !s.pinned;
+        save(c, list);
+    }
+
+    public static void deleteSession(Context c, String id) {
+        List<Session> list = sessions(c);
+        for (int i = 0; i < list.size(); i++) {
+            if (list.get(i).id.equals(id)) { list.remove(i); break; }
+        }
+        save(c, list);
+        p(c).edit().remove("msgs_" + id).apply();
+    }
+
+    public static void touchSession(Context c, String id, String preview) {
+        List<Session> list = sessions(c);
+        for (Session s : list) {
+            if (s.id.equals(id)) { s.desc = preview; s.time = "刚刚"; }
+        }
+        save(c, list);
+    }
+
+    /* ---------- 消息 ---------- */
+
+    public static List<Msg> messages(Context c, String sid) {
+        List<Msg> out = new ArrayList<>();
+        String raw = p(c).getString("msgs_" + sid, "[]");
+        try {
+            JSONArray arr = new JSONArray(raw);
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject o = arr.getJSONObject(i);
+                Msg m = new Msg();
+                m.role = o.optString("role", "ai");
+                m.text = o.optString("text");
+                m.time = o.optString("time");
+                out.add(m);
+            }
+        } catch (Exception e) { e.printStackTrace(); }
+        return out;
+    }
+
+    public static void addMessage(Context c, String sid, String role, String text) {
+        List<Msg> list = messages(c, sid);
+        Msg m = new Msg();
+        m.role = role;
+        m.text = text;
+        m.time = String.valueOf(System.currentTimeMillis());
+        list.add(m);
+        saveMessages(c, sid, list);
+        touchSession(c, sid, text.replace("\n", " ").length() > 18
+                ? text.replace("\n", " ").substring(0, 18) + "…"
+                : text.replace("\n", " "));
+    }
+
+    public static void saveMessages(Context c, String sid, List<Msg> list) {
+        JSONArray arr = new JSONArray();
+        try {
+            for (Msg m : list) {
+                JSONObject o = new JSONObject();
+                o.put("role", m.role);
+                o.put("text", m.text);
+                o.put("time", m.time);
+                arr.put(o);
+            }
+        } catch (Exception e) { e.printStackTrace(); }
+        p(c).edit().putString("msgs_" + sid, arr.toString()).apply();
+    }
+
+    /* ---------- 收藏 ---------- */
+
+    public static void addFavorite(Context c, String text) {
+        JSONArray old = favorites(c);
+        try { old.put(text); } catch (Exception e) { e.printStackTrace(); }
+        p(c).edit().putString("favorites", old.toString()).apply();
+    }
+
+    public static JSONArray favorites(Context c) {
+        try { return new JSONArray(p(c).getString("favorites", "[]")); }
+        catch (Exception e) { return new JSONArray(); }
+    }
+
+    public static void removeFavorite(Context c, int index) {
+        JSONArray arr = favorites(c);
+        JSONArray out = new JSONArray();
+        for (int i = 0; i < arr.length(); i++) {
+            if (i != index) out.put(arr.optString(i));
+        }
+        p(c).edit().putString("favorites", out.toString()).apply();
+    }
+
+    /* ---------- 自建智能体 ---------- */
+
+    public static void addAgent(Context c, String name, String persona) {
+        JSONArray arr = agents(c);
+        try {
+            JSONObject o = new JSONObject();
+            o.put("name", name);
+            o.put("persona", persona);
+            arr.put(o);
+        } catch (Exception e) { e.printStackTrace(); }
+        p(c).edit().putString("agents", arr.toString()).apply();
+    }
+
+    public static JSONArray agents(Context c) {
+        try { return new JSONArray(p(c).getString("agents", "[]")); }
+        catch (Exception e) { return new JSONArray(); }
+    }
+
+    /* ---------- 通知 ---------- */
+
+    public static List<Notice> notices(Context c) {
+        List<Notice> out = new ArrayList<>();
+        String raw = p(c).getString("notices", null);
+        if (raw == null) {
+            String[][] base = {
+                    {"你的对话已同步", "登录后对话记录会在多端保持一致。", "刚刚", "0"},
+                    {"新功能上线：AI 生图", "现在可以一句话生成图片，去试试吧。", "昨天", "1"},
+                    {"本周使用报告", "你本周和语舟聊了 37 轮，最常问的是写作。", "3 天前", "1"},
+            };
+            JSONArray arr = new JSONArray();
+            for (String[] b : base) {
+                try {
+                    JSONObject o = new JSONObject();
+                    o.put("title", b[0]); o.put("body", b[1]);
+                    o.put("time", b[2]); o.put("read", "1".equals(b[3]));
+                    arr.put(o);
+                } catch (Exception e) { e.printStackTrace(); }
+            }
+            p(c).edit().putString("notices", arr.toString()).apply();
+            raw = arr.toString();
+        }
+        try {
+            JSONArray arr = new JSONArray(raw);
+            for (int i = 0; i < arr.length(); i++) {
+                JSONObject o = arr.getJSONObject(i);
+                Notice n = new Notice();
+                n.title = o.optString("title");
+                n.body = o.optString("body");
+                n.time = o.optString("time");
+                n.read = o.optBoolean("read");
+                out.add(n);
+            }
+        } catch (Exception e) { e.printStackTrace(); }
+        return out;
+    }
+
+    public static int unreadCount(Context c) {
+        int n = 0;
+        for (Notice x : notices(c)) if (!x.read) n++;
+        return n;
+    }
+
+    public static void markNoticesRead(Context c) {
+        JSONArray arr = new JSONArray();
+        try {
+            for (Notice x : notices(c)) {
+                JSONObject o = new JSONObject();
+                o.put("title", x.title); o.put("body", x.body);
+                o.put("time", x.time); o.put("read", true);
+                arr.put(o);
+            }
+        } catch (Exception e) { e.printStackTrace(); }
+        p(c).edit().putString("notices", arr.toString()).apply();
+    }
+
+    /* ---------- 设置 ---------- */
+
+    public static boolean dark(Context c) { return p(c).getBoolean("dark", false); }
+    public static void setDark(Context c, boolean v) { p(c).edit().putBoolean("dark", v).apply(); }
+
+    public static int fontScale(Context c) { return p(c).getInt("fontScale", 100); }
+    public static void setFontScale(Context c, int v) { p(c).edit().putInt("fontScale", v).apply(); }
+
+    public static boolean searchOn(Context c) { return p(c).getBoolean("webSearch", false); }
+    public static void setSearchOn(Context c, boolean v) { p(c).edit().putBoolean("webSearch", v).apply(); }
+
+    public static boolean readAloud(Context c) { return p(c).getBoolean("readAloud", false); }
+    public static void setReadAloud(Context c, boolean v) { p(c).edit().putBoolean("readAloud", v).apply(); }
+
+    public static boolean analytics(Context c) { return p(c).getBoolean("analytics", true); }
+    public static void setAnalytics(Context c, boolean v) { p(c).edit().putBoolean("analytics", v).apply(); }
+
+    public static String apiKey(Context c) { return p(c).getString("apiKey", ""); }
+    public static void setApiKey(Context c, String v) { p(c).edit().putString("apiKey", v).apply(); }
+
+    public static String baseUrl(Context c) { return p(c).getString("baseUrl", "https://api.deepseek.com/v1"); }
+    public static void setBaseUrl(Context c, String v) { p(c).edit().putString("baseUrl", v).apply(); }
+
+    public static String model(Context c) { return p(c).getString("model", "deepseek-chat"); }
+    public static void setModel(Context c, String v) { p(c).edit().putString("model", v).apply(); }
+
+    public static int usedTokens(Context c) { return p(c).getInt("usedTokens", 0); }
+    public static void addTokens(Context c, int n) {
+        p(c).edit().putInt("usedTokens", usedTokens(c) + n).apply();
+    }
+
+    /* ---------- 创作记录 ---------- */
+
+    public static void addRecord(Context c, String title, String body) {
+        JSONArray arr;
+        try { arr = new JSONArray(p(c).getString("records", "[]")); }
+        catch (Exception e) { arr = new JSONArray(); }
+        try {
+            JSONObject o = new JSONObject();
+            o.put("title", title);
+            o.put("body", body);
+            o.put("time", new java.text.SimpleDateFormat("MM-dd HH:mm", java.util.Locale.CHINA)
+                    .format(new java.util.Date()));
+            arr.put(o);
+        } catch (Exception e) { e.printStackTrace(); }
+        p(c).edit().putString("records", arr.toString()).apply();
+    }
+
+    public static JSONArray records(Context c) {
+        try { return new JSONArray(p(c).getString("records", "[]")); }
+        catch (Exception e) { return new JSONArray(); }
+    }
+    /* ---------- 更新 ---------- */
+
+    public static String updateUrl(Context c) { return p(c).getString("updateUrl", ""); }
+    public static void setUpdateUrl(Context c, String v) { p(c).edit().putString("updateUrl", v).apply(); }
+
+    public static long lastUpdateCheck(Context c) { return p(c).getLong("lastUpdateCheck", 0L); }
+    public static void setLastUpdateCheck(Context c, long v) { p(c).edit().putLong("lastUpdateCheck", v).apply(); }
+}

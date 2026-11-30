@@ -1,0 +1,274 @@
+package com.doubao.clone;
+
+import android.app.Activity;
+import android.app.AlertDialog;
+import android.app.ProgressDialog;
+import android.content.Context;
+import android.content.DialogInterface;
+import android.content.Intent;
+import android.content.pm.PackageInfo;
+import android.net.Uri;
+import android.os.Build;
+import android.os.Handler;
+import android.os.Looper;
+import android.widget.Toast;
+
+import org.json.JSONObject;
+
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.security.MessageDigest;
+
+/** 应用内更新：拉 version.json → 比 versionCode → 下载 → 校验 MD5 → 拉起系统安装器 */
+public class Update {
+
+    /** 版本清单地址，可被设置页覆盖 */
+    public static final String[] DEFAULT_MANIFESTS = {
+            "http://192.168.137.1:8090/version.json",
+            "http://127.0.0.1:8090/version.json"
+    };
+
+    private static final Handler UI = new Handler(Looper.getMainLooper());
+
+    public static int localCode(Context c) {
+        try {
+            PackageInfo pi = c.getPackageManager().getPackageInfo(c.getPackageName(), 0);
+            return pi.versionCode;
+        } catch (Exception e) { return 1; }
+    }
+
+    public static String localName(Context c) {
+        try {
+            PackageInfo pi = c.getPackageManager().getPackageInfo(c.getPackageName(), 0);
+            return pi.versionName == null ? "1.0.0" : pi.versionName;
+        } catch (Exception e) { return "1.0.0"; }
+    }
+
+    private static java.util.List<String> candidates(Context c) {
+        java.util.List<String> out = new java.util.ArrayList<String>();
+        String u = Store.updateUrl(c);
+        if (u != null && u.trim().length() > 0) out.add(u.trim());
+        for (int i = 0; i < DEFAULT_MANIFESTS.length; i++) {
+            if (!out.contains(DEFAULT_MANIFESTS[i])) out.add(DEFAULT_MANIFESTS[i]);
+        }
+        return out;
+    }
+
+    /** 启动时静默检查：6 小时内只查一次 */
+    public static void checkSilently(final Activity act) {
+        long last = Store.lastUpdateCheck(act);
+        if (System.currentTimeMillis() - last < 6L * 3600 * 1000) return;
+        Store.setLastUpdateCheck(act, System.currentTimeMillis());
+        check(act, false);
+    }
+
+    /** 手动检查：无论有没有新版本都给反馈 */
+    public static void checkManual(final Activity act) {
+        check(act, true);
+    }
+
+    private static void check(final Activity act, final boolean manual) {
+        if (manual) toast(act, "正在检查更新…");
+        new Thread(new Runnable() {
+            @Override public void run() {
+                Exception lastErr = null;
+                JSONObject o = null;
+                for (String cand : candidates(act)) {
+                    try { o = fetch(cand); break; } catch (Exception e) { lastErr = e; }
+                }
+                try {
+                    if (o == null) throw (lastErr != null ? lastErr : new RuntimeException("没有可用的更新源"));
+                    final JSONObject oo = o;
+                    final int remote = oo.optInt("versionCode", 0);
+                    final String name = oo.optString("versionName", "");
+                    final String url = oo.optString("url", "");
+                    final long size = oo.optLong("size", 0);
+                    final String md5 = oo.optString("md5", "");
+                    final String notes = oo.optString("notes", "修复若干问题，提升稳定性。");
+                    final boolean force = oo.optBoolean("force", false);
+                    final int local = localCode(act);
+
+                    UI.post(new Runnable() {
+                        @Override public void run() {
+                            if (remote <= local) {
+                                if (manual) toast(act, "已是最新版本 " + localName(act));
+                                return;
+                            }
+                            showDialog(act, remote, name, url, size, md5, notes, force, local);
+                        }
+                    });
+                } catch (final Exception e) {
+                    UI.post(new Runnable() {
+                        @Override public void run() {
+                            if (manual) toast(act, "检查失败：" + e.getMessage());
+                        }
+                    });
+                }
+            }
+        }).start();
+    }
+
+    private static JSONObject fetch(String urlStr) throws Exception {
+        HttpURLConnection conn = null;
+        try {
+            URL u = new URL(urlStr);
+            conn = (HttpURLConnection) u.openConnection();
+            conn.setConnectTimeout(4000);
+            conn.setReadTimeout(6000);
+            conn.setRequestProperty("Cache-Control", "no-cache");
+            int code = conn.getResponseCode();
+            if (code != 200) throw new RuntimeException("HTTP " + code);
+            InputStream in = conn.getInputStream();
+            StringBuilder sb = new StringBuilder();
+            byte[] buf = new byte[4096];
+            int n;
+            while ((n = in.read(buf)) > 0) sb.append(new String(buf, 0, n, "UTF-8"));
+            in.close();
+            return new JSONObject(sb.toString());
+        } finally {
+            if (conn != null) conn.disconnect();
+        }
+    }
+    private static void showDialog(final Activity act, final int remote, final String name,
+                                   final String url, final long size, final String md5,
+                                   String notes, final boolean force, int local) {
+        AlertDialog.Builder b = new AlertDialog.Builder(act)
+                .setTitle("发现新版本 " + (name.length() > 0 ? name : String.valueOf(remote)))
+                .setMessage("当前版本 " + localName(act) + " → " + name
+                        + "\n\n" + notes
+                        + "\n\n安装包 " + (size / 1024) + " KB")
+                .setPositiveButton("立即更新", new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface d, int w) {
+                        startDownload(act, url, md5, remote);
+                    }
+                })
+                .setNegativeButton(force ? "退出应用" : "稍后", new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface d, int w) {
+                        if (force) act.finish();
+                    }
+                });
+        if (force) b.setCancelable(false);
+        b.show();
+    }
+    /* ---------------- 下载与安装 ---------------- */
+
+    private static void startDownload(final Activity act, final String url,
+                                      final String md5, final int versionCode) {
+        if (url == null || url.length() == 0) {
+            toast(act, "版本清单里没有下载地址");
+            return;
+        }
+        File dir = new File(act.getCacheDir(), "apk");
+        if (!dir.exists()) dir.mkdirs();
+        final File out = new File(dir, "doubao-clone-v" + versionCode + ".apk");
+        if (out.exists()) out.delete();
+
+        final ProgressDialog pd = new ProgressDialog(act);
+        pd.setTitle("正在更新");
+        pd.setMessage("0%");
+        pd.setCancelable(false);
+        pd.show();
+
+        new Thread(new Runnable() {
+            @Override public void run() {
+                HttpURLConnection conn = null;
+                try {
+                    URL u = new URL(url);
+                    conn = (HttpURLConnection) u.openConnection();
+                    conn.setConnectTimeout(10000);
+                    conn.setReadTimeout(30000);
+                    conn.setInstanceFollowRedirects(true);
+                    int code = conn.getResponseCode();
+                    if (code != 200) throw new RuntimeException("下载失败 HTTP " + code);
+                    final long total = conn.getContentLength();
+                    InputStream in = conn.getInputStream();
+                    FileOutputStream fos = new FileOutputStream(out);
+                    byte[] buf = new byte[8192];
+                    long got = 0;
+                    int n;
+                    long lastTick = 0;
+                    while ((n = in.read(buf)) > 0) {
+                        fos.write(buf, 0, n);
+                        got += n;
+                        long now = System.currentTimeMillis();
+                        if (now - lastTick > 200) {
+                            lastTick = now;
+                            final int pct = total > 0 ? (int) (got * 100 / total) : 0;
+                            UI.post(new Runnable() {
+                                @Override public void run() { pd.setMessage(pct + "%"); }
+                            });
+                        }
+                    }
+                    fos.flush();
+                    fos.close();
+                    in.close();
+
+                    if (md5 != null && md5.length() == 32) {
+                        String actual = md5Of(out);
+                        if (!md5.equalsIgnoreCase(actual)) {
+                            out.delete();
+                            throw new RuntimeException("安装包校验失败");
+                        }
+                    }
+
+                    UI.post(new Runnable() {
+                        @Override public void run() {
+                            pd.dismiss();
+                            install(act, out);
+                        }
+                    });
+                } catch (final Exception e) {
+                    UI.post(new Runnable() {
+                        @Override public void run() {
+                            pd.dismiss();
+                            toast(act, "更新失败：" + e.getMessage());
+                        }
+                    });
+                } finally {
+                    if (conn != null) conn.disconnect();
+                }
+            }
+        }).start();
+    }
+
+    private static String md5Of(File f) throws Exception {
+        MessageDigest md = MessageDigest.getInstance("MD5");
+        FileInputStream in = new FileInputStream(f);
+        byte[] buf = new byte[8192];
+        int n;
+        while ((n = in.read(buf)) > 0) md.update(buf, 0, n);
+        in.close();
+        StringBuilder sb = new StringBuilder();
+        for (byte b : md.digest()) sb.append(String.format("%02x", b));
+        return sb.toString();
+    }
+
+    private static void install(Activity act, File apk) {
+        try {
+            if (Build.VERSION.SDK_INT >= 26 && !act.getPackageManager().canRequestPackageInstalls()) {
+                toast(act, "请允许「安装未知应用」后重试");
+                Intent s = new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES,
+                        Uri.parse("package:" + act.getPackageName()));
+                act.startActivity(s);
+                return;
+            }
+            String authority = "com.doubao.clone.apk";
+            Uri uri = Uri.parse("content://" + authority + "/" + apk.getName());
+            Intent i = new Intent(Intent.ACTION_VIEW);
+            i.setDataAndType(uri, "application/vnd.android.package-archive");
+            i.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            act.startActivity(i);
+        } catch (Exception e) {
+            toast(act, "无法拉起安装器：" + e.getMessage());
+        }
+    }
+
+    private static void toast(Activity a, String s) {
+        Toast.makeText(a, s, Toast.LENGTH_SHORT).show();
+    }
+}

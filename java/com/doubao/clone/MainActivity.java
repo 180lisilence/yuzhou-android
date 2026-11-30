@@ -1,0 +1,803 @@
+package com.doubao.clone;
+
+import android.app.AlertDialog;
+import android.content.DialogInterface;
+import android.content.Intent;
+import android.graphics.Typeface;
+import android.os.Bundle;
+import android.view.Gravity;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.BaseAdapter;
+import android.widget.EditText;
+import android.widget.FrameLayout;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.ListView;
+import android.widget.ScrollView;
+import android.widget.TextView;
+import android.widget.Toast;
+
+
+import java.util.ArrayList;
+import java.util.List;
+
+/** 主界面：对话 / 发现 / 创建 / 通知 / 我的 */
+public class MainActivity extends BaseActivity {
+
+    private FrameLayout content;
+    private TextView title;
+    private NavBarView nav;
+    private LinearLayout pageChat, pageDiscover, pageCreate, pageNotice, pageMine;
+    private ListView convList;
+    private final List<Store.Session> data = new ArrayList<>();
+    private ConvAdapter adapter;
+
+    @Override
+    protected void onCreate(Bundle b) {
+        super.onCreate(b);
+        LinearLayout root = Ui.column(this);
+        root.setBackgroundColor(Ui.pageBg(this));
+        root.setPadding(0, 0, 0, Ui.navBarHeight(this));
+
+        root.addView(buildTopBar());
+        root.addView(Ui.divider(this, 1));
+
+        content = new FrameLayout(this);
+        content.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+        root.addView(content);
+
+        pageChat = buildChatPage();
+        pageDiscover = buildDiscoverPage();
+        pageCreate = buildCreatePage();
+        pageNotice = buildNoticePage();
+        pageMine = buildMinePage();
+        content.addView(pageChat);
+        content.addView(pageDiscover);
+        content.addView(pageCreate);
+        content.addView(pageNotice);
+        content.addView(pageMine);
+        pageDiscover.setVisibility(View.GONE);
+        pageCreate.setVisibility(View.GONE);
+        pageNotice.setVisibility(View.GONE);
+        pageMine.setVisibility(View.GONE);
+
+        root.addView(Ui.divider(this, 1));
+        nav = new NavBarView(this);
+        Ui.elevate(nav, this, 8f);
+        root.addView(nav, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 58)));
+        nav.setListener(new NavBarView.OnTabClick() {
+            @Override public void onTab(int index) { showPage(index); }
+        });
+        setContentView(root);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        reloadSessions();
+        refreshBadge();
+        if (title != null) title.setText(TITLES[tab]);
+    }
+
+    private int tab = 0;
+    private static final String[] TITLES = {"对话", "发现", "创建", "通知", "我的"};
+
+    private View buildTopBar() {
+        FrameLayout header = new FrameLayout(this);
+        header.setBackgroundColor(Ui.cardBg(this));
+        LinearLayout left = Ui.row(this);
+        FrameLayout.LayoutParams llp = new FrameLayout.LayoutParams(
+                Ui.dp(this, 44), Ui.dp(this, 44));
+        llp.gravity = Gravity.CENTER_VERTICAL | Gravity.LEFT;
+        llp.leftMargin = Ui.dp(this, 10);
+        left.setLayoutParams(llp);
+        ImageView settings = Ui.icon(this, R.drawable.ic_more, 22);
+        settings.setColorFilter(Ui.textMain(this));
+        settings.setContentDescription("设置");
+        settings.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                startActivity(new Intent(MainActivity.this, SettingsActivity.class));
+            }
+        });
+        left.addView(settings);
+        header.addView(left);
+
+        title = Ui.text(this, "对话", 18, Ui.textMain(this), true);
+        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
+        FrameLayout.LayoutParams tlp = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT);
+        tlp.gravity = Gravity.CENTER;
+        title.setLayoutParams(tlp);
+        header.addView(title);
+
+        LinearLayout right = Ui.row(this);
+        FrameLayout.LayoutParams rlp = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT, Ui.dp(this, 44));
+        rlp.gravity = Gravity.CENTER_VERTICAL | Gravity.RIGHT;
+        rlp.rightMargin = Ui.dp(this, 12);
+        right.setLayoutParams(rlp);
+        ImageView search = Ui.icon(this, R.drawable.ic_search, 22);
+        search.setColorFilter(Ui.textMain(this));
+        search.setContentDescription("搜索");
+        search.setLayoutParams(new LinearLayout.LayoutParams(Ui.dp(this, 36), Ui.dp(this, 36)));
+        search.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                startActivity(new Intent(MainActivity.this, SearchActivity.class));
+            }
+        });
+        ImageView plus = Ui.icon(this, R.drawable.ic_plus, 22);
+        plus.setColorFilter(Ui.textMain(this));
+        plus.setContentDescription("新建对话");
+        plus.setLayoutParams(new LinearLayout.LayoutParams(Ui.dp(this, 36), Ui.dp(this, 36)));
+        plus.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { newChat(); }
+        });
+        right.addView(search);
+        right.addView(plus);
+        header.addView(right);
+
+        header.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 52)));
+        return header;
+    }
+    /* ---------------- 通用 ---------------- */
+
+    private void showPage(int index) {
+        pageChat.setVisibility(index == 0 ? View.VISIBLE : View.GONE);
+        pageDiscover.setVisibility(index == 1 ? View.VISIBLE : View.GONE);
+        pageCreate.setVisibility(index == 2 ? View.VISIBLE : View.GONE);
+        pageNotice.setVisibility(index == 3 ? View.VISIBLE : View.GONE);
+        pageMine.setVisibility(index == 4 ? View.VISIBLE : View.GONE);
+        String[] titles = {"对话", "发现", "创建", "通知", "我的"};
+        tab = index;
+        title.setText(TITLES[index]);
+        if (index == 3) fillNotices();
+    }
+
+    private void refreshBadge() {
+        int n = Store.unreadCount(this);
+        if (n > 0) nav.setContentDescription("有 " + n + " 条未读通知");
+        else nav.setContentDescription("底部导航");
+    }
+
+    private void reloadSessions() {
+        data.clear();
+        data.addAll(Store.sessions(this));
+        if (adapter != null) adapter.notifyDataSetChanged();
+    }
+
+    private void newChat() {
+        Store.Session s = Store.addSession(this, "语舟", "新的对话", Ui.BRAND);
+        openChat(s);
+    }
+
+    private void openChat(Store.Session s) {
+        Intent i = new Intent(this, ChatActivity.class);
+        i.putExtra("name", s.name);
+        i.putExtra("sid", s.id);
+        startActivity(i);
+    }
+
+    /* ---------------- 对话页 ---------------- */
+
+    private LinearLayout buildChatPage() {
+        LinearLayout page = Ui.column(this);
+        page.setBackgroundColor(Ui.pageBg(this));
+
+        convList = new ListView(this);
+        convList.setDivider(null);
+        convList.setDividerHeight(0);
+        convList.setSelector(new android.graphics.drawable.ColorDrawable(0x00000000));
+        convList.setPadding(Ui.dp(this, 8), Ui.dp(this, 4), Ui.dp(this, 8), Ui.dp(this, 4));
+        convList.setClipToPadding(false);
+        adapter = new ConvAdapter();
+        convList.setAdapter(adapter);
+        page.addView(convList, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
+
+        LinearLayout fab = Ui.row(this);
+        fab.setBackground(Ui.card(this, 24));
+        Ui.elevate(fab, this, 4f);
+        fab.setPadding(Ui.dp(this, 16), Ui.dp(this, 11), Ui.dp(this, 18), Ui.dp(this, 11));
+        ImageView ic = Ui.icon(this, R.drawable.ic_plus, 16);
+        fab.addView(ic);
+        TextView t = Ui.text(this, "新对话", 13, Ui.BRAND, true);
+        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        tlp.leftMargin = Ui.dp(this, 6);
+        t.setLayoutParams(tlp);
+        fab.addView(t);
+        FrameLayout.LayoutParams flp = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT);
+        flp.gravity = Gravity.BOTTOM | Gravity.RIGHT;
+        flp.rightMargin = Ui.dp(this, 18);
+        flp.bottomMargin = Ui.dp(this, 18);
+        fab.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { newChat(); }
+        });
+
+        FrameLayout wrap = new FrameLayout(this);
+        wrap.addView(page);
+        wrap.addView(fab, flp);
+        LinearLayout holder = Ui.column(this);
+        holder.addView(wrap, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT));
+        return holder;
+    }
+
+    private class ConvAdapter extends BaseAdapter {
+        @Override public int getCount() { return data.size(); }
+        @Override public Object getItem(int i) { return data.get(i); }
+        @Override public long getItemId(int i) { return i; }
+
+        @Override
+        public View getView(final int pos, View convert, ViewGroup parent) {
+            LinearLayout outer = Ui.column(MainActivity.this);
+            outer.setPadding(Ui.dp(MainActivity.this, 4), Ui.dp(MainActivity.this, 5),
+                    Ui.dp(MainActivity.this, 4), Ui.dp(MainActivity.this, 5));
+
+            LinearLayout row = Ui.row(MainActivity.this);
+            row.setPadding(Ui.dp(MainActivity.this, 12), Ui.dp(MainActivity.this, 13),
+                    Ui.dp(MainActivity.this, 12), Ui.dp(MainActivity.this, 13));
+            row.setBackground(Ui.card(MainActivity.this, 16));
+            Ui.elevate(row, MainActivity.this, 1.5f);
+            outer.addView(row, new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
+            final Store.Session s = data.get(pos);
+
+            AvatarView av = new AvatarView(MainActivity.this);
+            int sz = Ui.dp(MainActivity.this, 48);
+            av.setLayoutParams(new LinearLayout.LayoutParams(sz, sz));
+            av.config(s.name, 1, s.color, Ui.alphaColor(s.color, 190));
+            row.addView(av);
+
+            LinearLayout texts = Ui.column(MainActivity.this);
+            LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0,
+                    LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+            tlp.leftMargin = Ui.dp(MainActivity.this, 12);
+            texts.setLayoutParams(tlp);
+
+            LinearLayout nameRow = Ui.row(MainActivity.this);
+            TextView name = Ui.text(MainActivity.this, s.name, 15, Ui.textMain(MainActivity.this), true);
+            nameRow.addView(name);
+            if (s.pinned) {
+                TextView tag = Ui.text(MainActivity.this, "置顶", 10, Ui.BRAND, false);
+                tag.setBackground(Ui.round(Ui.alphaColor(Ui.BRAND, 26), Ui.dp(MainActivity.this, 4)));
+                tag.setPadding(Ui.dp(MainActivity.this, 5), Ui.dp(MainActivity.this, 1),
+                        Ui.dp(MainActivity.this, 5), Ui.dp(MainActivity.this, 1));
+                LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                glp.leftMargin = Ui.dp(MainActivity.this, 6);
+                tag.setLayoutParams(glp);
+                nameRow.addView(tag);
+            }
+            texts.addView(nameRow);
+
+            TextView desc = Ui.text(MainActivity.this, s.desc, 13, Ui.textSub(MainActivity.this), false);
+            desc.setMaxLines(1);
+            desc.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            dlp.topMargin = Ui.dp(MainActivity.this, 5);
+            desc.setLayoutParams(dlp);
+            texts.addView(desc);
+            row.addView(texts);
+
+            TextView time = Ui.text(MainActivity.this, s.time, 11, Ui.textHint(MainActivity.this), false);
+            LinearLayout.LayoutParams timeLp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            timeLp.leftMargin = Ui.dp(MainActivity.this, 8);
+            time.setLayoutParams(timeLp);
+            row.addView(time);
+
+            row.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) { openChat(s); }
+            });
+            row.setOnLongClickListener(new View.OnLongClickListener() {
+                @Override public boolean onLongClick(View v) { sessionMenu(s); return true; }
+            });
+            return outer;
+        }
+    }
+
+    private void sessionMenu(final Store.Session s) {
+        String[] items = {s.pinned ? "取消置顶" : "置顶", "重命名", "清空消息", "删除会话"};
+        new AlertDialog.Builder(this).setItems(items, new DialogInterface.OnClickListener() {
+            @Override public void onClick(DialogInterface d, int which) {
+                if (which == 0) {
+                    Store.togglePin(MainActivity.this, s.id);
+                    reloadSessions();
+                } else if (which == 1) {
+                    renameDialog(s);
+                } else if (which == 2) {
+                    Store.saveMessages(MainActivity.this, s.id, new ArrayList<Store.Msg>());
+                    toast("已清空消息");
+                    reloadSessions();
+                } else {
+                    confirmDelete(s);
+                }
+            }
+        }).show();
+    }
+
+    private void renameDialog(final Store.Session s) {
+        final EditText et = new EditText(this);
+        et.setText(s.name);
+        et.setSelection(s.name.length());
+        new AlertDialog.Builder(this)
+                .setTitle("重命名会话")
+                .setView(et)
+                .setPositiveButton("保存", new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface d, int w) {
+                        String v = et.getText().toString().trim();
+                        if (v.length() > 0) {
+                            Store.updateSession(MainActivity.this, s.id, v, null);
+                            reloadSessions();
+                        }
+                    }
+                })
+                .setNegativeButton("取消", null)
+                .show();
+    }
+
+    private void confirmDelete(final Store.Session s) {
+        new AlertDialog.Builder(this)
+                .setTitle("删除会话")
+                .setMessage("删除后，该会话的消息将不可恢复。")
+                .setPositiveButton("删除", new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface d, int w) {
+                        Store.deleteSession(MainActivity.this, s.id);
+                        reloadSessions();
+                    }
+                })
+                .setNegativeButton("取消", null)
+                .show();
+    }
+    /* ---------------- 发现页 ---------------- */
+
+    private LinearLayout buildDiscoverPage() {
+        ScrollView scroll = new ScrollView(this);
+        scroll.setBackgroundColor(Ui.pageBg(this));
+        LinearLayout page = Ui.column(this);
+        page.setPadding(Ui.dp(this, 16), Ui.dp(this, 12), Ui.dp(this, 16), Ui.dp(this, 24));
+
+        page.addView(Ui.text(this, "创作工具", 16, Ui.textMain(this), true));
+
+        String[] tools = {"AI 生图", "帮我写作", "音乐生成", "翻译"};
+        String[] toolDesc = {"一句话出图", "文案/报告/脚本", "哼一句就能唱", "中英日韩互译"};
+        String[] toolColor = {"#FF8FA0", "#7EA2FF", "#B48CFF", "#5FD3A6"};
+        LinearLayout grid = Ui.column(this);
+        grid.setLayoutParams(margTop(10));
+        for (int i = 0; i < tools.length; i += 2) {
+            LinearLayout row = Ui.row(this);
+            row.setLayoutParams(margTop(10));
+            for (int k = 0; k < 2; k++) {
+                final int idx = i + k;
+                LinearLayout card = Ui.column(this);
+                card.setBackground(Ui.card(this, 16));
+                Ui.elevate(card, this, 2f);
+                card.setPadding(Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14));
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0,
+                        LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+                lp.rightMargin = Ui.dp(this, k == 0 ? 10 : 0);
+                card.setLayoutParams(lp);
+
+                View dot = new View(this);
+                int c1 = android.graphics.Color.parseColor(toolColor[idx]);
+                dot.setBackground(Ui.gradient(c1, Ui.alphaColor(c1, 60), Ui.dp(this, 13)));
+                dot.setLayoutParams(new LinearLayout.LayoutParams(Ui.dp(this, 38), Ui.dp(this, 38)));
+                card.addView(dot);
+
+                TextView t = Ui.text(this, tools[idx], 15, Ui.textMain(this), true);
+                t.setLayoutParams(margTop(11));
+                card.addView(t);
+
+                TextView d = Ui.text(this, toolDesc[idx], 12, Ui.textSub(this), false);
+                d.setLayoutParams(margTop(4));
+                card.addView(d);
+
+                card.setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View v) { openTool(tools[idx]); }
+                });
+                row.addView(card);
+            }
+            grid.addView(row);
+        }
+        page.addView(grid);
+
+        TextView sec2 = Ui.text(this, "为你推荐", 16, Ui.textMain(this), true);
+        sec2.setLayoutParams(margTop(22));
+        page.addView(sec2);
+
+        String[] agents = {"英语学习助手", "超爱聊天的小宁", "全能写作助手", "每日星座", "情感建议", "AI 图片生成"};
+        String[] agentDesc = {"今天一起练口语", "陪你聊到半夜", "文案报告一把抓", "看今天的运势", "恋爱问题来找我", "描述一句话就出图"};
+        for (int i = 0; i < agents.length; i += 2) {
+            LinearLayout row = Ui.row(this);
+            row.setLayoutParams(margTop(10));
+            for (int k = 0; k < 2; k++) {
+                final int idx = i + k;
+                LinearLayout card = Ui.column(this);
+                card.setBackground(Ui.card(this, 16));
+                Ui.elevate(card, this, 1.5f);
+                card.setPadding(Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14));
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0,
+                        LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+                lp.rightMargin = Ui.dp(this, k == 0 ? 8 : 0);
+                card.setLayoutParams(lp);
+
+                LinearLayout head = Ui.row(this);
+                AvatarView av = new AvatarView(this);
+                int s = Ui.dp(this, 34);
+                av.setLayoutParams(new LinearLayout.LayoutParams(s, s));
+                av.config(agents[idx], 1, 0xFF4F6BFF, 0xFF8AA6FF);
+                head.addView(av);
+                TextView name = Ui.text(this, agents[idx], 13, Ui.textMain(this), true);
+                LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                nlp.leftMargin = Ui.dp(this, 8);
+                name.setLayoutParams(nlp);
+                head.addView(name);
+                card.addView(head);
+
+                TextView d = Ui.text(this, agentDesc[idx], 11, Ui.textSub(this), false);
+                d.setLayoutParams(margTop(8));
+                card.addView(d);
+
+                card.setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View v) {
+                        Intent it = new Intent(MainActivity.this, AgentDetailActivity.class);
+                        it.putExtra("name", agents[idx]);
+                        startActivity(it);
+                    }
+                });
+                row.addView(card);
+            }
+            page.addView(row);
+        }
+
+        scroll.addView(page);
+        LinearLayout holder = Ui.column(this);
+        holder.addView(scroll, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT));
+        return holder;
+    }
+
+    private void openTool(String tool) {
+        if ("AI 生图".equals(tool)) {
+            Intent i = new Intent(this, ChatActivity.class);
+            i.putExtra("name", "AI 图片生成");
+            i.putExtra("sid", "s_img");
+            i.putExtra("prompt", "画一张图：");
+            startActivity(i);
+            return;
+        }
+        if ("帮我写作".equals(tool)) {
+            Intent i = new Intent(this, ChatActivity.class);
+            i.putExtra("name", "全能写作助手");
+            i.putExtra("sid", "s_txt");
+            i.putExtra("prompt", "帮我写：");
+            startActivity(i);
+            return;
+        }
+        if ("翻译".equals(tool)) {
+            Intent i = new Intent(this, ChatActivity.class);
+            i.putExtra("name", "翻译助手");
+            i.putExtra("sid", "s_tr");
+            i.putExtra("prompt", "请翻译：");
+            startActivity(i);
+            return;
+        }
+        toast(tool + "：演示版本占位，可先用对话完成");
+    }
+
+    /* ---------------- 创建页 ---------------- */
+
+    private LinearLayout buildCreatePage() {
+        ScrollView scroll = new ScrollView(this);
+        scroll.setBackgroundColor(Ui.pageBg(this));
+        LinearLayout page = Ui.column(this);
+        page.setPadding(Ui.dp(this, 16), Ui.dp(this, 12), Ui.dp(this, 16), Ui.dp(this, 24));
+
+        page.addView(Ui.text(this, "开始创作", 16, Ui.textMain(this), true));
+
+        String[] names = {"AI 生图", "帮我写作", "视频生成", "音乐生成", "智能翻译", "PPT 生成"};
+        String[] descs = {"一句话生成图片", "文案 / 报告 / 脚本", "文字变视频", "哼一句就能唱", "中英日韩互译", "大纲自动排版"};
+        String[] colors = {"#FF8FA0", "#7EA2FF", "#B48CFF", "#5FD3A6", "#FFAE5C", "#5EC8FF"};
+        for (int i = 0; i < names.length; i += 2) {
+            LinearLayout row = Ui.row(this);
+            row.setLayoutParams(margTop(12));
+            for (int k = 0; k < 2; k++) {
+                final int idx = i + k;
+                LinearLayout card = Ui.column(this);
+                card.setBackground(Ui.card(this, 16));
+                Ui.elevate(card, this, 1.5f);
+                card.setPadding(Ui.dp(this, 14), Ui.dp(this, 16), Ui.dp(this, 14), Ui.dp(this, 16));
+                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0,
+                        LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+                lp.rightMargin = Ui.dp(this, k == 0 ? 10 : 0);
+                card.setLayoutParams(lp);
+
+                View dot = new View(this);
+                int cc = android.graphics.Color.parseColor(colors[idx]);
+                dot.setBackground(Ui.gradient(cc, Ui.alphaColor(cc, 60), Ui.dp(this, 13)));
+                dot.setLayoutParams(new LinearLayout.LayoutParams(Ui.dp(this, 38), Ui.dp(this, 38)));
+                card.addView(dot);
+
+                TextView t = Ui.text(this, names[idx], 15, Ui.textMain(this), true);
+                t.setLayoutParams(margTop(12));
+                card.addView(t);
+
+                TextView d = Ui.text(this, descs[idx], 12, Ui.textSub(this), false);
+                d.setLayoutParams(margTop(4));
+                card.addView(d);
+
+                card.setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View v) { openTool(names[idx]); }
+                });
+                row.addView(card);
+            }
+            page.addView(row);
+        }
+
+        LinearLayout mine = Ui.row(this);
+        mine.setBackground(Ui.card(this, 16));
+        Ui.elevate(mine, this, 2f);
+        mine.setPadding(Ui.dp(this, 16), Ui.dp(this, 16), Ui.dp(this, 16), Ui.dp(this, 16));
+        LinearLayout.LayoutParams mlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        mlp.topMargin = Ui.dp(this, 16);
+        mine.setLayoutParams(mlp);
+        LinearLayout col = Ui.column(this);
+        col.setLayoutParams(new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        col.addView(Ui.text(this, "自建智能体", 15, Ui.textMain(this), true));
+        TextView sub = Ui.text(this, "设定名称和人设，马上拥有专属助手", 12, Ui.textSub(this), false);
+        sub.setLayoutParams(margTop(4));
+        col.addView(sub);
+        mine.addView(col);
+        mine.addView(Ui.text(this, "›", 18, Ui.textHint(this), false));
+        mine.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                startActivity(new Intent(MainActivity.this, AgentEditorActivity.class));
+            }
+        });
+        page.addView(mine);
+
+        TextView all = Ui.text(this, "查看全部创作工具 ›", 13, Ui.BRAND, false);
+        all.setGravity(Gravity.CENTER);
+        all.setLayoutParams(margTop(18));
+        page.addView(all);
+
+        scroll.addView(page);
+        LinearLayout wrap = Ui.column(this);
+        wrap.addView(scroll, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT));
+        return wrap;
+    }
+    /* ---------------- 通知页 ---------------- */
+
+    private LinearLayout noticeList;
+
+    private LinearLayout buildNoticePage() {
+        ScrollView scroll = new ScrollView(this);
+        scroll.setBackgroundColor(Ui.pageBg(this));
+        LinearLayout page = Ui.column(this);
+        page.setPadding(Ui.dp(this, 16), Ui.dp(this, 10), Ui.dp(this, 16), Ui.dp(this, 24));
+
+        LinearLayout head = Ui.row(this);
+        head.setGravity(Gravity.CENTER_VERTICAL);
+        TextView t = Ui.text(this, "全部消息", 15, Ui.textMain(this), true);
+        t.setLayoutParams(new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        head.addView(t);
+        TextView read = Ui.text(this, "全部已读", 12, Ui.BRAND, false);
+        read.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                Store.markNoticesRead(MainActivity.this);
+                fillNotices();
+                refreshBadge();
+                toast("已全部标记为已读");
+            }
+        });
+        head.addView(read);
+        page.addView(head);
+
+        noticeList = Ui.column(this);
+        noticeList.setLayoutParams(margTop(6));
+        page.addView(noticeList);
+
+        scroll.addView(page);
+        LinearLayout wrap = Ui.column(this);
+        wrap.addView(scroll, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT));
+        fillNotices();
+        return wrap;
+    }
+
+    private void fillNotices() {
+        if (noticeList == null) return;
+        noticeList.removeAllViews();
+        List<Store.Notice> list = Store.notices(this);
+        for (int i = 0; i < list.size(); i++) {
+            final Store.Notice n = list.get(i);
+            LinearLayout card = Ui.row(this);
+            card.setBackground(Ui.card(this, 14));
+            Ui.elevate(card, this, 1f);
+            card.setPadding(Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14));
+            card.setGravity(Gravity.TOP);
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            clp.topMargin = Ui.dp(this, 8);
+            card.setLayoutParams(clp);
+
+            View dot = new View(this);
+            dot.setBackground(Ui.round(n.read ? Ui.textHint(this) : Ui.BRAND, Ui.dp(this, 4)));
+            LinearLayout.LayoutParams dlp = new LinearLayout.LayoutParams(Ui.dp(this, 8), Ui.dp(this, 8));
+            dlp.topMargin = Ui.dp(this, 6);
+            dlp.rightMargin = Ui.dp(this, 10);
+            dot.setLayoutParams(dlp);
+            card.addView(dot);
+
+            LinearLayout col = Ui.column(this);
+            col.setLayoutParams(new LinearLayout.LayoutParams(0,
+                    LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+            col.addView(Ui.text(this, n.title, 14, Ui.textMain(this), true));
+            TextView body = Ui.text(this, n.body, 12, Ui.textSub(this), false);
+            body.setLayoutParams(margTop(4));
+            col.addView(body);
+            card.addView(col);
+
+            TextView tm = Ui.text(this, n.time, 11, Ui.textHint(this), false);
+            card.addView(tm);
+
+            card.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    new AlertDialog.Builder(MainActivity.this)
+                            .setTitle(n.title)
+                            .setMessage(n.body)
+                            .setPositiveButton("知道了", null)
+                            .show();
+                }
+            });
+            noticeList.addView(card);
+        }
+        if (list.isEmpty()) {
+            TextView e = Ui.text(this, "暂无通知", 12, Ui.textHint(this), false);
+            e.setGravity(Gravity.CENTER);
+            e.setLayoutParams(margTop(30));
+            noticeList.addView(e);
+        }
+    }
+
+    /* ---------------- 我的页 ---------------- */
+
+    private LinearLayout buildMinePage() {
+        ScrollView scroll = new ScrollView(this);
+        scroll.setBackgroundColor(Ui.pageBg(this));
+        LinearLayout page = Ui.column(this);
+        page.setPadding(Ui.dp(this, 14), Ui.dp(this, 12), Ui.dp(this, 14), Ui.dp(this, 24));
+
+        LinearLayout profile = Ui.row(this);
+        profile.setBackground(Ui.gradient(Ui.dark(this) ? 0xFF1E2740 : 0xFFE4EBFF,
+                Ui.cardBg(this), Ui.dp(this, 18)));
+        Ui.elevate(profile, this, 3f);
+        profile.setPadding(Ui.dp(this, 16), Ui.dp(this, 20), Ui.dp(this, 16), Ui.dp(this, 20));
+        profile.setGravity(Gravity.CENTER_VERTICAL);
+
+        AvatarView av = new AvatarView(this);
+        int s = Ui.dp(this, 56);
+        av.setLayoutParams(new LinearLayout.LayoutParams(s, s));
+        av.config("豆", 1, 0xFF4F6BFF, 0xFF8AA6FF);
+        profile.addView(av);
+
+        LinearLayout info = Ui.column(this);
+        LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        ilp.leftMargin = Ui.dp(this, 14);
+        info.setLayoutParams(ilp);
+        info.addView(Ui.text(this, "语舟用户 8823", 17, Ui.textMain(this), true));
+        TextView uid = Ui.text(this, "ID: doubao_8823 · 已登录", 12, Ui.textSub(this), false);
+        uid.setLayoutParams(margTop(5));
+        info.addView(uid);
+        profile.addView(info);
+        profile.addView(Ui.text(this, "›", 20, Ui.textHint(this), false));
+        page.addView(profile);
+
+        LinearLayout stats = Ui.row(this);
+        stats.setBackground(Ui.card(this, 14));
+        Ui.elevate(stats, this, 1f);
+        stats.setPadding(Ui.dp(this, 10), Ui.dp(this, 14), Ui.dp(this, 10), Ui.dp(this, 14));
+        LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        slp.topMargin = Ui.dp(this, 10);
+        stats.setLayoutParams(slp);
+        String[][] st = {{"会话", String.valueOf(Store.sessions(this).size())},
+                {"收藏", String.valueOf(Store.favorites(this).length())},
+                {"智能体", String.valueOf(Store.agents(this).length())}};
+        for (String[] kv : st) {
+            LinearLayout cell = Ui.column(this);
+            cell.setGravity(Gravity.CENTER);
+            cell.setLayoutParams(new LinearLayout.LayoutParams(0,
+                    LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+            cell.addView(Ui.text(this, kv[1], 16, Ui.textMain(this), true));
+            cell.addView(Ui.text(this, kv[0], 11, Ui.textSub(this), false));
+            stats.addView(cell);
+        }
+        page.addView(stats);
+
+        String[] items = {"我的收藏", "我的智能体", "创作记录", "用量统计", "检查更新", "设置", "帮助与反馈", "关于语舟"};
+        String[] modes = {"favorites", "agents", "records", "usage", "update", null, "help", "about"};
+        LinearLayout group = Ui.column(this);
+        group.setBackground(Ui.card(this, 14));
+        Ui.elevate(group, this, 1f);
+        LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        glp.topMargin = Ui.dp(this, 10);
+        group.setLayoutParams(glp);
+        for (int i = 0; i < items.length; i++) {
+            final String mode = modes[i];
+            LinearLayout row = Ui.row(this);
+            row.setPadding(Ui.dp(this, 16), Ui.dp(this, 16), Ui.dp(this, 16), Ui.dp(this, 16));
+            row.setGravity(Gravity.CENTER_VERTICAL);
+            row.addView(Ui.text(this, items[i], 15, Ui.textMain(this), false));
+            View flex = new View(this);
+            row.addView(flex, new LinearLayout.LayoutParams(0, 1, 1f));
+            row.addView(Ui.text(this, "›", 18, Ui.textHint(this), false));
+            row.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    if ("update".equals(mode)) {
+                        Update.checkManual(MainActivity.this);
+                    } else if (mode == null) {
+                        startActivity(new Intent(MainActivity.this, SettingsActivity.class));
+                    } else {
+                        Intent it = new Intent(MainActivity.this, PagesActivity.class);
+                        it.putExtra("mode", mode);
+                        startActivity(it);
+                    }
+                }
+            });
+            group.addView(row);
+            if (i < items.length - 1) {
+                LinearLayout divWrap = Ui.column(this);
+                divWrap.setPadding(Ui.dp(this, 16), 0, 0, 0);
+                divWrap.addView(Ui.divider(this, 1));
+                group.addView(divWrap);
+            }
+        }
+        page.addView(group);
+
+        TextView logout = Ui.text(this, "退出登录", 15, 0xFFE0555A, false);
+        logout.setGravity(Gravity.CENTER);
+        logout.setBackground(Ui.card(this, 14));
+        LinearLayout.LayoutParams lolp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 50));
+        lolp.topMargin = Ui.dp(this, 12);
+        logout.setLayoutParams(lolp);
+        logout.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                getSharedPreferences("doubao", MODE_PRIVATE).edit().putBoolean("logged", false).apply();
+                startActivity(new Intent(MainActivity.this, LoginActivity.class));
+                finish();
+            }
+        });
+        page.addView(logout);
+
+        scroll.addView(page);
+        LinearLayout holder = Ui.column(this);
+        holder.addView(scroll, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT));
+        return holder;
+    }
+
+    private LinearLayout.LayoutParams margTop(int dp) {
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp.topMargin = Ui.dp(this, dp);
+        return lp;
+    }
+
+}
