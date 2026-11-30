@@ -26,9 +26,17 @@ import java.security.MessageDigest;
 /** 应用内更新：拉 version.json → 比 versionCode → 下载 → 校验 MD5 → 拉起系统安装器 */
 public class Update {
 
-    /** 版本清单地址，可被设置页覆盖 */
+    /**
+     * 更新源优先级：
+     * 1) GitHub Releases（不占自己服务器带宽）
+     * 2) jsDelivr / raw 上的 version.json（仓库内备份）
+     * 3) 自建服务器 8081（国内兜底）
+     * 4) 局域网调试
+     */
     public static final String[] DEFAULT_MANIFESTS = {
             "http://59.110.105.227:8081/yuzhou/version.json",
+            "https://gh-proxy.com/https://api.github.com/repos/180lisilence/yuzhou-android/releases/latest",
+            "https://api.github.com/repos/180lisilence/yuzhou-android/releases/latest",
             "https://cdn.jsdelivr.net/gh/180lisilence/yuzhou-android@main/version.json",
             "https://raw.githubusercontent.com/180lisilence/yuzhou-android/main/version.json",
             "http://192.168.137.1:8090/version.json"
@@ -80,7 +88,7 @@ public class Update {
                 Exception lastErr = null;
                 JSONObject o = null;
                 for (String cand : candidates(act)) {
-                    try { o = fetch(cand); break; } catch (Exception e) { lastErr = e; }
+                    try { o = fetchManifest(cand); if (o != null) break; } catch (Exception e) { lastErr = e; }
                 }
                 try {
                     if (o == null) throw (lastErr != null ? lastErr : new RuntimeException("没有可用的更新源"));
@@ -116,6 +124,51 @@ public class Update {
         }).start();
     }
 
+    /** 拉一个更新源；如果返回的是 GitHub Release 对象，自动解析出清单 */
+    private static JSONObject fetchManifest(String urlStr) throws Exception {
+        JSONObject o = fetch(urlStr);
+        if (!o.has("assets")) return o;
+        // GitHub Releases：优先用 release 里附带的 version.json，其次从 tag + apk 资产拼出来
+        org.json.JSONArray assets = o.optJSONArray("assets");
+        String manifestUrl = null;
+        String apkUrl = null;
+        long apkSize = 0;
+        String apkName = null;
+        for (int i = 0; assets != null && i < assets.length(); i++) {
+            JSONObject a = assets.getJSONObject(i);
+            String name = a.optString("name", "");
+            String url = a.optString("browser_download_url", "");
+            if (name.equals("version.json")) manifestUrl = url;
+            else if (name.endsWith(".apk")) { apkUrl = url; apkSize = a.optLong("size", 0); apkName = name; }
+        }
+        if (manifestUrl != null) return fetch(manifestUrl);
+
+        String tag = o.optString("tag_name", "");
+        String body = o.optString("body", "");
+        String name = tag.startsWith("v") || tag.startsWith("V") ? tag.substring(1) : tag;
+        int code = 0;
+        int dash = name.lastIndexOf('-');
+        if (dash > 0) {
+            try { code = Integer.parseInt(name.substring(dash + 1)); } catch (Exception ignored) { }
+            name = name.substring(0, dash);
+        }
+        java.util.regex.Matcher m = java.util.regex.Pattern
+                .compile("versionCode\\D{0,4}(\\d{1,6})").matcher(body);
+        if (m.find()) code = Integer.parseInt(m.group(1));
+        if (code <= 0 && apkName != null) {
+            java.util.regex.Matcher m2 = java.util.regex.Pattern
+                    .compile("-(\\d+)\\.apk$").matcher(apkName);
+            if (m2.find()) code = Integer.parseInt(m2.group(1));
+        }
+        JSONObject out = new JSONObject();
+        out.put("versionCode", code);
+        out.put("versionName", name);
+        out.put("url", apkUrl == null ? "" : apkUrl);
+        out.put("size", apkSize);
+        out.put("notes", body.length() > 0 ? body : "修复若干问题。");
+        return out;
+    }
+
     private static JSONObject fetch(String urlStr) throws Exception {
         HttpURLConnection conn = null;
         try {
@@ -124,6 +177,8 @@ public class Update {
             conn.setConnectTimeout(4000);
             conn.setReadTimeout(6000);
             conn.setRequestProperty("Cache-Control", "no-cache");
+            conn.setRequestProperty("User-Agent", "yuzhou-updater/1.0");
+            conn.setRequestProperty("Accept", "application/vnd.github+json, application/json");
             int code = conn.getResponseCode();
             if (code != 200) throw new RuntimeException("HTTP " + code);
             InputStream in = conn.getInputStream();
@@ -189,77 +244,115 @@ public class Update {
 
         new Thread(new Runnable() {
             @Override public void run() {
-                HttpURLConnection conn = null;
-                try {
-                    long already = part.exists() ? part.length() : 0;
-                    URL u = new URL(url);
-                    conn = (HttpURLConnection) u.openConnection();
-                    conn.setConnectTimeout(10000);
-                    conn.setReadTimeout(30000);
-                    conn.setInstanceFollowRedirects(true);
-                    if (already > 0) conn.setRequestProperty("Range", "bytes=" + already + "-");
-                    int code = conn.getResponseCode();
-                    boolean resumed = (code == 206);
-                    if (code != 200 && code != 206) throw new RuntimeException("下载失败 HTTP " + code);
-                    if (!resumed) already = 0;
-
-                    final long total = conn.getContentLength() + already;
-                    InputStream in = conn.getInputStream();
-                    FileOutputStream fos = new FileOutputStream(part, resumed);
-                    byte[] buf = new byte[8192];
-                    long got = already;
-                    int n;
-                    long lastTick = 0;
-                    while ((n = in.read(buf)) > 0) {
-                        fos.write(buf, 0, n);
-                        got += n;
-                        long now = System.currentTimeMillis();
-                        if (now - lastTick > 200) {
-                            lastTick = now;
-                            final long gotNow = got;
-                            final int pct = total > 0 ? (int) (gotNow * 100 / total) : 0;
-                            UI.post(new Runnable() {
-                                @Override public void run() {
-                                    pd.setMessage(pct + "%" + (total > 0
-                                            ? "（" + (gotNow / 1024) + "/" + (total / 1024) + " KB）" : ""));
-                                }
-                            });
-                        }
+                Exception lastErr = null;
+                for (String src : downloadSources(url)) {
+                    try {
+                        downloadOnce(pd, src, part);
+                        lastErr = null;
+                        break;
+                    } catch (Exception e) {
+                        lastErr = e;
+                        if (part.exists()) part.delete();
                     }
-                    fos.flush();
-                    fos.close();
-                    in.close();
-
-                    if (out.exists()) out.delete();
-                    if (!part.renameTo(out)) throw new RuntimeException("保存安装包失败");
-
-                    if (md5 != null && md5.length() == 32) {
-                        String actual = md5Of(out);
-                        if (!md5.equalsIgnoreCase(actual)) {
-                            out.delete();
-                            throw new RuntimeException("安装包校验失败");
+                }
+                if (lastErr == null) {
+                    try {
+                        if (out.exists()) out.delete();
+                        if (!part.renameTo(out)) throw new RuntimeException("保存安装包失败");
+                        if (md5 != null && md5.length() == 32) {
+                            String actual = md5Of(out);
+                            if (!md5.equalsIgnoreCase(actual)) {
+                                out.delete();
+                                throw new RuntimeException("安装包校验失败");
+                            }
                         }
+                        UI.post(new Runnable() {
+                            @Override public void run() {
+                                pd.dismiss();
+                                Store.clearPendingUpdate(act);
+                                install(act, out);
+                            }
+                        });
+                    } catch (Exception e) {
+                        lastErr = e;
                     }
-
+                }
+                if (lastErr != null) {
+                    final Exception fe = lastErr;
                     UI.post(new Runnable() {
                         @Override public void run() {
                             pd.dismiss();
-                            Store.clearPendingUpdate(act);
-                            install(act, out);
+                            retryDialog(act, fe.getMessage(), url, md5, versionCode);
                         }
                     });
-                } catch (final Exception e) {
-                    UI.post(new Runnable() {
-                        @Override public void run() {
-                            pd.dismiss();
-                            retryDialog(act, e.getMessage(), url, md5, versionCode);
-                        }
-                    });
-                } finally {
-                    if (conn != null) conn.disconnect();
                 }
             }
         }).start();
+    }
+
+    /** 安装包可能的高 GitHub 直链，在国内网络优先走 gh-proxy 反代 */
+    private static java.util.List<String> downloadSources(String url) {
+        java.util.List<String> out = new java.util.ArrayList<String>();
+        String u = url.trim();
+        if (u.contains("gh-proxy.com/")) {
+            out.add(u);
+            int inner = u.indexOf("https://", u.indexOf("gh-proxy.com/"));
+            if (inner > 0) out.add(u.substring(inner));
+        } else if (u.contains("github.com")) {
+            out.add("https://gh-proxy.com/" + u);
+            out.add(u);
+        } else {
+            out.add(u);
+        }
+        return out;
+    }
+
+    /** 从单个地址下载到 .part（支持断点续传） */
+    private static void downloadOnce(ProgressDialog pd, String src, File part) throws Exception {
+        HttpURLConnection conn = null;
+        try {
+            long already = part.exists() ? part.length() : 0;
+            URL u = new URL(src);
+            conn = (HttpURLConnection) u.openConnection();
+            conn.setConnectTimeout(10000);
+            conn.setReadTimeout(30000);
+            conn.setInstanceFollowRedirects(true);
+            conn.setRequestProperty("User-Agent", "yuzhou-updater/1.0");
+            if (already > 0) conn.setRequestProperty("Range", "bytes=" + already + "-");
+            int code = conn.getResponseCode();
+            boolean resumed = (code == 206);
+            if (code != 200 && code != 206) throw new RuntimeException("下载失败 HTTP " + code);
+            if (!resumed) already = 0;
+
+            final long total = conn.getContentLength() + already;
+            InputStream in = conn.getInputStream();
+            FileOutputStream fos = new FileOutputStream(part, resumed);
+            byte[] buf = new byte[8192];
+            long got = already;
+            int n;
+            long lastTick = 0;
+            while ((n = in.read(buf)) > 0) {
+                fos.write(buf, 0, n);
+                got += n;
+                long now = System.currentTimeMillis();
+                if (now - lastTick > 200) {
+                    lastTick = now;
+                    final long gotNow = got;
+                    final int pct = total > 0 ? (int) (gotNow * 100 / total) : 0;
+                    UI.post(new Runnable() {
+                        @Override public void run() {
+                            pd.setMessage(pct + "%" + (total > 0
+                                    ? "（" + (gotNow / 1024) + "/" + (total / 1024) + " KB）" : ""));
+                        }
+                    });
+                }
+            }
+            fos.flush();
+            fos.close();
+            in.close();
+        } finally {
+            if (conn != null) conn.disconnect();
+        }
     }
 
     /** 下载失败：支持断点续传重试 */

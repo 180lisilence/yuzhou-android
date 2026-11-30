@@ -1,9 +1,9 @@
 {
-  "versionCode": 10,
-  "versionName": "1.9.0",
-  "url": "http://59.110.105.227:8081/yuzhou/yuzhou-1.9.0.apk",
+  "versionCode": 11,
+  "versionName": "1.10.0",
+  "url": "http://59.110.105.227:8081/yuzhou/yuzhou-1.10.0.apk",
   "size": 91970,
-  "md5": "c86a1c7ef90149dde2aea7591b72c9db",
+  "md5": "6ada1f475efb85ed092706be32ed185b",
   "force": false,
-  "notes": "1. 图片可发送并收藏进会话，点击看大图\n2. 智能体长按可编辑名称/人设、可删除\n3. 设置里新增「测试接口连通性」\n4. 升级后首次启动弹更新日志\n5. 清缓存可分「只清消息 / 全部重置」\n6. 退出登录加二次确认\n7. 代码块用等宽字体渲染"
+  "notes": "1. 新增 GitHub Releases 更新通道（境外网络可用）\n2. 国内主通道仍是自建服务器 8081\n3. 安装包 MD5 校验 + 断点续传 + 失败自动换源"
 }
