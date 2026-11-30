@@ -1,7 +1,7 @@
 {
   "versionCode": 6,
   "versionName": "1.5.0",
-  "url": "https://cdn.jsdelivr.net/gh/180lisilence/yuzhou-android@main/apk/yuzhou-1.5.0.apk",
+  "url": "https://raw.githubusercontent.com/180lisilence/yuzhou-android/main/apk/yuzhou-1.5.0.apk",
   "size": 83778,
   "md5": "a61d985ebea3722f03e107f7a463c5d0",
   "notes": "语舟 1.5.0：公网 CDN 更新通道验证版",
