@@ -393,7 +393,30 @@ public class MainActivity extends BaseActivity {
         LinearLayout page = Ui.column(this);
         page.setPadding(Ui.dp(this, 16), Ui.dp(this, 12), Ui.dp(this, 16), Ui.dp(this, 24));
 
-        page.addView(Ui.text(this, "创作工具", 16, Ui.textMain(this), true));
+        // 顶部搜索条
+        LinearLayout searchBar = Ui.row(this);
+        searchBar.setBackground(Ui.card(this, 22));
+        Ui.elevate(searchBar, this, 1f);
+        searchBar.setPadding(Ui.dp(this, 14), Ui.dp(this, 11), Ui.dp(this, 14), Ui.dp(this, 11));
+        searchBar.setGravity(Gravity.CENTER_VERTICAL);
+        ImageView searchIcon = Ui.icon(this, R.drawable.ic_search, 16);
+        searchBar.addView(searchIcon);
+        TextView searchHint = Ui.text(this, "搜索智能体 / 工具 / 记录", 13, Ui.textHint(this), false);
+        LinearLayout.LayoutParams shlp = new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        shlp.leftMargin = Ui.dp(this, 8);
+        searchHint.setLayoutParams(shlp);
+        searchBar.addView(searchHint);
+        searchBar.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                startActivity(new Intent(MainActivity.this, SearchActivity.class));
+            }
+        });
+        page.addView(searchBar);
+
+        TextView toolsTitle = Ui.text(this, "创作工具", 16, Ui.textMain(this), true);
+        toolsTitle.setLayoutParams(margTop(16));
+        page.addView(toolsTitle);
 
         String[] tools = {"AI 生图", "帮我写作", "音乐生成", "翻译"};
         String[] toolDesc = {"一句话出图", "文案/报告/脚本", "哼一句就能唱", "中英日韩互译"};
@@ -720,7 +743,7 @@ public class MainActivity extends BaseActivity {
         AvatarView av = new AvatarView(this);
         int s = Ui.dp(this, 56);
         av.setLayoutParams(new LinearLayout.LayoutParams(s, s));
-        av.config("豆", 1, 0xFF4F6BFF, 0xFF8AA6FF);
+        av.config("语", 1, 0xFF4F6BFF, 0xFF8AA6FF);
         profile.addView(av);
 
         LinearLayout info = Ui.column(this);
@@ -729,7 +752,7 @@ public class MainActivity extends BaseActivity {
         ilp.leftMargin = Ui.dp(this, 14);
         info.setLayoutParams(ilp);
         info.addView(Ui.text(this, "语舟用户 8823", 17, Ui.textMain(this), true));
-        TextView uid = Ui.text(this, "ID: doubao_8823 · 已登录", 12, Ui.textSub(this), false);
+        TextView uid = Ui.text(this, "ID: yuzhou_8823 · 已登录", 12, Ui.textSub(this), false);
         uid.setLayoutParams(margTop(5));
         info.addView(uid);
         profile.addView(info);
@@ -758,8 +781,9 @@ public class MainActivity extends BaseActivity {
         }
         page.addView(stats);
 
-        String[] items = {"我的收藏", "我的智能体", "创作记录", "用量统计", "检查更新", "设置", "帮助与反馈", "关于语舟"};
-        String[] modes = {"favorites", "agents", "records", "usage", "update", null, "help", "about"};
+        String[] items = {"⭐️  我的收藏", "🤖  我的智能体", "📝  创作记录", "📊  用量统计",
+                "⚙️  设置", "❓  帮助与反馈", "ℹ️  关于语舟", "⬆️  检查更新"};
+        String[] modes = {"favorites", "agents", "records", "usage", null, "help", "about", "update"};
         LinearLayout group = Ui.column(this);
         group.setBackground(Ui.card(this, 14));
         Ui.elevate(group, this, 1f);
