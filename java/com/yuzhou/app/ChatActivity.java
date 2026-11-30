@@ -157,7 +157,11 @@ public class ChatActivity extends BaseActivity {
         header.addView(speaker);
 
         phone.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { toast("语音通话为演示占位，可用下方语音输入"); }
+            @Override public void onClick(View v) {
+                Intent it = new Intent(ChatActivity.this, CallActivity.class);
+                it.putExtra("name", agentName);
+                startActivity(it);
+            }
         });
         speaker.setOnClickListener(new View.OnClickListener() {
             @Override public void onClick(View v) { readLast(); }
@@ -197,7 +201,12 @@ public class ChatActivity extends BaseActivity {
             final int idx = i;
             chip.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) {
-                    if (idx == 2) { toast("语音通话为演示占位"); return; }
+                    if (idx == 2) {
+                        Intent it = new Intent(ChatActivity.this, CallActivity.class);
+                        it.putExtra("name", agentName);
+                        startActivity(it);
+                        return;
+                    }
                     String seed = seeds[idx];
                     if (seed.length() > 0) {
                         input.setText(seed);

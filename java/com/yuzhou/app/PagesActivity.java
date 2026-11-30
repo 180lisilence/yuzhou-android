@@ -346,14 +346,51 @@ public class PagesActivity extends BaseActivity {
         card.addView(unit);
         list.addView(card);
 
+        // 本地真实统计
+        java.util.List<Store.Session> sessions = Store.sessions(this);
+        int msgs = 0;
+        for (Store.Session s : sessions) msgs += Store.messages(this, s.id).size();
+        int favs = Store.favorites(this).length();
+        int agents = Store.agents(this).length();
+        int records = Store.records(this).length();
+
+        LinearLayout stat = card();
+        stat.addView(Ui.text(this, "本地数据", 13, Ui.textSub(this), false));
+        String[][] rows = {
+                {"会话", String.valueOf(sessions.size())},
+                {"消息", String.valueOf(msgs)},
+                {"收藏", String.valueOf(favs)},
+                {"智能体", String.valueOf(agents)},
+                {"创作记录", String.valueOf(records)},
+        };
+        for (String[] r : rows) {
+            LinearLayout line = Ui.row(this);
+            line.setPadding(0, Ui.dp(this, 8), 0, 0);
+            TextView k = Ui.text(this, r[0], 13, Ui.textMain(this), false);
+            k.setLayoutParams(new LinearLayout.LayoutParams(0,
+                    LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+            line.addView(k);
+            line.addView(Ui.text(this, r[1], 13, Ui.textSub(this), false));
+            stat.addView(line);
+        }
+        list.addView(stat);
+
         LinearLayout card2 = card();
         card2.addView(Ui.text(this, "当前套餐", 13, Ui.textSub(this), false));
-        card2.addView(Ui.text(this, "免费版 · 本地演示", 15, Ui.textMain(this), true));
+        card2.addView(Ui.text(this, "本地版 · 无会员与内购", 15, Ui.textMain(this), true));
         list.addView(card2);
 
         LinearLayout card3 = card();
         card3.setGravity(Gravity.CENTER);
-        card3.addView(Ui.text(this, "查看会员权益（演示占位）", 13, Ui.BRAND, true));
+        TextView reset = Ui.text(this, "重置用量统计", 13, Ui.BRAND, true);
+        card3.addView(reset);
+        card3.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                getSharedPreferences("yuzhou", MODE_PRIVATE).edit().putInt("usedTokens", 0).apply();
+                toast("用量统计已清零");
+                recreate();
+            }
+        });
         list.addView(card3);
     }
 

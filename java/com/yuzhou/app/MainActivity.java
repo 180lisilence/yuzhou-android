@@ -495,31 +495,29 @@ public class MainActivity extends BaseActivity {
     }
 
     private void openTool(String tool) {
-        if ("AI 生图".equals(tool)) {
+        if ("AI 生图".equals(tool) || "帮我写作".equals(tool) || "翻译".equals(tool)
+                || "智能翻译".equals(tool)) {
             Intent i = new Intent(this, ChatActivity.class);
-            i.putExtra("name", "AI 图片生成");
-            i.putExtra("sid", "s_img");
-            i.putExtra("prompt", "画一张图：");
+            if ("AI 生图".equals(tool)) {
+                i.putExtra("name", "AI 图片生成");
+                i.putExtra("sid", "s_img");
+                i.putExtra("prompt", "画一张图：");
+            } else if ("帮我写作".equals(tool)) {
+                i.putExtra("name", "全能写作助手");
+                i.putExtra("sid", "s_txt");
+                i.putExtra("prompt", "帮我写：");
+            } else {
+                i.putExtra("name", "翻译助手");
+                i.putExtra("sid", "s_tr");
+                i.putExtra("prompt", "请翻译：");
+            }
             startActivity(i);
             return;
         }
-        if ("帮我写作".equals(tool)) {
-            Intent i = new Intent(this, ChatActivity.class);
-            i.putExtra("name", "全能写作助手");
-            i.putExtra("sid", "s_txt");
-            i.putExtra("prompt", "帮我写：");
-            startActivity(i);
-            return;
-        }
-        if ("翻译".equals(tool)) {
-            Intent i = new Intent(this, ChatActivity.class);
-            i.putExtra("name", "翻译助手");
-            i.putExtra("sid", "s_tr");
-            i.putExtra("prompt", "请翻译：");
-            startActivity(i);
-            return;
-        }
-        toast(tool + "：演示版本占位，可先用对话完成");
+        // 音乐生成 / 视频生成 / PPT 生成 等：统一的创作工具页，真调接口并保存到创作记录
+        Intent i = new Intent(this, ToolActivity.class);
+        i.putExtra("tool", tool);
+        startActivity(i);
     }
 
     /* ---------------- 创建页 ---------------- */
@@ -597,6 +595,9 @@ public class MainActivity extends BaseActivity {
 
         TextView all = Ui.text(this, "查看全部创作工具 ›", 13, Ui.BRAND, false);
         all.setGravity(Gravity.CENTER);
+        all.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { showPage(1); }
+        });
         all.setLayoutParams(margTop(18));
         page.addView(all);
 

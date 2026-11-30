@@ -37,6 +37,8 @@
         <activity android:name=".AgentEditorActivity" android:exported="false" />
         <activity android:name=".SearchActivity" android:exported="false" />
         <activity android:name=".AgentDetailActivity" android:exported="false" />
+        <activity android:name=".ToolActivity" android:exported="false" android:windowSoftInputMode="adjustResize" />
+        <activity android:name=".CallActivity" android:exported="false" android:screenOrientation="portrait" />
         <provider
             android:name=".ApkProvider"
             android:authorities="com.yuzhou.app.apk"
