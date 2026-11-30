@@ -72,6 +72,7 @@ public class MainActivity extends BaseActivity {
             @Override public void onTab(int index) { showPage(index); }
         });
         setContentView(root);
+        Update.checkSilently(this);
     }
 
     @Override
@@ -744,6 +745,19 @@ public class MainActivity extends BaseActivity {
             row.setPadding(Ui.dp(this, 16), Ui.dp(this, 16), Ui.dp(this, 16), Ui.dp(this, 16));
             row.setGravity(Gravity.CENTER_VERTICAL);
             row.addView(Ui.text(this, items[i], 15, Ui.textMain(this), false));
+            if ("检查更新".equals(items[i])) {
+                String p = Update.pendingLabel(this);
+                if (p.length() > 0) {
+                    TextView dot = Ui.text(this, "新", 10, 0xFFFFFFFF, true);
+                    dot.setGravity(Gravity.CENTER);
+                    dot.setBackground(Ui.round(0xFFE0555A, Ui.dp(this, 8)));
+                    LinearLayout.LayoutParams dotlp = new LinearLayout.LayoutParams(
+                            Ui.dp(this, 16), Ui.dp(this, 16));
+                    dotlp.leftMargin = Ui.dp(this, 8);
+                    dot.setLayoutParams(dotlp);
+                    row.addView(dot);
+                }
+            }
             View flex = new View(this);
             row.addView(flex, new LinearLayout.LayoutParams(0, 1, 1f));
             row.addView(Ui.text(this, "›", 18, Ui.textHint(this), false));

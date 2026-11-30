@@ -53,7 +53,12 @@ public class Ui {
     /* ---------- 深浅色自适应配色 ---------- */
 
     public static boolean dark(Context c) {
-        return Store.dark(c);
+        int mode = Store.themeMode(c);
+        if (mode == 2) return true;
+        if (mode == 1) return false;
+        int night = c.getResources().getConfiguration().uiMode
+                & android.content.res.Configuration.UI_MODE_NIGHT_MASK;
+        return night == android.content.res.Configuration.UI_MODE_NIGHT_YES;
     }
 
     public static int pageBg(Context c) {

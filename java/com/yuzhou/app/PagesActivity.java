@@ -302,7 +302,8 @@ public class PagesActivity extends BaseActivity {
         nlp.topMargin = Ui.dp(this, 10);
         name.setLayoutParams(nlp);
         card.addView(name);
-        TextView ver = Ui.text(this, "版本 1.1.0 · 原生 Android", 12, Ui.textSub(this), false);
+        TextView ver = Ui.text(this, "版本 " + Update.localName(this)
+                + "（code " + Update.localCode(this) + "）· 原生 Android", 12, Ui.textSub(this), false);
         ver.setGravity(Gravity.CENTER_HORIZONTAL);
         card.addView(ver);
         list.addView(card);
@@ -316,6 +317,46 @@ public class PagesActivity extends BaseActivity {
             LinearLayout c = card();
             c.addView(Ui.text(this, r[0], 14, Ui.textMain(this), true));
             c.addView(Ui.text(this, r[1], 12, Ui.textSub(this), false));
+            list.addView(c);
+        }
+
+        // 版本历史
+        TextView histTitle = Ui.text(this, "版本历史", 13, Ui.textSub(this), false);
+        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        hlp.topMargin = Ui.dp(this, 8);
+        hlp.bottomMargin = Ui.dp(this, 6);
+        hlp.leftMargin = Ui.dp(this, 4);
+        histTitle.setLayoutParams(hlp);
+        list.addView(histTitle);
+
+        String[][] changelog = {
+                {"1.8.0", "消息删除 / 重新生成 / 失败重试 · 主题跟随系统 · 更新红点与断点续传 · 崩溃日志"},
+                {"1.7.0", "包名迁移为 com.yuzhou.app · 自有服务器更新通道"},
+                {"1.6.0", "品牌改名为「语舟」· 更新服务器切到 8081"},
+                {"1.5.0", "应用内检查更新 + 下载安装闭环"},
+                {"1.4.0", "流式输出 · 停止生成 · 语音输入 · 长按菜单"},
+        };
+        for (String[] v : changelog) {
+            LinearLayout c = card();
+            LinearLayout row = Ui.row(this);
+            TextView tag = Ui.text(this, "v" + v[0], 13, Ui.BRAND, true);
+            row.addView(tag);
+            if (("v" + v[0]).equals("v" + Update.localName(this))) {
+                TextView cur = Ui.text(this, "当前", 11, Ui.textSub(this), false);
+                LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                clp.leftMargin = Ui.dp(this, 6);
+                cur.setLayoutParams(clp);
+                row.addView(cur);
+            }
+            c.addView(row);
+            TextView body = Ui.text(this, v[1], 12, Ui.textSub(this), false);
+            LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            blp.topMargin = Ui.dp(this, 6);
+            body.setLayoutParams(blp);
+            c.addView(body);
             list.addView(c);
         }
     }

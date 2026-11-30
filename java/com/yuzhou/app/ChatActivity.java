@@ -350,7 +350,11 @@ public class ChatActivity extends BaseActivity {
             demoReply(text, bubble);
             return;
         }
+        streamInto(bubble, history);
+    }
 
+    /** 真实模型流式输出，失败时气泡上可直接点「重试」 */
+    private void streamInto(final TextView bubble, List<String[]> history) {
         final StringBuilder acc = new StringBuilder();
         llm.send(this, history, "你是" + agentName + "，用中文口语化回答，简洁有条理。",
                 new Llm.Callback() {
@@ -369,7 +373,23 @@ public class ChatActivity extends BaseActivity {
             @Override public void onError(String message) {
                 generating = false;
                 stopTyping();
-                bubble.setText("请求失败：" + message + "\n请到「设置」检查接口地址、模型和 Key。");
+                bubble.setText("请求失败：" + message + "\n请到「设置」检查接口地址、模型和 Key。\n点击此处重试");
+                bubble.setTextColor(0xFFE0555A);
+                bubble.setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View v) {
+                        List<Store.Msg> all = Store.messages(ChatActivity.this, sid);
+                        List<String[]> h = new ArrayList<>();
+                        for (Store.Msg m : all) {
+                            h.add(new String[]{"user".equals(m.role) ? "user" : "assistant", m.text});
+                        }
+                        if (h.isEmpty()) { toast("没有可重试的消息"); return; }
+                        rebuildMessages(all);
+                        TextView nb = addAiPlaceholder();
+                        generating = true;
+                        refreshSendStyle();
+                        streamInto(nb, h);
+                    }
+                });
                 refreshSendStyle();
             }
         });
@@ -410,7 +430,6 @@ public class ChatActivity extends BaseActivity {
         typingTick = r[0];
         ui.post(r[0]);
     }
-
     private String demoAnswer(String q) {
         String q2 = q.toLowerCase(Locale.CHINA);
         if (q.contains("翻译") || q2.contains("translate")) {
@@ -448,7 +467,7 @@ public class ChatActivity extends BaseActivity {
         bubble.setBackground(Ui.gradient(Ui.BRAND, Ui.BRAND_DEEP, Ui.dp(this, 14)));
         Ui.elevate(bubble, this, 2f);
         bubble.setPadding(Ui.dp(this, 13), Ui.dp(this, 10), Ui.dp(this, 13), Ui.dp(this, 10));
-        attachMenu(bubble, text);
+        attachMenu(bubble, text, row, "user");
         row.addView(bubble);
         messages.addView(row);
 
@@ -508,7 +527,7 @@ public class ChatActivity extends BaseActivity {
         bubble.setBackground(Ui.card(this, 14));
         Ui.elevate(bubble, this, 2f);
         bubble.setPadding(Ui.dp(this, 13), Ui.dp(this, 10), Ui.dp(this, 13), Ui.dp(this, 10));
-        attachMenu(bubble, text);
+        attachMenu(bubble, text, row, "ai");
         row.addView(bubble);
         messages.addView(row);
 
@@ -516,16 +535,17 @@ public class ChatActivity extends BaseActivity {
         scrollBottom();
     }
 
-    private void attachMenu(final TextView bubble, final String raw) {
+    private void attachMenu(final TextView bubble, final String raw,
+                            final LinearLayout row, final String role) {
         bubble.setOnLongClickListener(new View.OnLongClickListener() {
             @Override public boolean onLongClick(View v) {
-                String[] items = {"复制", "收藏", "朗读", "删除这条"};
+                String[] items = {"复制", "收藏", "朗读", "重新生成", "删除这条"};
                 new AlertDialog.Builder(ChatActivity.this)
                         .setItems(items, new android.content.DialogInterface.OnClickListener() {
                             @Override public void onClick(android.content.DialogInterface d, int which) {
                                 if (which == 0) {
                                     ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
-                                    cm.setPrimaryClip(ClipData.newPlainText("doubao", raw));
+                                    cm.setPrimaryClip(ClipData.newPlainText("yuzhou", raw));
                                     toast("已复制");
                                 } else if (which == 1) {
                                     Store.addFavorite(ChatActivity.this, raw);
@@ -533,13 +553,61 @@ public class ChatActivity extends BaseActivity {
                                 } else if (which == 2) {
                                     speak(raw);
                                 } else if (which == 3) {
-                                    toast("删除历史消息：请在列表页长按会话处理");
+                                    regenerate(raw, role);
+                                } else if (which == 4) {
+                                    Store.deleteMessage(ChatActivity.this, sid, role, raw);
+                                    messages.removeView(row);
+                                    toast("已删除这条");
                                 }
                             }
                         }).show();
-                return false;
+                return true;
             }
         });
+    }
+
+    /** 重新生成：以该条 AI 回复之前的上下文重跑一次 */
+    private void regenerate(String raw, String role) {
+        if (generating) { toast("请先停止当前生成"); return; }
+        List<Store.Msg> all = Store.messages(this, sid);
+        for (int i = all.size() - 1; i >= 0; i--) {
+            if ("ai".equals(all.get(i).role) && all.get(i).text.equals(raw)) {
+                all.remove(i);
+                break;
+            }
+        }
+        Store.saveMessages(this, sid, all);
+        rebuildMessages(all);
+        if (all.isEmpty()) return;
+        List<String[]> history = new ArrayList<>();
+        for (Store.Msg m : all) {
+            history.add(new String[]{"user".equals(m.role) ? "user" : "assistant", m.text});
+        }
+        final TextView bubble = addAiPlaceholder();
+        generating = true;
+        refreshSendStyle();
+        if (!llm.hasKey(this)) {
+            demoReply(lastUserText(all), bubble);
+        } else {
+            streamInto(bubble, history);
+        }
+    }
+
+    private String lastUserText(List<Store.Msg> all) {
+        for (int i = all.size() - 1; i >= 0; i--) {
+            if ("user".equals(all.get(i).role)) return all.get(i).text;
+        }
+        return "";
+    }
+
+    /** 清空消息区并按给定列表重建 */
+    private void rebuildMessages(List<Store.Msg> all) {
+        messages.removeAllViews();
+        for (Store.Msg m : all) {
+            if ("user".equals(m.role)) addUserMessage(m.text, false);
+            else addAiMessage(m.text, false);
+        }
+        scrollBottom();
     }
 
     private void scrollBottom() {

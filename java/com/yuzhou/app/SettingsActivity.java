@@ -33,13 +33,7 @@ public class SettingsActivity extends BaseActivity {
         page.setPadding(Ui.dp(this, 14), Ui.dp(this, 12), Ui.dp(this, 14), Ui.dp(this, 30));
 
         page.addView(section("外观"));
-        page.addView(toggleRow("深色模式", Store.dark(this), new OnToggle() {
-            @Override public void onChanged(boolean v) {
-                Store.setDark(SettingsActivity.this, v);
-                dirty = true;
-                recreate();
-            }
-        }));
+        page.addView(themeRow());
 
         SeekBar seek = new SeekBar(this);
         seek.setMax(45);
@@ -96,6 +90,15 @@ public class SettingsActivity extends BaseActivity {
         }));
 
         page.addView(section("其他"));
+        page.addView(entry("检查更新" + updateHint(), new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                Update.checkManual(SettingsActivity.this);
+            }
+        }));
+        page.addView(field("更新源地址（留空用默认）", Store.updateUrl(this), false));
+        page.addView(entry("崩溃日志", new View.OnClickListener() {
+            @Override public void onClick(View v) { showCrashLog(); }
+        }));
         page.addView(entry("用量与额度", new View.OnClickListener() {
             @Override public void onClick(View v) { open("usage"); }
         }));
@@ -115,10 +118,80 @@ public class SettingsActivity extends BaseActivity {
         setContentView(root);
     }
 
+    private String updateHint() {
+        String p = Update.pendingLabel(this);
+        return p.length() > 0 ? "   ·   " + p : "";
+    }
+
+    private void showCrashLog() {
+        String log = Store.crashLog(this);
+        if (log == null || log.trim().length() == 0) {
+            toast("暂无崩溃记录");
+            return;
+        }
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("最近一次崩溃")
+                .setMessage(log)
+                .setPositiveButton("关闭", null)
+                .setNegativeButton("清除日志", new android.content.DialogInterface.OnClickListener() {
+                    @Override public void onClick(android.content.DialogInterface d, int w) {
+                        Store.clearCrash(SettingsActivity.this);
+                        toast("已清除崩溃日志");
+                    }
+                })
+                .show();
+    }
+
     private void open(String mode) {
         Intent i = new Intent(this, PagesActivity.class);
         i.putExtra("mode", mode);
         startActivity(i);
+    }
+
+    /** 主题三档：跟随系统 / 浅色 / 深色 */
+    private View themeRow() {
+        LinearLayout wrap = Ui.column(this);
+        wrap.setBackground(Ui.card(this, 14));
+        Ui.elevate(wrap, this, 1f);
+        wrap.setPadding(Ui.dp(this, 14), Ui.dp(this, 12), Ui.dp(this, 14), Ui.dp(this, 12));
+        LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        wlp.bottomMargin = Ui.dp(this, 8);
+        wrap.setLayoutParams(wlp);
+
+        wrap.addView(Ui.text(this, "主题", 14, Ui.textMain(this), false));
+
+        LinearLayout row = Ui.row(this);
+        LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        rlp.topMargin = Ui.dp(this, 10);
+        row.setLayoutParams(rlp);
+
+        final String[] names = {"跟随系统", "浅色", "深色"};
+        final int[] modes = {0, 1, 2};
+        final int cur = Store.themeMode(this);
+        for (int i = 0; i < names.length; i++) {
+            final int m = modes[i];
+            TextView pill = Ui.text(this, names[i], 13,
+                    m == cur ? 0xFFFFFFFF : Ui.textMain(this), true);
+            pill.setGravity(Gravity.CENTER);
+            pill.setBackground(m == cur
+                    ? Ui.round(Ui.BRAND, Ui.dp(this, 18))
+                    : Ui.round(Ui.chipBg(this), Ui.dp(this, 18)));
+            LinearLayout.LayoutParams plp = new LinearLayout.LayoutParams(0, Ui.dp(this, 36), 1f);
+            plp.rightMargin = i < names.length - 1 ? Ui.dp(this, 8) : 0;
+            pill.setLayoutParams(plp);
+            pill.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    Store.setThemeMode(SettingsActivity.this, m);
+                    dirty = true;
+                    recreate();
+                }
+            });
+            row.addView(pill);
+        }
+        wrap.addView(row);
+        return wrap;
     }
 
     private TextView section(String title) {
@@ -195,6 +268,10 @@ public class SettingsActivity extends BaseActivity {
         if ("Base URL".equals(label)) Store.setBaseUrl(this, v);
         else if ("Model".equals(label)) Store.setModel(this, v);
         else if ("API Key".equals(label)) Store.setApiKey(this, v);
+        else if (label.startsWith("更新源地址")) {
+            Store.setUpdateUrl(this, v);
+            Store.setLastUpdateCheck(this, 0L);
+        }
         toast(label + " 已保存");
     }
 

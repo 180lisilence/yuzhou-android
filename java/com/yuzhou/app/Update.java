@@ -97,10 +97,12 @@ public class Update {
                     UI.post(new Runnable() {
                         @Override public void run() {
                             if (remote <= local) {
+                                Store.clearPendingUpdate(act);
                                 if (manual) toast(act, "已是最新版本 " + localName(act));
                                 return;
                             }
-                            showDialog(act, remote, name, url, size, md5, notes, force, local);
+                            Store.setPendingUpdate(act, remote, name);
+                            if (manual) showDialog(act, remote, name, url, size, md5, notes, force, local);
                         }
                     });
                 } catch (final Exception e) {
@@ -158,6 +160,16 @@ public class Update {
     }
     /* ---------------- 下载与安装 ---------------- */
 
+    /** 「我的 / 设置」里的红点文案，没有新版本时返回空串 */
+    public static String pendingLabel(Context c) {
+        int code = Store.pendingCode(c);
+        if (code > localCode(c)) {
+            String n = Store.pendingName(c);
+            return "发现新版本 " + (n != null && n.length() > 0 ? n : String.valueOf(code));
+        }
+        return "";
+    }
+
     private static void startDownload(final Activity act, final String url,
                                       final String md5, final int versionCode) {
         if (url == null || url.length() == 0) {
@@ -166,8 +178,8 @@ public class Update {
         }
         File dir = new File(act.getCacheDir(), "apk");
         if (!dir.exists()) dir.mkdirs();
-        final File out = new File(dir, "doubao-clone-v" + versionCode + ".apk");
-        if (out.exists()) out.delete();
+        final File out = new File(dir, "yuzhou-v" + versionCode + ".apk");
+        final File part = new File(dir, "yuzhou-v" + versionCode + ".part");
 
         final ProgressDialog pd = new ProgressDialog(act);
         pd.setTitle("正在更新");
@@ -179,18 +191,23 @@ public class Update {
             @Override public void run() {
                 HttpURLConnection conn = null;
                 try {
+                    long already = part.exists() ? part.length() : 0;
                     URL u = new URL(url);
                     conn = (HttpURLConnection) u.openConnection();
                     conn.setConnectTimeout(10000);
                     conn.setReadTimeout(30000);
                     conn.setInstanceFollowRedirects(true);
+                    if (already > 0) conn.setRequestProperty("Range", "bytes=" + already + "-");
                     int code = conn.getResponseCode();
-                    if (code != 200) throw new RuntimeException("下载失败 HTTP " + code);
-                    final long total = conn.getContentLength();
+                    boolean resumed = (code == 206);
+                    if (code != 200 && code != 206) throw new RuntimeException("下载失败 HTTP " + code);
+                    if (!resumed) already = 0;
+
+                    final long total = conn.getContentLength() + already;
                     InputStream in = conn.getInputStream();
-                    FileOutputStream fos = new FileOutputStream(out);
+                    FileOutputStream fos = new FileOutputStream(part, resumed);
                     byte[] buf = new byte[8192];
-                    long got = 0;
+                    long got = already;
                     int n;
                     long lastTick = 0;
                     while ((n = in.read(buf)) > 0) {
@@ -199,15 +216,22 @@ public class Update {
                         long now = System.currentTimeMillis();
                         if (now - lastTick > 200) {
                             lastTick = now;
-                            final int pct = total > 0 ? (int) (got * 100 / total) : 0;
+                            final long gotNow = got;
+                            final int pct = total > 0 ? (int) (gotNow * 100 / total) : 0;
                             UI.post(new Runnable() {
-                                @Override public void run() { pd.setMessage(pct + "%"); }
+                                @Override public void run() {
+                                    pd.setMessage(pct + "%" + (total > 0
+                                            ? "（" + (gotNow / 1024) + "/" + (total / 1024) + " KB）" : ""));
+                                }
                             });
                         }
                     }
                     fos.flush();
                     fos.close();
                     in.close();
+
+                    if (out.exists()) out.delete();
+                    if (!part.renameTo(out)) throw new RuntimeException("保存安装包失败");
 
                     if (md5 != null && md5.length() == 32) {
                         String actual = md5Of(out);
@@ -220,6 +244,7 @@ public class Update {
                     UI.post(new Runnable() {
                         @Override public void run() {
                             pd.dismiss();
+                            Store.clearPendingUpdate(act);
                             install(act, out);
                         }
                     });
@@ -227,7 +252,7 @@ public class Update {
                     UI.post(new Runnable() {
                         @Override public void run() {
                             pd.dismiss();
-                            toast(act, "更新失败：" + e.getMessage());
+                            retryDialog(act, e.getMessage(), url, md5, versionCode);
                         }
                     });
                 } finally {
@@ -235,6 +260,21 @@ public class Update {
                 }
             }
         }).start();
+    }
+
+    /** 下载失败：支持断点续传重试 */
+    private static void retryDialog(final Activity act, final String msg, final String url,
+                                    final String md5, final int versionCode) {
+        new AlertDialog.Builder(act)
+                .setTitle("更新失败")
+                .setMessage(msg == null ? "网络异常，请稍后重试。" : msg)
+                .setPositiveButton("重试", new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface d, int w) {
+                        startDownload(act, url, md5, versionCode);
+                    }
+                })
+                .setNegativeButton("取消", null)
+                .show();
     }
 
     private static String md5Of(File f) throws Exception {

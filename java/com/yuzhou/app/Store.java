@@ -179,6 +179,20 @@ public class Store {
                 : text.replace("\n", " "));
     }
 
+    /** 删除某条已保存的消息（从末尾往前找唯一匹配，避免误删） */
+    public static boolean deleteMessage(Context c, String sid, String role, String text) {
+        List<Msg> list = messages(c, sid);
+        for (int i = list.size() - 1; i >= 0; i--) {
+            Msg m = list.get(i);
+            if (m.role.equals(role) && m.text.equals(text)) {
+                list.remove(i);
+                saveMessages(c, sid, list);
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static void saveMessages(Context c, String sid, List<Msg> list) {
         JSONArray arr = new JSONArray();
         try {
@@ -292,8 +306,22 @@ public class Store {
 
     /* ---------- 设置 ---------- */
 
-    public static boolean dark(Context c) { return p(c).getBoolean("dark", false); }
-    public static void setDark(Context c, boolean v) { p(c).edit().putBoolean("dark", v).apply(); }
+    /* ---------- 主题：0 跟随系统 / 1 浅色 / 2 深色 ---------- */
+
+    public static int themeMode(Context c) {
+        int mode = p(c).getInt("themeMode", -1);
+        if (mode < 0) {
+            mode = p(c).getBoolean("dark", false) ? 2 : 0; // 兼容旧的 dark 开关
+        }
+        return mode;
+    }
+
+    public static void setThemeMode(Context c, int v) {
+        p(c).edit().putInt("themeMode", v).putBoolean("dark", v == 2).apply();
+    }
+
+    public static boolean dark(Context c) { return themeMode(c) == 2; }
+    public static void setDark(Context c, boolean v) { setThemeMode(c, v ? 2 : 1); }
 
     public static int fontScale(Context c) { return p(c).getInt("fontScale", 100); }
     public static void setFontScale(Context c, int v) { p(c).edit().putInt("fontScale", v).apply(); }
@@ -349,4 +377,28 @@ public class Store {
 
     public static long lastUpdateCheck(Context c) { return p(c).getLong("lastUpdateCheck", 0L); }
     public static void setLastUpdateCheck(Context c, long v) { p(c).edit().putLong("lastUpdateCheck", v).apply(); }
+
+    /** 静默检查发现的新版本，落盘后在「我的 / 设置」显示红点 */
+    public static void setPendingUpdate(Context c, int code, String name) {
+        p(c).edit().putInt("pendingCode", code).putString("pendingName", name).apply();
+    }
+
+    public static int pendingCode(Context c) { return p(c).getInt("pendingCode", 0); }
+    public static String pendingName(Context c) { return p(c).getString("pendingName", ""); }
+
+    public static void clearPendingUpdate(Context c) {
+        p(c).edit().remove("pendingCode").remove("pendingName").apply();
+    }
+
+    /* ---------- 崩溃日志 ---------- */
+
+    public static void addCrash(Context c, String body) {
+        String old = p(c).getString("crashLog", "");
+        String all = body + "\n\n" + old;
+        if (all.length() > 8000) all = all.substring(0, 8000);
+        p(c).edit().putString("crashLog", all).apply();
+    }
+
+    public static String crashLog(Context c) { return p(c).getString("crashLog", ""); }
+    public static void clearCrash(Context c) { p(c).edit().remove("crashLog").apply(); }
 }
