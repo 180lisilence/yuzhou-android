@@ -1,1 +1,1 @@
-{"versionCode":28,"versionName":"1.24.0","channel":"stable","minCode":0,"rollout":100,"size":269033,"md5":"45784377186f4416937fc80c35a2a40c","url":"https://180lisilence.github.io/yuzhou-android/yuzhou-1.24.0.apk","force":false,"notes":"1.24.0：首屏问候卡与推荐问题、空会话引导、AI 回复来源行、快捷胶囊联网搜索开关。"}
+{"versionCode":29,"versionName":"1.25.0","channel":"stable","minCode":0,"rollout":100,"size":318269,"md5":"d61aac8d37c05b24564ddccdf29b0cf9","url":"https://180lisilence.github.io/yuzhou-android/yuzhou-1.25.0.apk","force":false,"notes":"1.25.0：启动页重做，圆形星轨标志 + 墨黑背景，去掉笑脸头像。"}
