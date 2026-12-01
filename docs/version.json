@@ -1,9 +1,9 @@
 {
-  "versionCode": 41,
-  "versionName": "1.27.1",
-  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.27.1.apk",
+  "versionCode": 43,
+  "versionName": "1.27.3",
+  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.27.3.apk",
   "size": 216458,
-  "md5": "0e3bbc51f997ffde3670ca8812186ce6",
-  "sha256": "e0c8bccca40fc467b7a6c89fe6d299e6f3fc64c745bfda2f41c3ea7f0ba714a4",
-  "notes": "1.27.1：更新校验收紧。版本清单必须带摘要，缺失直接拒绝安装；安装包签名改为逐字节比对，避免指纹碰撞。本版不加功能，只收紧更新链路。"
+  "md5": "7c64f8818a576c70a6347670684a09bf",
+  "sha256": "f6bbe26250f8448bfb79cf8de5ff43ad2cc1e4d77f1b509ad98b04a88f7e3f91",
+  "notes": "1.27.3：修复 Key 加密在部分机型（华为/Android 12）静默降级明文的问题——密钥改用显式 KeyGenParameterSpec 生成；上一版降级的 Key 会在升级后自动补加密；模型接口页新增「Key 落盘状态」可自查。"
 }
