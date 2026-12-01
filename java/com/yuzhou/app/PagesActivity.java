@@ -650,49 +650,6 @@ public class PagesActivity extends BaseActivity {
             list.addView(c);
         }
 
-        // 版本历史
-        TextView histTitle = Ui.text(this, "版本历史", 13, Ui.textSub(this), false);
-        LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        hlp.topMargin = Ui.dp(this, 8);
-        hlp.bottomMargin = Ui.dp(this, 6);
-        hlp.leftMargin = Ui.dp(this, 4);
-        histTitle.setLayoutParams(hlp);
-        list.addView(histTitle);
-
-        String[][] changelog = {
-                {"1.13.0", "发现页工具卡横滑 · 推荐卡留白 · 列表时间对齐 · 检查更新并入关于 · 点击涟漪与转场"},
-                {"1.12.0", "去豆包化（ID/头像）· 创建图标换魔法棒 · 发现页搜索条 · 菜单图标"},
-                {"1.11.1", "音乐生成 / 视频生成 / PPT 生成 · 语音通话页 · 用量统计真实数据"},
-                {"1.9.0", "图片发送与大图预览 · 智能体编辑/删除 · 接口连通性测试 · 升级后更新日志 · 清缓存分级 · 退出确认"},
-                {"1.8.0", "消息删除 / 重新生成 / 失败重试 · 主题跟随系统 · 更新红点与断点续传 · 崩溃日志"},
-                {"1.7.0", "包名迁移为 com.yuzhou.app · 自有服务器更新通道"},
-                {"1.6.0", "品牌改名为「语舟」· 更新服务器切到 8081"},
-                {"1.5.0", "应用内检查更新 + 下载安装闭环"},
-                {"1.4.0", "流式输出 · 停止生成 · 语音输入 · 长按菜单"},
-        };
-        for (String[] v : changelog) {
-            LinearLayout c = card();
-            LinearLayout row = Ui.row(this);
-            TextView tag = Ui.text(this, "v" + v[0], 13, Ui.BRAND, true);
-            row.addView(tag);
-            if (("v" + v[0]).equals("v" + Update.localName(this))) {
-                TextView cur = Ui.text(this, "当前", 11, Ui.textSub(this), false);
-                LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-                clp.leftMargin = Ui.dp(this, 6);
-                cur.setLayoutParams(clp);
-                row.addView(cur);
-            }
-            c.addView(row);
-            TextView body = Ui.text(this, v[1], 12, Ui.textSub(this), false);
-            LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            blp.topMargin = Ui.dp(this, 6);
-            body.setLayoutParams(blp);
-            c.addView(body);
-            list.addView(c);
-        }
     }
 
     /* ---------- 反馈 ---------- */
