@@ -1,9 +1,9 @@
 {
-  "versionCode": 43,
-  "versionName": "1.27.3",
-  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.27.3.apk",
+  "versionCode": 44,
+  "versionName": "1.27.4",
+  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.27.4.apk",
   "size": 216458,
-  "md5": "7c64f8818a576c70a6347670684a09bf",
-  "sha256": "f6bbe26250f8448bfb79cf8de5ff43ad2cc1e4d77f1b509ad98b04a88f7e3f91",
-  "notes": "1.27.3：修复 Key 加密在部分机型（华为/Android 12）静默降级明文的问题——密钥改用显式 KeyGenParameterSpec 生成；上一版降级的 Key 会在升级后自动补加密；模型接口页新增「Key 落盘状态」可自查。"
+  "md5": "e41a1c565a47daf7a9e7c8e2fc671239",
+  "sha256": "9dc9ab1a5eb9bf95b7e8a12676d48067065d58fdb9bd8b63fb099765e91a194e",
+  "notes": "1.27.4：按真机实测修四件事——接口报错改成可读提示（401/403/404/429/超时/网络），错误气泡不再被快捷条遮住；启动欢迎弹窗默认每天一次；登录页勾选框只勾选、协议链接单独可点；Key 输入框禁用系统自动填充。"
 }
