@@ -1,1 +1,9 @@
-{ "versionCode": 42, "versionName": "1.27.2", "url": "https://180lisilence.github.io/yuzhou-android/test/rogue42.apk", "size": 999999, "sha256": "fb76fb637a87468eea0f2f7c1d186df103e4328377ed55736e0c7b7091e00e71", "notes": "test size mismatch", "force": false }
+{
+  "versionCode": 41,
+  "versionName": "1.27.1",
+  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.27.1.apk",
+  "size": 216458,
+  "md5": "0e3bbc51f997ffde3670ca8812186ce6",
+  "sha256": "e0c8bccca40fc467b7a6c89fe6d299e6f3fc64c745bfda2f41c3ea7f0ba714a4",
+  "notes": "1.27.1：更新校验收紧。版本清单必须带摘要，缺失直接拒绝安装；安装包签名改为逐字节比对，避免指纹碰撞。本版不加功能，只收紧更新链路。"
+}
