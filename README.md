@@ -3,7 +3,7 @@
 一个仿豆包的原生 Android 客户端。纯原生 View 手绘，不依赖 Gradle / AndroidX，用 aapt2 + javac + d8 + apksigner 的脚本式构建，单 APK 约 192 KB。
 
 - 包名：`com.yuzhou.app`
-- 当前版本：`1.26.0` / `versionCode 30`
+- 当前版本：`1.26.2` / `versionCode 32`
 - 最低版本：Android 8.0（API 26），目标 API 35
 - 官网：https://180lisilence.github.io/yuzhou-android/
 - 版本索引：https://180lisilence.github.io/yuzhou-android/releases.html
