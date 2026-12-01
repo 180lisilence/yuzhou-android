@@ -1,9 +1,12 @@
 {
-  "versionCode": 17,
-  "versionName": "1.14.1",
-  "size": 108354,
-  "md5": "29b0653ccf4d44475f082e51520a5020",
-  "url": "http://59.110.105.227:8081/yuzhou/yuzhou-1.14.1.apk",
+  "versionCode": 18,
+  "versionName": "1.15.0",
+  "channel": "stable",
+  "minCode": 0,
+  "rollout": 100,
+  "size": 120642,
+  "md5": "bdb9bd65f23041d6d8b5789ad45e522f",
+  "url": "http://59.110.105.227:8081/yuzhou/yuzhou-1.15.0.apk",
   "force": false,
-  "notes": "关于页移除「版本历史」长列表，只保留当前版本号与检查更新"
+  "notes": "搜索消息正文 / 引用回复与分享 / 会话手动排序 / 智能体数据面板 / 提示词库 / 创作记录分组 / 导入恢复 / 安装引导 / 崩溃上报 / 灰度更新 / 完成通知 / 语音自动续聊 / 网关预设"
 }

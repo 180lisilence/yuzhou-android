@@ -101,12 +101,24 @@ public class Update {
                     final String notes = oo.optString("notes", "修复若干问题，提升稳定性。");
                     final boolean force = oo.optBoolean("force", false);
                     final int local = localCode(act);
+                    // 灰度：channel 指定渠道，minCode 指定最低可升级版本，rollout 指定放量百分比
+                    final String channel = oo.optString("channel", "");
+                    final int minCode = oo.optInt("minCode", 0);
+                    final int rollout = oo.optInt("rollout", 100);
 
                     UI.post(new Runnable() {
                         @Override public void run() {
                             if (remote <= local) {
                                 Store.clearPendingUpdate(act);
                                 if (manual) toast(act, "已是最新版本 " + localName(act));
+                                return;
+                            }
+                            if (minCode > 0 && local < minCode) {
+                                if (manual) toast(act, "该版本需要先升级到 " + minCode + "，本次跳过");
+                                return;
+                            }
+                            if (!rolloutHit(act, remote, rollout)) {
+                                if (manual) toast(act, "本次灰度未覆盖到本机，稍后再试");
                                 return;
                             }
                             Store.setPendingUpdate(act, remote, name);
@@ -125,6 +137,23 @@ public class Update {
     }
 
     /** 拉一个更新源；如果返回的是 GitHub Release 对象，自动解析出清单 */
+    /** 灰度判定：按设备标识 + 版本号做稳定分桶，同一设备结论恒定 */
+    static boolean rolloutHit(Context c, int versionCode, int rollout) {
+        if (rollout >= 100) return true;
+        if (rollout <= 0) return false;
+        try {
+            String id = android.provider.Settings.Secure.getString(
+                    c.getContentResolver(), android.provider.Settings.Secure.ANDROID_ID);
+            if (id == null) id = "none";
+            String seed = id + "#" + versionCode;
+            int h = 0;
+            for (int i = 0; i < seed.length(); i++) h = (h * 31 + seed.charAt(i)) & 0x7FFFFFFF;
+            return (h % 100) < rollout;
+        } catch (Throwable e) {
+            return true;
+        }
+    }
+
     private static JSONObject fetchManifest(String urlStr) throws Exception {
         JSONObject o = fetch(urlStr);
         if (!o.has("assets")) return o;

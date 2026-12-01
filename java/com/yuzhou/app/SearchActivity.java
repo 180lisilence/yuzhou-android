@@ -82,11 +82,12 @@ public class SearchActivity extends BaseActivity {
         for (Store.Session s : all) {
             if (q.length() == 0 || s.name.contains(q) || s.desc.contains(q)) hits.add(s);
         }
-        if (hits.isEmpty()) {
-            TextView t = Ui.text(this, "没有找到「" + q + "」相关内容", 13, Ui.textHint(this), false);
+        if (hits.isEmpty() && q.length() == 0) {
+            TextView t = Ui.text(this, "输入关键词开始搜索（支持消息正文）", 13, Ui.textHint(this), false);
             results.addView(t);
             return;
         }
+        if (!hits.isEmpty()) {
         results.addView(head("对话（" + hits.size() + "）"));
         for (final Store.Session s : hits) {
             LinearLayout card = Ui.column(this);
@@ -112,6 +113,56 @@ public class SearchActivity extends BaseActivity {
                 }
             });
             results.addView(card);
+        }
+        }
+
+        int found = hits.size();
+        // 消息正文
+        if (q.length() > 0) {
+            int n = 0;
+            LinearLayout msgs = Ui.column(this);
+            for (final Store.Session s : all) {
+                List<Store.Msg> list = Store.messages(this, s.id);
+                for (int i = 0; i < list.size(); i++) {
+                    final Store.Msg m = list.get(i);
+                    if (m.text == null || !m.text.toLowerCase().contains(q.toLowerCase())) continue;
+                    if (n == 0) results.addView(head("消息"));
+                    n++;
+                    if (n > 40) break;
+                    LinearLayout row = Ui.column(this);
+                    row.setBackground(Ui.card(this, 14));
+                    Ui.elevate(row, this, 1f);
+                    row.setPadding(Ui.dp(this, 14), Ui.dp(this, 10), Ui.dp(this, 14), Ui.dp(this, 10));
+                    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                    lp.bottomMargin = Ui.dp(this, 8);
+                    row.setLayoutParams(lp);
+                    TextView who = Ui.text(this, ("user".equals(m.role) ? "我" : "AI") + " · " + s.name,
+                            11, Ui.textHint(this), false);
+                    row.addView(who);
+                    TextView body = Ui.text(this, snippet(m.text, q), 13, Ui.textMain(this), false);
+                    body.setText(hl(snippet(m.text, q), q));
+                    LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                    blp.topMargin = Ui.dp(this, 4);
+                    body.setLayoutParams(blp);
+                    row.addView(body);
+                    row.setOnClickListener(new View.OnClickListener() {
+                        @Override public void onClick(View v) {
+                            Intent i = new Intent(SearchActivity.this, ChatActivity.class);
+                            i.putExtra("name", s.name);
+                            i.putExtra("sid", s.id);
+                            startActivity(i);
+                        }
+                    });
+                    msgs.addView(row);
+                }
+            }
+            if (n > 0) {
+                results.addView(msgs);
+                results.addView(head("共 " + n + " 条消息命中"));
+                found += n;
+            }
         }
 
         results.addView(head("智能体"));
@@ -145,7 +196,24 @@ public class SearchActivity extends BaseActivity {
                 }
             });
             results.addView(row);
+            found++;
         }
+        if (q.length() > 0 && found == 0) {
+            TextView t = Ui.text(this, "没有找到「" + q + "」相关内容", 13, Ui.textHint(this), false);
+            results.addView(t);
+        }
+    }
+
+    /** 命中处前后截取，最多 60 字 */
+    private String snippet(String text, String q) {
+        if (text == null) return "";
+        if (q == null || q.length() == 0) return text;
+        int at = text.toLowerCase().indexOf(q.toLowerCase());
+        if (at < 0) return text.length() > 60 ? text.substring(0, 60) + "…" : text;
+        int from = Math.max(0, at - 16);
+        int to = Math.min(text.length(), at + q.length() + 34);
+        String s = text.substring(from, to).replace('\n', ' ');
+        return (from > 0 ? "…" : "") + s + (to < text.length() ? "…" : "");
     }
 
     /** 关键词高亮 */

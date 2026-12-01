@@ -76,6 +76,40 @@ public class SettingsActivity extends BaseActivity {
         tlp.bottomMargin = Ui.dp(this, 8);
         tip.setLayoutParams(tlp);
         page.addView(tip);
+
+        // 常用网关：点一下自动填好 Base URL 与 Model，只需再填自己的 Key
+        LinearLayout chips = Ui.row(this);
+        LinearLayout.LayoutParams chlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        chlp.bottomMargin = Ui.dp(this, 8);
+        chips.setLayoutParams(chlp);
+        final String[][] presets = {
+                {"DeepSeek", "https://api.deepseek.com/v1", "deepseek-chat"},
+                {"通义千问", "https://dashscope.aliyuncs.com/compatible-mode/v1", "qwen-plus"},
+                {"智谱 GLM", "https://open.bigmodel.cn/api/paas/v4", "glm-4-flash"},
+                {"Kimi", "https://api.moonshot.cn/v1", "moonshot-v1-8k"},
+                {"OpenAI", "https://api.openai.com/v1", "gpt-4o-mini"},
+        };
+        for (final String[] p : presets) {
+            TextView chip = Ui.text(this, p[0], 11, Ui.BRAND, false);
+            chip.setBackground(Ui.round(Ui.alphaColor(Ui.BRAND, 26), Ui.dp(this, 12)));
+            chip.setPadding(Ui.dp(this, 9), Ui.dp(this, 5), Ui.dp(this, 9), Ui.dp(this, 5));
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            clp.rightMargin = Ui.dp(this, 6);
+            chip.setLayoutParams(clp);
+            chip.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    Store.setBaseUrl(SettingsActivity.this, p[1]);
+                    Store.setModel(SettingsActivity.this, p[2]);
+                    toast("已切换为 " + p[0] + "，填上 Key 就能用");
+                    recreate();
+                }
+            });
+            chips.addView(chip);
+        }
+        page.addView(chips);
+
         page.addView(entry("测试接口连通性", new View.OnClickListener() {
             @Override public void onClick(View v) { testInterface(); }
         }));

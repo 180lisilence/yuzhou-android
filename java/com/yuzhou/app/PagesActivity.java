@@ -55,6 +55,8 @@ public class PagesActivity extends BaseActivity {
             case "feedback": return "意见反馈";
             case "archive": return "会话归档";
             case "account": return "账号与安全";
+            case "prompts": return "提示词库";
+            case "install": return "安装与更新";
             default: return "关于语舟";
         }
     }
@@ -69,6 +71,8 @@ public class PagesActivity extends BaseActivity {
         else if ("feedback".equals(mode)) fillFeedback();
         else if ("archive".equals(mode)) fillArchive();
         else if ("account".equals(mode)) fillAccount();
+        else if ("prompts".equals(mode)) fillPrompts();
+        else if ("install".equals(mode)) fillInstall();
         else fillAbout();
     }
 
@@ -114,9 +118,27 @@ public class PagesActivity extends BaseActivity {
     private void fillRecords() {
         JSONArray arr = Store.records(this);
         if (arr.length() == 0) { empty("还没有创作记录，去「创建」里试试 AI 生图 / 帮我写作"); return; }
+        String curGroup = null;
         for (int i = arr.length() - 1; i >= 0; i--) {
             try {
                 org.json.JSONObject o = arr.getJSONObject(i);
+                String grp = toolOf(o.optString("title"));
+                if (curGroup == null || !curGroup.equals(grp)) {
+                    curGroup = grp;
+                    int cnt = 0;
+                    for (int k = 0; k < arr.length(); k++) {
+                        try { if (grp.equals(toolOf(arr.getJSONObject(k).optString("title")))) cnt++; }
+                        catch (Exception ignored) { }
+                    }
+                    TextView gh = Ui.text(this, grp + " · " + cnt + " 条", 12, Ui.textHint(this), false);
+                    LinearLayout.LayoutParams glp = new LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                    glp.topMargin = Ui.dp(this, 12);
+                    glp.bottomMargin = Ui.dp(this, 6);
+                    glp.leftMargin = Ui.dp(this, 4);
+                    gh.setLayoutParams(glp);
+                    list.addView(gh);
+                }
                 LinearLayout card = card();
                 TextView t = Ui.text(this, o.optString("title"), 14, Ui.textMain(this), true);
                 card.addView(t);
@@ -175,7 +197,156 @@ public class PagesActivity extends BaseActivity {
         }
     }
 
+    /* ---------- 安装与更新 ---------- */
+
+    private void fillInstall() {
+        LinearLayout c1 = card();
+        c1.addView(Ui.text(this, "为什么最后一步要你点一下", 14, Ui.textMain(this), true));
+        TextView d1 = Ui.text(this, "系统安装器（尤其荣耀/华为/小米）在装非应用商店的包时，会强制弹一次"
+                + "「是否安装」确认，这一步属于系统权限范围，应用无法代按。", 12, Ui.textSub(this), false);
+        LinearLayout.LayoutParams lp1 = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        lp1.topMargin = Ui.dp(this, 6);
+        d1.setLayoutParams(lp1);
+        c1.addView(d1);
+        list.addView(c1);
+
+        String[][] steps = {
+                {"1", "确保「允许安装未知应用」已开启", "点下方按钮跳到系统设置，为语舟打开这一项"},
+                {"2", "下载完成后点「安装」", "安装器会显示「外部来源应用」，点右上角继续"},
+                {"3", "确认指纹或密码", "这一步只有你本人能做，也无法被脚本代替"},
+                {"4", "装完直接打开", "数据会保留，会话与收藏不受影响"},
+        };
+        for (String[] s : steps) {
+            LinearLayout c = card();
+            LinearLayout row = Ui.row(this);
+            TextView num = Ui.text(this, s[0], 13, 0xFFFFFFFF, true);
+            num.setGravity(Gravity.CENTER);
+            num.setBackground(Ui.round(Ui.BRAND, Ui.dp(this, 11)));
+            LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(Ui.dp(this, 22), Ui.dp(this, 22));
+            nlp.rightMargin = Ui.dp(this, 10);
+            num.setLayoutParams(nlp);
+            row.addView(num);
+            row.addView(Ui.text(this, s[1], 14, Ui.textMain(this), true));
+            LinearLayout.LayoutParams rlp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            row.setLayoutParams(rlp);
+            c.addView(row);
+            TextView b = Ui.text(this, s[2], 12, Ui.textSub(this), false);
+            LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            blp.topMargin = Ui.dp(this, 6);
+            blp.leftMargin = Ui.dp(this, 32);
+            b.setLayoutParams(blp);
+            c.addView(b);
+            list.addView(c);
+        }
+
+        LinearLayout btn1 = card();
+        btn1.setGravity(Gravity.CENTER);
+        btn1.addView(Ui.text(this, "打开安装权限设置", 13, Ui.BRAND, true));
+        btn1.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                try {
+                    Intent i = new Intent(android.provider.Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES);
+                    i.setData(android.net.Uri.parse("package:" + getPackageName()));
+                    startActivity(i);
+                } catch (Throwable e) {
+                    toast("请在 系统设置 → 应用 → 语舟 → 允许安装未知应用 里手动开启");
+                }
+            }
+        });
+        list.addView(btn1);
+
+        LinearLayout btn2 = card();
+        btn2.setGravity(Gravity.CENTER);
+        btn2.addView(Ui.text(this, "检查更新", 13, Ui.BRAND, true));
+        btn2.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { Update.checkManual(PagesActivity.this); }
+        });
+        list.addView(btn2);
+
+        LinearLayout info = card();
+        info.addView(Ui.text(this, "当前版本", 12, Ui.textSub(this), false));
+        info.addView(Ui.text(this, Update.localName(this) + "（code " + Update.localCode(this) + "）",
+                14, Ui.textMain(this), true));
+        list.addView(info);
+    }
+
+    /* ---------- 提示词库 ---------- */
+
+    private void fillPrompts() {
+        TextView tip = Ui.text(this, "点卡片复制提示词，喜欢的长按收藏", 12, Ui.textHint(this), false);
+        tip.setPadding(Ui.dp(this, 4), 0, 0, Ui.dp(this, 10));
+        list.addView(tip);
+
+        String[][] data = {
+                {"✍️ 写作", "公众号开头", "写一段公众号文章开头，主题是「{主题}」，200 字内，语气轻松，有一个让人想读下去的钩子"},
+                {"✍️ 写作", "小红书种草", "写一篇小红书笔记，产品是{产品}，包含 3 个使用场景、1 个真实缺点，结尾带 5 个话题标签"},
+                {"✍️ 写作", "周报生成", "把下面这些碎片信息整理成一份周报：{要点}。要求分「本周完成 / 数据表现 / 下周计划」，每项 2 句"},
+                {"📚 学习", "概念讲清", "用高中生能懂的话讲清「{概念}」，先给 1 个生活类比，再给公式/定义，最后出 1 道自测题"},
+                {"📚 学习", "英语陪练", "你是我的英语口语搭子，用英文和我聊「{话题}」，每句不超过 12 个单词，我说错时用括号纠正我"},
+                {"💼 工作", "邮件回复", "客户发来这样一封邮件：{原文}。帮我写一封回复，态度专业但不卑微，先解决对方三个问题"},
+                {"💼 工作", "会议纪要", "把这段会议录音转写整理成纪要：{文字}。输出「结论 / 待办（负责人 + 截止）/ 风险」三部分"},
+                {"💻 编程", "代码解释", "逐行解释这段代码做了什么：{代码}。指出可能的坑，并给出更稳妥的写法"},
+                {"💻 编程", "报错排查", "报错信息：{报错}。环境：{环境}。按可能性从高到低给排查步骤，每步给一条可执行命令"},
+                {"🎨 生图", "写实人像", "一位{年龄}的{性别}在{场景}，自然光，35mm 镜头，浅景深，皮肤质感真实，背景轻微虚化"},
+                {"🎨 生图", "电商主图", "{产品}放在{材质}台面上，柔光箱打光，纯白背景，构图居中，产品占画面 70%，高清细节"},
+                {"🧠 思考", "反向论证", "我打算做「{决策}」。请先列出反对这个决定的 5 条最强理由，再给出一条能验证它们的低成本实验"},
+        };
+        String curCat = null;
+        for (final String[] d : data) {
+            if (curCat == null || !curCat.equals(d[0])) {
+                curCat = d[0];
+                TextView h = Ui.text(this, d[0], 12, Ui.textHint(this), false);
+                LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                hlp.topMargin = Ui.dp(this, 12);
+                hlp.bottomMargin = Ui.dp(this, 6);
+                hlp.leftMargin = Ui.dp(this, 4);
+                h.setLayoutParams(hlp);
+                list.addView(h);
+            }
+            LinearLayout card = card();
+            card.addView(Ui.text(this, d[1], 14, Ui.textMain(this), true));
+            TextView body = Ui.text(this, d[2], 12, Ui.textSub(this), false);
+            LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            blp.topMargin = Ui.dp(this, 6);
+            body.setLayoutParams(blp);
+            card.addView(body);
+            TextView op = Ui.text(this, "点击复制", 11, Ui.BRAND, false);
+            LinearLayout.LayoutParams olp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            olp.topMargin = Ui.dp(this, 8);
+            op.setLayoutParams(olp);
+            card.addView(op);
+            card.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                    cm.setPrimaryClip(ClipData.newPlainText("prompt", d[2]));
+                    toast("已复制提示词");
+                }
+            });
+            card.setOnLongClickListener(new View.OnLongClickListener() {
+                @Override public boolean onLongClick(View v) {
+                    Store.addFavorite(PagesActivity.this, d[2]);
+                    toast("已收藏到「我的收藏」");
+                    return true;
+                }
+            });
+            list.addView(card);
+        }
+    }
+
     /* ---------- 我的智能体 ---------- */
+
+    /** 记录标题里的工具名（全角冒号前） */
+    private String toolOf(String title) {
+        if (title == null) return "其他";
+        int sep = title.indexOf("：");
+        return sep > 0 ? title.substring(0, sep) : "其他";
+    }
 
     private void fillAgents() {
         LinearLayout add = card();
@@ -556,6 +727,44 @@ public class PagesActivity extends BaseActivity {
             @Override public void onClick(View v) { exportData(); }
         });
         list.addView(exp);
+
+        LinearLayout imp = card();
+        imp.setGravity(Gravity.CENTER);
+        imp.addView(Ui.text(this, "从导出文件恢复", 13, Ui.textSub(this), true));
+        imp.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { importData(); }
+        });
+        list.addView(imp);
+    }
+
+    /** 读 yuzhou-export.json，恢复会话/收藏/智能体/记录（不清空现有） */
+    private void importData() {
+        java.io.File dir = getExternalFilesDir(null);
+        if (dir == null) dir = getFilesDir();
+        java.io.File f = new java.io.File(dir, "yuzhou-export.json");
+        if (!f.exists()) { toast("没找到导出文件：yuzhou-export.json"); return; }
+        try {
+            java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
+            java.io.FileInputStream fis = new java.io.FileInputStream(f);
+            byte[] buf = new byte[4096];
+            int n;
+            while ((n = fis.read(buf)) > 0) bos.write(buf, 0, n);
+            fis.close();
+            final org.json.JSONObject root = new org.json.JSONObject(bos.toString("UTF-8"));
+            new android.app.AlertDialog.Builder(this)
+                    .setTitle("从导出文件恢复")
+                    .setMessage("将把文件里的会话、收藏、智能体、创作记录合并进本机（现有数据不会被删除）。")
+                    .setPositiveButton("开始恢复", new android.content.DialogInterface.OnClickListener() {
+                        @Override public void onClick(android.content.DialogInterface d, int w) {
+                            int a = Store.importData(PagesActivity.this, root);
+                            toast("恢复完成：新增 " + a + " 条目");
+                        }
+                    })
+                    .setNegativeButton("取消", null)
+                    .show();
+        } catch (Exception e) {
+            toast("恢复失败：" + e.getMessage());
+        }
     }
 
     /** 把会话、收藏、智能体、创作记录导出成 JSON 文件并调起分享 */

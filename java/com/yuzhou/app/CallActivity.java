@@ -29,6 +29,8 @@ public class CallActivity extends BaseActivity {
     private final Handler ui = new Handler(Looper.getMainLooper());
     private long startAt;
     private boolean running = true;
+    private boolean autoLoop = true;
+    private boolean waitingResult = false;
     private final List<String[]> history = new ArrayList<>();
 
     @Override
@@ -118,6 +120,20 @@ public class CallActivity extends BaseActivity {
         btns.addView(hang);
         root.addView(btns);
 
+        final TextView auto = Ui.text(this, "自动续聊：开", 12, 0xFF9AA1AF, false);
+        auto.setGravity(Gravity.CENTER);
+        LinearLayout.LayoutParams al2 = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        al2.topMargin = Ui.dp(this, 16);
+        auto.setLayoutParams(al2);
+        auto.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                autoLoop = !autoLoop;
+                auto.setText(autoLoop ? "自动续聊：开" : "自动续聊：关");
+            }
+        });
+        root.addView(auto);
+
         View flexBottom = Ui.spacer(this, 20);
         root.addView(flexBottom);
 
@@ -127,6 +143,23 @@ public class CallActivity extends BaseActivity {
             @Override public void onInit(int code) {
                 if (code == TextToSpeech.SUCCESS) {
                     tts.setLanguage(Locale.CHINA);
+                    tts.setOnUtteranceProgressListener(new android.speech.tts.UtteranceProgressListener() {
+                        @Override public void onStart(String id) { }
+                        @Override public void onDone(String id) {
+                            if (!running) return;
+                            ui.post(new Runnable() {
+                                @Override public void run() {
+                                    status.setText("轮到你了，点「开始说话」");
+                                    if (autoLoop) ui.postDelayed(new Runnable() {
+                                        @Override public void run() {
+                                            if (running && autoLoop) listen();
+                                        }
+                                    }, 600);
+                                }
+                            });
+                        }
+                        @Override public void onError(String id) { }
+                    });
                     ui.postDelayed(new Runnable() {
                         @Override public void run() {
                             if (!running) return;
@@ -153,6 +186,8 @@ public class CallActivity extends BaseActivity {
     /** 拉起系统语音识别 */
     private void listen() {
         if (!running) return;
+        if (waitingResult) return;
+        waitingResult = true;
         status.setText("正在聆听…");
         try {
             Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
@@ -161,6 +196,7 @@ public class CallActivity extends BaseActivity {
             i.putExtra(RecognizerIntent.EXTRA_PROMPT, "说一句话");
             startActivityForResult(i, REQ_VOICE);
         } catch (Exception e) {
+            waitingResult = false;
             status.setText("本机没有语音识别服务");
             toast("可以改用聊天页的语音输入");
         }
@@ -170,6 +206,7 @@ public class CallActivity extends BaseActivity {
     protected void onActivityResult(int req, int res, Intent data) {
         super.onActivityResult(req, res, data);
         if (req != REQ_VOICE) return;
+        waitingResult = false;
         if (res != RESULT_OK || data == null) {
             status.setText("没听清，点「开始说话」再说一次");
             return;
@@ -231,7 +268,10 @@ public class CallActivity extends BaseActivity {
     }
 
     private void speak(String text) {
-        if (tts != null) tts.speak(text, TextToSpeech.QUEUE_FLUSH, null);
+        if (tts != null) {
+            status.setText("正在回答…");
+            tts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "u" + System.currentTimeMillis());
+        }
     }
 
     @Override

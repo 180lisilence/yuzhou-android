@@ -74,6 +74,18 @@ public class MainActivity extends BaseActivity {
         setContentView(root);
         Update.checkSilently(this);
         showChangelogIfNeeded();
+        askNotificationPermission();
+    }
+
+    /** Android 13+ 需要用户授予通知权限，否则后台回复完成提醒发不出来 */
+    private void askNotificationPermission() {
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 33
+                    && checkSelfPermission("android.permission.POST_NOTIFICATIONS")
+                    != android.content.pm.PackageManager.PERMISSION_GRANTED) {
+                requestPermissions(new String[]{"android.permission.POST_NOTIFICATIONS"}, 1001);
+            }
+        } catch (Throwable ignored) { }
     }
 
     /** 升级后首次启动展示更新日志，同一版本只弹一次 */
@@ -341,19 +353,25 @@ public class MainActivity extends BaseActivity {
     }
 
     private void sessionMenu(final Store.Session s) {
-        String[] items = {s.pinned ? "取消置顶" : "置顶", "重命名", "清空消息", "归档", "删除会话"};
+        String[] items = {s.pinned ? "取消置顶" : "置顶", "上移", "下移", "重命名", "清空消息", "归档", "删除会话"};
         new AlertDialog.Builder(this).setItems(items, new DialogInterface.OnClickListener() {
             @Override public void onClick(DialogInterface d, int which) {
                 if (which == 0) {
                     Store.togglePin(MainActivity.this, s.id);
                     reloadSessions();
                 } else if (which == 1) {
-                    renameDialog(s);
+                    Store.moveSession(MainActivity.this, s.id, -1);
+                    reloadSessions();
                 } else if (which == 2) {
+                    Store.moveSession(MainActivity.this, s.id, 1);
+                    reloadSessions();
+                } else if (which == 3) {
+                    renameDialog(s);
+                } else if (which == 4) {
                     Store.saveMessages(MainActivity.this, s.id, new ArrayList<Store.Msg>());
                     toast("已清空消息");
                     reloadSessions();
-                } else if (which == 3) {
+                } else if (which == 5) {
                     Store.setArchived(MainActivity.this, s.id, true);
                     toast("已归档，可在「我的 - 会话归档」查看");
                     reloadSessions();
@@ -878,9 +896,9 @@ public class MainActivity extends BaseActivity {
         }
         page.addView(stats);
 
-        String[] items = {"⭐️  我的收藏", "🤖  我的智能体", "📝  创作记录", "📊  用量统计",
+        String[] items = {"⭐️  我的收藏", "🤖  我的智能体", "📝  创作记录", "✨  提示词库", "📊  用量统计",
                 "🗂  会话归档", "🔐  账号与安全", "⚙️  设置", "❓  帮助与反馈", "ℹ️  关于语舟"};
-        String[] modes = {"favorites", "agents", "records", "usage", "archive", "account", null, "help", "about"};
+        String[] modes = {"favorites", "agents", "records", "prompts", "usage", "archive", "account", null, "help", "about"};
         LinearLayout group = Ui.column(this);
         group.setBackground(Ui.card(this, 14));
         Ui.elevate(group, this, 1f);

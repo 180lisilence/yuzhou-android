@@ -174,6 +174,19 @@ public class Store {
         save(c, list);
     }
 
+    /** 手动上下移动会话（delta = -1 上移 / +1 下移） */
+    public static void moveSession(Context c, String id, int delta) {
+        List<Session> list = sessions(c);
+        int idx = -1;
+        for (int i = 0; i < list.size(); i++) if (list.get(i).id.equals(id)) { idx = i; break; }
+        if (idx < 0) return;
+        int to = idx + delta;
+        if (to < 0 || to >= list.size()) return;
+        Session s = list.remove(idx);
+        list.add(to, s);
+        save(c, list);
+    }
+
     public static void deleteSession(Context c, String id) {
         List<Session> list = sessions(c);
         for (int i = 0; i < list.size(); i++) {
@@ -475,5 +488,74 @@ public class Store {
 
     public static String crashLog(Context c) { return p(c).getString("crashLog", ""); }
     public static void clearCrash(Context c) { p(c).edit().remove("crashLog").apply(); }
+
+    /* ---------- 从导出 JSON 合并恢复 ---------- */
+
+    /** 合并导出的 sessions / favorites / agents / records，返回新增条目数 */
+    public static int importData(Context c, org.json.JSONObject root) {
+        int added = 0;
+        try {
+            JSONArray ss = root.optJSONArray("sessions");
+            List<Session> list = sessions(c);
+            for (int i = 0; ss != null && i < ss.length(); i++) {
+                org.json.JSONObject o = ss.getJSONObject(i);
+                String name = o.optString("name");
+                if (name.length() == 0) continue;
+                Session s = new Session();
+                s.id = "i" + System.currentTimeMillis() + i;
+                s.name = name;
+                s.desc = o.optString("desc", "导入的会话");
+                s.time = "刚刚";
+                s.archived = o.optBoolean("archived");
+                s.color = 0xFF4F6BFF;
+                list.add(0, s);
+                JSONArray msgs = o.optJSONArray("messages");
+                List<Msg> cur = new ArrayList<>();
+                for (int k = 0; msgs != null && k < msgs.length(); k++) {
+                    org.json.JSONObject mo = msgs.getJSONObject(k);
+                    Msg m = new Msg();
+                    m.role = mo.optString("role", "ai");
+                    m.text = mo.optString("text");
+                    cur.add(m);
+                    added++;
+                }
+                saveMessages(c, s.id, cur);
+                added++;
+            }
+            save(c, list);
+
+            JSONArray favs = root.optJSONArray("favorites");
+            JSONArray myFavs = favorites(c);
+            for (int i = 0; favs != null && i < favs.length(); i++) {
+                String t = favs.optString(i);
+                if (t.length() == 0) continue;
+                boolean dup = false;
+                for (int k = 0; k < myFavs.length(); k++) if (t.equals(myFavs.optString(k))) dup = true;
+                if (!dup) { myFavs.put(t); added++; }
+            }
+            p(c).edit().putString("favorites", myFavs.toString()).apply();
+
+            JSONArray ags = root.optJSONArray("agents");
+            if (ags != null && ags.length() > 0) {
+                JSONArray mine = agents(c);
+                for (int i = 0; i < ags.length(); i++) {
+                    org.json.JSONObject o = ags.getJSONObject(i);
+                    mine.put(o);
+                    added++;
+                }
+                p(c).edit().putString("agents", mine.toString()).apply();
+            }
+
+            JSONArray recs = root.optJSONArray("records");
+            if (recs != null && recs.length() > 0) {
+                JSONArray mine;
+                try { mine = new JSONArray(p(c).getString("records", "[]")); }
+                catch (Exception e) { mine = new JSONArray(); }
+                for (int i = 0; i < recs.length(); i++) { mine.put(recs.getJSONObject(i)); added++; }
+                p(c).edit().putString("records", mine.toString()).apply();
+            }
+        } catch (Exception e) { e.printStackTrace(); }
+        return added;
+    }
 }
 

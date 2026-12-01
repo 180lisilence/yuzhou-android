@@ -74,6 +74,39 @@ public class AgentDetailActivity extends BaseActivity {
         head.addView(tags);
         page.addView(head);
 
+        // 使用数据 + 进入最近对话
+        int sessCount = 0;
+        int msgCount = 0;
+        String lastSid = null;
+        String lastName = null;
+        for (Store.Session s : Store.sessions(this)) {
+            if (name.equals(s.name)) {
+                sessCount++;
+                int m = Store.messages(this, s.id).size();
+                msgCount += m;
+                if (m > 0) { lastSid = s.id; lastName = s.name; }
+            }
+        }
+        LinearLayout stat = Ui.row(this);
+        stat.setBackground(Ui.card(this, 12));
+        Ui.elevate(stat, this, 1f);
+        stat.setPadding(Ui.dp(this, 14), Ui.dp(this, 10), Ui.dp(this, 14), Ui.dp(this, 10));
+        LinearLayout.LayoutParams statlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        statlp.topMargin = Ui.dp(this, 10);
+        stat.setLayoutParams(statlp);
+        stat.addView(Ui.text(this, "对话 " + sessCount + " 次", 12, Ui.textSub(this), false));
+        TextView dot1 = Ui.text(this, "·", 12, Ui.textHint(this), false);
+        dot1.setPadding(Ui.dp(this, 8), 0, Ui.dp(this, 8), 0);
+        stat.addView(dot1);
+        stat.addView(Ui.text(this, "消息 " + msgCount + " 条", 12, Ui.textSub(this), false));
+        TextView dot2 = Ui.text(this, "·", 12, Ui.textHint(this), false);
+        dot2.setPadding(Ui.dp(this, 8), 0, Ui.dp(this, 8), 0);
+        stat.addView(dot2);
+        stat.addView(Ui.text(this, Store.isAgentFav(this, name) ? "已收藏" : "未收藏",
+                12, Ui.textSub(this), false));
+        page.addView(stat);
+
         // 示例问题
         TextView sec = Ui.text(this, "可以这样问", 14, Ui.textMain(this), true);
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
@@ -117,6 +150,30 @@ public class AgentDetailActivity extends BaseActivity {
             @Override public void onClick(View v) { openChat(name, null); }
         });
         page.addView(start);
+
+        if (lastSid != null) {
+            final String lsid = lastSid;
+            final String lname = lastName;
+            LinearLayout cont = Ui.row(this);
+            cont.setBackground(Ui.card(this, 14));
+            Ui.elevate(cont, this, 1f);
+            cont.setGravity(Gravity.CENTER);
+            cont.setPadding(0, Ui.dp(this, 12), 0, Ui.dp(this, 12));
+            LinearLayout.LayoutParams clp2 = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            clp2.topMargin = Ui.dp(this, 10);
+            cont.setLayoutParams(clp2);
+            cont.addView(Ui.text(this, "继续上次对话 ›", 13, Ui.BRAND, true));
+            cont.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    Intent i = new Intent(AgentDetailActivity.this, ChatActivity.class);
+                    i.putExtra("name", lname);
+                    i.putExtra("sid", lsid);
+                    startActivity(i);
+                }
+            });
+            page.addView(cont);
+        }
 
         // 收藏这个智能体
         final boolean faved = Store.isAgentFav(this, name);

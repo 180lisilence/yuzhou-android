@@ -1,0 +1,50 @@
+name: build-apk
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'java/**'
+      - 'res/**'
+      - 'AndroidManifest.xml'
+      - 'version.properties'
+      - '.github/workflows/build.yml'
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+        with:
+          packages: 'build-tools;35.0.0 platforms;android-35'
+
+      - name: 还原 keystore
+        run: |
+          mkdir -p keystore
+          echo "${{ secrets.YUZHOU_KEYSTORE_B64 }}" | base64 -d > keystore/doubao.jks
+
+      - name: 构建
+        env:
+          SDK_ROOT: ${{ env.ANDROID_SDK_ROOT }}
+        run: bash build-ci.sh
+
+      - name: 读取版本号
+        id: ver
+        run: |
+          VN=$(grep '^versionName=' version.properties | cut -d= -f2)
+          VC=$(grep '^versionCode=' version.properties | cut -d= -f2)
+          echo "name=$VN" >> $GITHUB_OUTPUT
+          echo "code=$VC" >> $GITHUB_OUTPUT
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: yuzhou-${{ steps.ver.outputs.name }}
+          path: build/yuzhou.apk

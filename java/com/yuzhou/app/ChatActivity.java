@@ -47,6 +47,7 @@ public class ChatActivity extends BaseActivity {
     private final Llm llm = new Llm();
     private TextToSpeech tts;
     private boolean generating = false;
+    private boolean resumed = false;
     private TextView typingView;
     private Runnable typingTick;
 
@@ -447,6 +448,7 @@ public class ChatActivity extends BaseActivity {
                 scrollBottom();
                 refreshSendStyle();
                 if (Store.readAloud(ChatActivity.this)) speak(acc.toString());
+                if (acc.length() > 0 && !resumed) Notifier.replyDone(ChatActivity.this, agentName, acc.toString());
             }
             @Override public void onError(String message) {
                 generating = false;
@@ -500,6 +502,7 @@ public class ChatActivity extends BaseActivity {
                     Store.addMessage(ChatActivity.this, sid, "ai", reply);
                     refreshSendStyle();
                     if (Store.readAloud(ChatActivity.this)) speak(reply);
+                    if (!resumed) Notifier.replyDone(ChatActivity.this, agentName, reply);
                     return;
                 }
                 ui.postDelayed(r[0], 90);
@@ -617,7 +620,7 @@ public class ChatActivity extends BaseActivity {
                             final LinearLayout row, final String role) {
         bubble.setOnLongClickListener(new View.OnLongClickListener() {
             @Override public boolean onLongClick(View v) {
-                String[] items = {"复制", "收藏", "朗读", "重新生成", "删除这条", "多选删除…"};
+                String[] items = {"复制", "收藏", "朗读", "引用回复", "分享", "重新生成", "删除这条", "多选删除…"};
                 new AlertDialog.Builder(ChatActivity.this)
                         .setItems(items, new android.content.DialogInterface.OnClickListener() {
                             @Override public void onClick(android.content.DialogInterface d, int which) {
@@ -631,12 +634,16 @@ public class ChatActivity extends BaseActivity {
                                 } else if (which == 2) {
                                     speak(raw);
                                 } else if (which == 3) {
-                                    regenerate(raw, role);
+                                    quote(raw);
                                 } else if (which == 4) {
+                                    share(raw);
+                                } else if (which == 5) {
+                                    regenerate(raw, role);
+                                } else if (which == 6) {
                                     Store.deleteMessage(ChatActivity.this, sid, role, raw);
                                     messages.removeView(row);
                                     toast("已删除这条");
-                                } else if (which == 5) {
+                                } else if (which == 7) {
                                     showMultiSelect();
                                 }
                             }
@@ -791,6 +798,38 @@ public class ChatActivity extends BaseActivity {
         toast("开始朗读");
     }
 
+    /** 引用回复：把被引用内容带进输入框 */
+    private void quote(String text) {
+        String s = text == null ? "" : text.replace("\n", " ").trim();
+        if (s.length() > 80) s = s.substring(0, 80) + "…";
+        input.setText(">" + s + "\n");
+        input.setSelection(input.getText().length());
+        input.requestFocus();
+        if (input instanceof EditText) {
+            input.postDelayed(new Runnable() {
+                @Override public void run() {
+                    InputMethodManager im = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
+                    im.showSoftInput(input, InputMethodManager.SHOW_IMPLICIT);
+                }
+            }, 150);
+        }
+        toast("已引用，可直接输入你的问题");
+    }
+
+    /** 分享 / 转发 */
+    private void share(String text) {
+        Intent i = new Intent(Intent.ACTION_SEND);
+        i.setType("text/plain");
+        i.putExtra(Intent.EXTRA_TEXT, text);
+        try {
+            startActivity(Intent.createChooser(i, "分享到"));
+        } catch (Throwable e) {
+            ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+            cm.setPrimaryClip(ClipData.newPlainText("yuzhou", text));
+            toast("没有可分享的应用，已复制到剪贴板");
+        }
+    }
+
     private void hideIme() {
         InputMethodManager im = (InputMethodManager) getSystemService(Context.INPUT_METHOD_SERVICE);
         im.hideSoftInputFromWindow(input.getWindowToken(), 0);
@@ -798,6 +837,19 @@ public class ChatActivity extends BaseActivity {
 
     private void stopTyping() {
         if (typingTick != null) ui.removeCallbacks(typingTick);
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        resumed = true;
+        Notifier.clear(this);
+    }
+
+    @Override
+    protected void onPause() {
+        resumed = false;
+        super.onPause();
     }
 
     @Override
