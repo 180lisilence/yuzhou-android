@@ -1,1 +1,1 @@
-{"versionCode":29,"versionName":"1.25.0","channel":"stable","minCode":0,"rollout":100,"size":318269,"md5":"d61aac8d37c05b24564ddccdf29b0cf9","url":"https://180lisilence.github.io/yuzhou-android/yuzhou-1.25.0.apk","force":false,"notes":"1.25.0：启动页重做，圆形星轨标志 + 墨黑背景，去掉笑脸头像。"}
+{"versionCode":30,"versionName":"1.26.0","channel":"stable","minCode":0,"rollout":100,"size":191882,"md5":"ee509e97125f35a3e6eb4250ddd5d775","url":"https://180lisilence.github.io/yuzhou-android/yuzhou-1.26.0.apk","force":false,"notes":"1.26.0：包体 318KB→192KB（WebP + 自适应图标）、首页搜索栏、会话时间分组、会话内搜索、思考过程可折叠。"}
