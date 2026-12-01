@@ -1,1 +1,1 @@
-{"versionCode":30,"versionName":"1.26.0","channel":"stable","minCode":0,"rollout":100,"size":191882,"md5":"f312da7b51b1e19ccf9d97b6473e50b1","url":"https://180lisilence.github.io/yuzhou-android/yuzhou-1.26.0.apk","force":false,"notes":"1.26.0：包体 318KB→192KB（WebP + 自适应图标）、首页搜索栏、会话时间分组、会话内搜索、思考过程可折叠。"}
+{"versionCode":31,"versionName":"1.26.1","channel":"stable","minCode":0,"rollout":100,"size":191882,"md5":"bfee452b5f8a75dabb38c76606f2e23c","url":"https://180lisilence.github.io/yuzhou-android/yuzhou-1.26.1.apk","force":false,"notes":"1.26.1：底部导航贴底全宽，左上角菜单点击热区扩大到 44dp。"}
