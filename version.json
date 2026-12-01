@@ -1,12 +1,1 @@
-{
-  "versionCode": 19,
-  "versionName": "1.16.0",
-  "channel": "stable",
-  "minCode": 0,
-  "rollout": 100,
-  "size": 120642,
-  "md5": "70b7fdfe8a56ab2226d303c5fb1ceb2d",
-  "url": "http://59.110.105.227:8081/yuzhou/yuzhou-1.16.0.apk",
-  "force": false,
-  "notes": "全新原创视觉「墨航」：墨夜底 + 青瓷主色、非对称气泡、悬浮胶囊导航、统一圆角与单线图标"
-}
+{"versionCode":20,"versionName":"1.17.0","channel":"stable","minCode":0,"rollout":100,"size":120642,"md5":"4a9e0169fda6dac9e73060813a5a5249","url":"http://59.110.105.227:8081/yuzhou/yuzhou-1.17.0.apk","force":false,"notes":"两套原创视觉并存：设置-外观 可切换「墨航」(墨夜青瓷·圆润悬浮) 与「素纸」(纸白朱砂·方正朴素)。素纸下纸白底 + 朱砂下划线导航 + 低饱和方角头像 + 全局 6dp 小圆角，同一份代码与数据。"}
