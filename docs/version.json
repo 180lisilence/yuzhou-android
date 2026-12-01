@@ -1,1 +1,8 @@
-{"versionCode":32,"versionName":"1.26.2","channel":"stable","minCode":0,"rollout":100,"size":195978,"md5":"2f625a4d2fa706c444c7842b757dd56b","url":"https://180lisilence.github.io/yuzhou-android/yuzhou-1.26.2.apk","force":false,"notes":"1.26.2：联网检索接入博查；设置新增温度与最大输出 token；会话可重命名；回复可分享成图片。"}
+{
+  "versionCode": 33,
+  "versionName": "1.26.3",
+  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.26.3.apk",
+  "size": 204170,
+  "md5": "b09392405bbc2bd0ab03e66e93f9d5c1",
+  "notes": "1.26.3：设置页按豆包式整体重做（分组白卡+彩色图标、账号卡、订阅额度、资料库存储/归档、清理缓存、模型与检索参数集中、页脚版本与协议）；新增「启动时打开新对话」开关并真正生效。"
+}
