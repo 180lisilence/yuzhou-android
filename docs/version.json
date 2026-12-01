@@ -1,8 +1,8 @@
 {
-  "versionCode": 38,
-  "versionName": "1.26.8",
-  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.26.8.apk",
+  "versionCode": 39,
+  "versionName": "1.26.9",
+  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.26.9.apk",
   "size": 212362,
-  "md5": "0aa1a961745998dac48f2e3e72ae85b6",
-  "notes": "1.26.8：视觉整理。底部导航重画图标——发现改指南针、创建改铅笔、通知改铃铛，语义不再打架；五栏间距与字号收紧；我的页 Emoji 全部换成统一的彩色矢量图标块，资料卡对比度修正。"
+  "md5": "0ef229b9ed9d11414c02cec574cddcbd",
+  "notes": "1.26.9：发现图标改成真正的指南针指针（上一版那条斜线看着像禁止符号）；其余保持视觉整理：导航图标重画、五栏收紧、我的页统一彩色矢量图标。"
 }
