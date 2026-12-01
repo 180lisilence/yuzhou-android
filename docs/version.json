@@ -1,8 +1,8 @@
 {
-  "versionCode": 37,
-  "versionName": "1.26.7",
-  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.26.7.apk",
-  "size": 208266,
-  "md5": "70741ea1c866c466db158c521741d9ab",
-  "notes": "1.26.7：新增记忆功能，设置页可开关 / 添加 / 删除 / 清空，对话说「记住……」自动存一条并参与回答；上限 40 条，超出自动丢最早的。"
+  "versionCode": 38,
+  "versionName": "1.26.8",
+  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.26.8.apk",
+  "size": 212362,
+  "md5": "0aa1a961745998dac48f2e3e72ae85b6",
+  "notes": "1.26.8：视觉整理。底部导航重画图标——发现改指南针、创建改铅笔、通知改铃铛，语义不再打架；五栏间距与字号收紧；我的页 Emoji 全部换成统一的彩色矢量图标块，资料卡对比度修正。"
 }
