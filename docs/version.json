@@ -1,1 +1,1 @@
-{"versionCode":26,"notes":"1.22.0：布局改版，顶栏居中结构、AI 卡片加宽贴边、操作行与输入栏间距重排；配色保持墨航深色不变。","force":false,"channel":"stable","minCode":0,"versionName":"1.22.0","md5":"bca5206f69a68aa261164427de7dc912","rollout":100,"url":"https://180lisilence.github.io/yuzhou-android/yuzhou-1.22.0.apk","size":145783}
+{"notes":"1.23.0：更换启动图标为「墨色星轨」，全套密度适配；界面与布局保持 1.22.0 不变。","minCode":0,"size":269033,"md5":"0138913c73554e03ea77d5d7f7374987","channel":"stable","rollout":100,"versionCode":27,"force":false,"url":"https://180lisilence.github.io/yuzhou-android/yuzhou-1.23.0.apk","versionName":"1.23.0"}
