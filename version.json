@@ -1,8 +1,8 @@
 {
-  "versionCode": 35,
-  "versionName": "1.26.5",
-  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.26.5.apk",
+  "versionCode": 36,
+  "versionName": "1.26.6",
+  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.26.6.apk",
   "size": 204170,
-  "md5": "3282397cf0f811fd6c625926555b1594",
-  "notes": "1.26.5：设置页新增「打开应用时显示欢迎弹窗」开关，默认开启，关掉后启动不再弹欢迎卡；开关行整行可点，右侧开关同步高亮。"
+  "md5": "d2d7d824c14fb0c682c0d4c001d082f0",
+  "notes": "1.26.6：欢迎弹窗分三档（每次打开 / 每天一次 / 不显示），弹窗内可点「今天不再提示」；设置页对应项改为三档选择。"
 }
