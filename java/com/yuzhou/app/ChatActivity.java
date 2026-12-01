@@ -72,8 +72,38 @@ public class ChatActivity extends BaseActivity {
         root.addView(buildQuickChips());
         root.addView(buildInputBar());
 
-        setContentView(root);
+        // 「回到最新」浮标：离开底部时出现
+        final android.widget.FrameLayout outer = new android.widget.FrameLayout(this);
+        outer.addView(root, new android.widget.FrameLayout.LayoutParams(
+                android.widget.FrameLayout.LayoutParams.MATCH_PARENT,
+                android.widget.FrameLayout.LayoutParams.MATCH_PARENT));
+        final TextView jump = Ui.text(this, "↓ 最新", 11, Ui.BRAND, true);
+        jump.setBackground(Ui.round(Ui.cardBg(this), Ui.dp(this, 14), Ui.cardLine(this), Ui.dp(this, 1)));
+        jump.setPadding(Ui.dp(this, 12), Ui.dp(this, 6), Ui.dp(this, 12), Ui.dp(this, 6));
+        android.widget.FrameLayout.LayoutParams jlp = new android.widget.FrameLayout.LayoutParams(
+                android.widget.FrameLayout.LayoutParams.WRAP_CONTENT,
+                android.widget.FrameLayout.LayoutParams.WRAP_CONTENT);
+        jlp.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
+        jlp.bottomMargin = Ui.dp(this, 132);
+        jump.setLayoutParams(jlp);
+        jump.setVisibility(View.GONE);
+        jump.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { scrollBottom(); }
+        });
+        outer.addView(jump);
+
+        setContentView(outer);
         loadHistory();
+
+        scroll.getViewTreeObserver().addOnScrollChangedListener(
+                new android.view.ViewTreeObserver.OnScrollChangedListener() {
+                    @Override public void onScrollChanged() {
+                        int gap = scroll.getChildAt(0) == null ? 0
+                                : scroll.getChildAt(0).getBottom()
+                                  - (scroll.getHeight() + scroll.getScrollY());
+                        jump.setVisibility(gap > Ui.dp(ChatActivity.this, 60) ? View.VISIBLE : View.GONE);
+                    }
+                });
 
         String prompt = getIntent().getStringExtra("prompt");
         if (prompt != null && prompt.length() > 0) {

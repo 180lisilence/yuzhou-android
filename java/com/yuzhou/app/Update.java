@@ -108,6 +108,7 @@ public class Update {
                     int override = Store.rolloutOverride(act);
                     final int rollout = override >= 0 ? override : ro;
                     sPatch = oo.optJSONObject("patch");
+                    sFullSize = oo.optLong("size", 0);
 
                     UI.post(new Runnable() {
                         @Override public void run() {
@@ -259,6 +260,7 @@ public class Update {
 
     /** 最近一次 version.json 里的 patch 描述，供增量升级使用 */
     static org.json.JSONObject sPatch = null;
+    static long sFullSize = 0;
 
     private static void startDownload(final Activity act, final String url,
                                       final String md5, final int versionCode) {
@@ -343,6 +345,9 @@ public class Update {
             int baseCode = sPatch.optInt("baseCode", -1);
             String purl = sPatch.optString("url", "");
             String pmd5 = sPatch.optString("md5", "");
+            long psize = sPatch.optLong("size", 0);
+            // 自适应：补丁超过全量 70% 时不如直接下全量
+            if (psize > 0 && sFullSize > 0 && psize * 100 / sFullSize > 70) return false;
             if (baseCode <= 0 || purl.length() == 0) return false;
             File base = new File(new File(act.getCacheDir(), "apk"), "yuzhou-v" + baseCode + ".apk");
             if (!base.exists()) return false;

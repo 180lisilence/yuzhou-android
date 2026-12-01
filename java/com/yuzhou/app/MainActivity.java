@@ -103,7 +103,12 @@ public class MainActivity extends BaseActivity {
         if (Store.shownChangelog(this) >= code) return;
         Store.setShownChangelog(this, code);
         String notes;
-        if (code >= 21) {
+        if (code >= 22) {
+            notes = "· 发现页新增「今日灵感」横幅，点一下直接把问题带进对话\n"
+                    + "· 我的资料卡在素纸下改为装订线样式，菜单去掉表情换成朱砂点\n"
+                    + "· 聊天页离开底部时浮出「↓ 最新」，一键回到底\n"
+                    + "· 增量升级自适应：补丁过大时自动改走全量，不再劣化下载";
+        } else if (code >= 21) {
             notes = "· 两套原创界面并存：设置-外观可切「墨航 / 素纸」\n"
                     + "· 素纸：左对齐大标题、置顶朱砂竖条、6dp 方角、低饱和头像\n"
                     + "· 会话导出为 Markdown / 纯文本，一键分享\n"
@@ -565,6 +570,35 @@ public class MainActivity extends BaseActivity {
         });
         page.addView(searchBar);
 
+        // 今日灵感横幅：墨航渐变 / 素纸朱砂色带
+        LinearLayout banner = Ui.column(this);
+        if (Ui.paper(this)) {
+            banner.setBackground(Ui.round(Ui.BRAND, Ui.dp(this, 2)));
+        } else {
+            banner.setBackground(Ui.gradient(Ui.BRAND_DEEP, Ui.BRAND, Ui.dp(this, 16)));
+        }
+        Ui.elevate(banner, this, 2f);
+        banner.setPadding(Ui.dp(this, 16), Ui.dp(this, 14), Ui.dp(this, 16), Ui.dp(this, 14));
+        LinearLayout.LayoutParams banlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        banlp.topMargin = Ui.dp(this, 12);
+        banner.setLayoutParams(banlp);
+        banner.addView(Ui.text(this, Ui.paper(this) ? "今日灵感" : "今日灵感 · 换一种问法",
+                Ui.T_TITLE, 0xFFFFFFFF, true));
+        TextView banSub = Ui.text(this, "试试让 AI 用三个比喻解释你手头最难的一件事", Ui.T_SUB, 0xD9FFFFFF, false);
+        banSub.setLayoutParams(margTop(5));
+        banner.addView(banSub);
+        banner.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                Intent it = new Intent(MainActivity.this, ChatActivity.class);
+                it.putExtra("name", "语舟");
+                it.putExtra("sid", "s1");
+                it.putExtra("prompt", "用三个不同的比喻解释「我手头最难的一件事」，然后告诉我哪个比喻最贴切");
+                startActivity(it);
+            }
+        });
+        page.addView(banner);
+
         TextView toolsTitle = Ui.text(this, "创作工具", 16, Ui.textMain(this), true);
         toolsTitle.setLayoutParams(margTop(16));
         page.addView(toolsTitle);
@@ -950,11 +984,25 @@ public class MainActivity extends BaseActivity {
         page.setPadding(Ui.dp(this, 14), Ui.dp(this, 12), Ui.dp(this, 14), Ui.dp(this, 24));
 
         LinearLayout profile = Ui.row(this);
-        profile.setBackground(Ui.gradient(Ui.dark(this) ? 0xFF10201D : 0xFF12312C,
-                Ui.cardBg(this), Ui.dp(this, 18)));
-        Ui.elevate(profile, this, 3f);
-        profile.setPadding(Ui.dp(this, 16), Ui.dp(this, 20), Ui.dp(this, 16), Ui.dp(this, 20));
+        if (Ui.paper(this)) {
+            profile.setBackground(Ui.round(Ui.CARD, Ui.dp(this, 3), Ui.CARD_LINE, Ui.dp(this, 1)));
+            profile.setPadding(0, Ui.dp(this, 20), Ui.dp(this, 16), Ui.dp(this, 20));
+        } else {
+            profile.setBackground(Ui.gradient(Ui.dark(this) ? 0xFF10201D : 0xFF12312C,
+                    Ui.cardBg(this), Ui.dp(this, 18)));
+            Ui.elevate(profile, this, 3f);
+            profile.setPadding(Ui.dp(this, 16), Ui.dp(this, 20), Ui.dp(this, 16), Ui.dp(this, 20));
+        }
         profile.setGravity(Gravity.CENTER_VERTICAL);
+        if (Ui.paper(this)) {
+            View bind = new View(this);
+            bind.setBackgroundColor(Ui.BRAND);
+            LinearLayout.LayoutParams blp2 = new LinearLayout.LayoutParams(
+                    Ui.dp(this, 3), LinearLayout.LayoutParams.MATCH_PARENT);
+            blp2.rightMargin = Ui.dp(this, 13);
+            bind.setLayoutParams(blp2);
+            profile.addView(bind);
+        }
 
         AvatarView av = new AvatarView(this);
         int s = Ui.dp(this, 56);
@@ -1032,7 +1080,19 @@ public class MainActivity extends BaseActivity {
             LinearLayout row = Ui.row(this);
             row.setPadding(Ui.dp(this, 16), Ui.dp(this, 16), Ui.dp(this, 16), Ui.dp(this, 16));
             row.setGravity(Gravity.CENTER_VERTICAL);
-            row.addView(Ui.text(this, items[i], 15, Ui.textMain(this), false));
+            String label = items[i];
+            if (Ui.paper(this)) {
+                int sp = label.indexOf("  ");
+                if (sp > 0) label = label.substring(sp).trim();
+                View dot2 = new View(this);
+                dot2.setBackgroundColor(Ui.BRAND);
+                LinearLayout.LayoutParams dlp2 = new LinearLayout.LayoutParams(
+                        Ui.dp(this, 5), Ui.dp(this, 5));
+                dlp2.rightMargin = Ui.dp(this, 10);
+                dot2.setLayoutParams(dlp2);
+                row.addView(dot2);
+            }
+            row.addView(Ui.text(this, label, 15, Ui.textMain(this), false));
             if ("检查更新".equals(items[i])) {
                 String p = Update.pendingLabel(this);
                 if (p.length() > 0) {
