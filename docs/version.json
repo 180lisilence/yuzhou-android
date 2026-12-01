@@ -1,8 +1,8 @@
 {
-  "versionCode": 33,
-  "versionName": "1.26.3",
-  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.26.3.apk",
+  "versionCode": 34,
+  "versionName": "1.26.4",
+  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.26.4.apk",
   "size": 204170,
-  "md5": "b09392405bbc2bd0ab03e66e93f9d5c1",
-  "notes": "1.26.3：设置页按豆包式整体重做（分组白卡+彩色图标、账号卡、订阅额度、资料库存储/归档、清理缓存、模型与检索参数集中、页脚版本与协议）；新增「启动时打开新对话」开关并真正生效。"
+  "md5": "7085050e516942013d5ee90dac971c9c",
+  "notes": "1.26.4：新增启动欢迎弹窗，每次打开应用弹出欢迎卡，按时段问候并随机给一句祝福；点「开始使用」关闭后接着显示更新日志。"
 }
