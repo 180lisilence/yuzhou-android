@@ -103,7 +103,20 @@ public class MainActivity extends BaseActivity {
         if (Store.shownChangelog(this) >= code) return;
         Store.setShownChangelog(this, code);
         String notes;
-        if (code >= 9) {
+        if (code >= 21) {
+            notes = "· 两套原创界面并存：设置-外观可切「墨航 / 素纸」\n"
+                    + "· 素纸：左对齐大标题、置顶朱砂竖条、6dp 方角、低饱和头像\n"
+                    + "· 会话导出为 Markdown / 纯文本，一键分享\n"
+                    + "· 发图片支持一次多选，气泡内点开看大图\n"
+                    + "· AI 回复支持标题/列表/代码块的排版渲染\n"
+                    + "· 通知栏可「直接回复」，回完自动发送\n"
+                    + "· 新增桌面小组件：新对话一键直达\n"
+                    + "· 会话可打标签，列表里直接看到\n"
+                    + "· 提示词库可自建与删除\n"
+                    + "· 朗读音色四档可切（温和/标准/明快/庄重）\n"
+                    + "· 增量升级（YZD1 块级差分，几十 KB 出包）\n"
+                    + "· 灰度比例可本地覆盖，崩溃面板已上线";
+        } else if (code >= 9) {
             notes = "· 消息长按新增「重新生成」「删除这条」\n"
                     + "· 接口失败可直接点气泡重试\n"
                     + "· 主题支持跟随系统（浅色/深色三档）\n"
@@ -135,6 +148,7 @@ public class MainActivity extends BaseActivity {
     private static final String[] TITLES = {"对话", "发现", "创建", "通知", "我的"};
 
     private View buildTopBar() {
+        if (Ui.paper(this)) return buildTopBarPaper();
         FrameLayout header = new FrameLayout(this);
         header.setBackgroundColor(Ui.cardBg(this));
         LinearLayout left = Ui.row(this);
@@ -192,6 +206,54 @@ public class MainActivity extends BaseActivity {
                 LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 52)));
         return header;
     }
+    /** 素纸：左对齐大标题顶栏，无居中标题 */
+    private View buildTopBarPaper() {
+        FrameLayout header = new FrameLayout(this);
+        header.setBackgroundColor(Ui.CHAT_BG);
+
+        LinearLayout leftCol = Ui.column(this);
+        FrameLayout.LayoutParams clp = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.MATCH_PARENT);
+        clp.gravity = Gravity.LEFT;
+        clp.leftMargin = Ui.dp(this, 18);
+        leftCol.setLayoutParams(clp);
+        leftCol.setGravity(Gravity.CENTER_VERTICAL);
+        title = Ui.text(this, TITLES[0], Ui.T_DISPLAY, Ui.textMain(this), true);
+        title.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
+        leftCol.addView(title);
+        header.addView(leftCol);
+
+        LinearLayout right = Ui.row(this);
+        FrameLayout.LayoutParams rlp = new FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.WRAP_CONTENT, Ui.dp(this, 44));
+        rlp.gravity = Gravity.CENTER_VERTICAL | Gravity.RIGHT;
+        rlp.rightMargin = Ui.dp(this, 12);
+        right.setLayoutParams(rlp);
+        ImageView search = Ui.icon(this, R.drawable.ic_search, 22);
+        search.setColorFilter(Ui.textSub(this));
+        search.setContentDescription("搜索");
+        search.setLayoutParams(new LinearLayout.LayoutParams(Ui.dp(this, 36), Ui.dp(this, 36)));
+        search.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                startActivity(new Intent(MainActivity.this, SearchActivity.class));
+            }
+        });
+        ImageView plus = Ui.icon(this, R.drawable.ic_plus, 22);
+        plus.setColorFilter(Ui.BRAND);
+        plus.setContentDescription("新建对话");
+        plus.setLayoutParams(new LinearLayout.LayoutParams(Ui.dp(this, 36), Ui.dp(this, 36)));
+        plus.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { newChat(); }
+        });
+        right.addView(search);
+        right.addView(plus);
+        header.addView(right);
+
+        header.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 64)));
+        return header;
+    }
+
     /* ---------------- 通用 ---------------- */
 
     private void showPage(int index) {
@@ -276,6 +338,16 @@ public class MainActivity extends BaseActivity {
 
             final Store.Session s = data.get(pos);
 
+            if (Ui.paper(MainActivity.this) && s.pinned) {
+                View strip = new View(MainActivity.this);
+                strip.setBackgroundColor(Ui.BRAND);
+                LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
+                        Ui.dp(MainActivity.this, 3), LinearLayout.LayoutParams.MATCH_PARENT);
+                slp.rightMargin = Ui.dp(MainActivity.this, 11);
+                strip.setLayoutParams(slp);
+                row.addView(strip);
+            }
+
             AvatarView av = new AvatarView(MainActivity.this);
             int sz = Ui.dp(MainActivity.this, 48);
             av.setLayoutParams(new LinearLayout.LayoutParams(sz, sz));
@@ -322,6 +394,19 @@ public class MainActivity extends BaseActivity {
             dlp.topMargin = Ui.dp(MainActivity.this, 5);
             desc.setLayoutParams(dlp);
             texts.addView(desc);
+
+            String tg = Store.tag(MainActivity.this, s.id);
+            if (tg.length() > 0) {
+                TextView chipT = Ui.text(MainActivity.this, "# " + tg, Ui.T_CAP, Ui.BRAND, false);
+                chipT.setBackground(Ui.round(Ui.alphaColor(Ui.BRAND, 18), Ui.dp(MainActivity.this, 4)));
+                chipT.setPadding(Ui.dp(MainActivity.this, 5), Ui.dp(MainActivity.this, 1),
+                        Ui.dp(MainActivity.this, 5), Ui.dp(MainActivity.this, 1));
+                LinearLayout.LayoutParams tgp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                tgp.topMargin = Ui.dp(MainActivity.this, 4);
+                chipT.setLayoutParams(tgp);
+                texts.addView(chipT);
+            }
             row.addView(texts);
 
             TextView time = Ui.text(MainActivity.this, s.time, 11, Ui.textHint(MainActivity.this), false);
@@ -362,7 +447,8 @@ public class MainActivity extends BaseActivity {
     }
 
     private void sessionMenu(final Store.Session s) {
-        String[] items = {s.pinned ? "取消置顶" : "置顶", "上移", "下移", "重命名", "清空消息", "归档", "删除会话"};
+        String[] items = {s.pinned ? "取消置顶" : "置顶", "上移", "下移", "重命名",
+                "设置标签", "清空消息", "归档", "删除会话"};
         new AlertDialog.Builder(this).setItems(items, new DialogInterface.OnClickListener() {
             @Override public void onClick(DialogInterface d, int which) {
                 if (which == 0) {
@@ -377,10 +463,12 @@ public class MainActivity extends BaseActivity {
                 } else if (which == 3) {
                     renameDialog(s);
                 } else if (which == 4) {
+                    tagDialog(s);
+                } else if (which == 5) {
                     Store.saveMessages(MainActivity.this, s.id, new ArrayList<Store.Msg>());
                     toast("已清空消息");
                     reloadSessions();
-                } else if (which == 5) {
+                } else if (which == 6) {
                     Store.setArchived(MainActivity.this, s.id, true);
                     toast("已归档，可在「我的 - 会话归档」查看");
                     reloadSessions();
@@ -405,6 +493,30 @@ public class MainActivity extends BaseActivity {
                             Store.updateSession(MainActivity.this, s.id, v, null);
                             reloadSessions();
                         }
+                    }
+                })
+                .setNegativeButton("取消", null)
+                .show();
+    }
+
+    private void tagDialog(final Store.Session s) {
+        final android.widget.EditText et = new android.widget.EditText(this);
+        et.setText(Store.tag(this, s.id));
+        et.setHint("例如：工作 / 学习 / 灵感");
+        et.setSingleLine(true);
+        new AlertDialog.Builder(this)
+                .setTitle("会话标签")
+                .setView(et)
+                .setPositiveButton("保存", new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface d, int w) {
+                        Store.setTag(MainActivity.this, s.id, et.getText().toString().trim());
+                        reloadSessions();
+                    }
+                })
+                .setNeutralButton("清除", new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface d, int w) {
+                        Store.setTag(MainActivity.this, s.id, "");
+                        reloadSessions();
                     }
                 })
                 .setNegativeButton("取消", null)

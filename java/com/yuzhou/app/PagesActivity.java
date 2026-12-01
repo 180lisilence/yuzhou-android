@@ -275,10 +275,105 @@ public class PagesActivity extends BaseActivity {
 
     /* ---------- 提示词库 ---------- */
 
+    private void newPromptDialog() {
+        LinearLayout box = Ui.column(this);
+        box.setPadding(Ui.dp(this, 16), Ui.dp(this, 8), Ui.dp(this, 16), 0);
+        final android.widget.EditText et = new android.widget.EditText(this);
+        et.setHint("标题，例如：翻译语气调整");
+        et.setSingleLine(true);
+        box.addView(et);
+        final android.widget.EditText eb = new android.widget.EditText(this);
+        eb.setHint("提示词正文");
+        eb.setMinLines(3);
+        eb.setGravity(android.view.Gravity.TOP);
+        LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        blp.topMargin = Ui.dp(this, 8);
+        eb.setLayoutParams(blp);
+        box.addView(eb);
+        new android.app.AlertDialog.Builder(this)
+                .setTitle("新建提示词")
+                .setView(box)
+                .setPositiveButton("保存", new android.content.DialogInterface.OnClickListener() {
+                    @Override public void onClick(android.content.DialogInterface d, int w) {
+                        String t = et.getText().toString().trim();
+                        String b = eb.getText().toString().trim();
+                        if (t.length() == 0 || b.length() == 0) { toast("标题和正文都要填"); return; }
+                        Store.addPrompt(PagesActivity.this, t, b);
+                        recreate();
+                    }
+                })
+                .setNegativeButton("取消", null)
+                .show();
+    }
     private void fillPrompts() {
         TextView tip = Ui.text(this, "点卡片复制提示词，喜欢的长按收藏", 12, Ui.textHint(this), false);
         tip.setPadding(Ui.dp(this, 4), 0, 0, Ui.dp(this, 10));
         list.addView(tip);
+
+        TextView add = Ui.text(this, "＋ 新建提示词", 12, Ui.BRAND, true);
+        add.setBackground(Ui.round(Ui.alphaColor(Ui.BRAND, 22), Ui.dp(this, 14)));
+        add.setPadding(Ui.dp(this, 12), Ui.dp(this, 7), Ui.dp(this, 12), Ui.dp(this, 7));
+        LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        alp.leftMargin = Ui.dp(this, 4);
+        alp.bottomMargin = Ui.dp(this, 8);
+        add.setLayoutParams(alp);
+        add.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { newPromptDialog(); }
+        });
+        list.addView(add);
+
+        // 我自己加的提示词
+        final org.json.JSONArray mine = Store.prompts(this);
+        if (mine.length() > 0) {
+            TextView h = Ui.text(this, "我的提示词", 12, Ui.textHint(this), false);
+            LinearLayout.LayoutParams hlp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            hlp.topMargin = Ui.dp(this, 6);
+            hlp.bottomMargin = Ui.dp(this, 6);
+            hlp.leftMargin = Ui.dp(this, 4);
+            h.setLayoutParams(hlp);
+            list.addView(h);
+            for (int i = 0; i < mine.length(); i++) {
+                try {
+                    final org.json.JSONObject o = mine.getJSONObject(i);
+                    final int idx = i;
+                    final String title = o.optString("title", "未命名");
+                    final String body = o.optString("body", "");
+                    LinearLayout card = card();
+                    card.addView(Ui.text(this, title, 14, Ui.textMain(this), true));
+                    TextView bc = Ui.text(this, body, 12, Ui.textSub(this), false);
+                    LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                    blp.topMargin = Ui.dp(this, 6);
+                    bc.setLayoutParams(blp);
+                    card.addView(bc);
+                    card.setOnClickListener(new View.OnClickListener() {
+                        @Override public void onClick(View v) {
+                            ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                            cm.setPrimaryClip(ClipData.newPlainText("prompt", body));
+                            toast("已复制提示词");
+                        }
+                    });
+                    card.setOnLongClickListener(new View.OnLongClickListener() {
+                        @Override public boolean onLongClick(View v) {
+                            new android.app.AlertDialog.Builder(PagesActivity.this)
+                                    .setTitle("删除「" + title + "」？")
+                                    .setPositiveButton("删除", new android.content.DialogInterface.OnClickListener() {
+                                        @Override public void onClick(android.content.DialogInterface d, int w) {
+                                            Store.deletePrompt(PagesActivity.this, idx);
+                                            recreate();
+                                        }
+                                    })
+                                    .setNegativeButton("取消", null).show();
+                            return true;
+                        }
+                    });
+                    list.addView(card);
+                } catch (Exception ignored) { }
+            }
+        }
 
         String[][] data = {
                 {"✍️ 写作", "公众号开头", "写一段公众号文章开头，主题是「{主题}」，200 字内，语气轻松，有一个让人想读下去的钩子"},

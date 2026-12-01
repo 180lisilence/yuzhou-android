@@ -104,7 +104,10 @@ public class Update {
                     // 灰度：channel 指定渠道，minCode 指定最低可升级版本，rollout 指定放量百分比
                     final String channel = oo.optString("channel", "");
                     final int minCode = oo.optInt("minCode", 0);
-                    final int rollout = oo.optInt("rollout", 100);
+                    int ro = oo.optInt("rollout", 100);
+                    int override = Store.rolloutOverride(act);
+                    final int rollout = override >= 0 ? override : ro;
+                    sPatch = oo.optJSONObject("patch");
 
                     UI.post(new Runnable() {
                         @Override public void run() {
@@ -254,6 +257,9 @@ public class Update {
         return "";
     }
 
+    /** 最近一次 version.json 里的 patch 描述，供增量升级使用 */
+    static org.json.JSONObject sPatch = null;
+
     private static void startDownload(final Activity act, final String url,
                                       final String md5, final int versionCode) {
         if (url == null || url.length() == 0) {
@@ -330,6 +336,43 @@ public class Update {
         }).start();
     }
 
+    /** 增量优先：本机保有 base 版安装包时，只下几百 KB 的补丁拼出新包 */
+    private static boolean tryPatch(Activity act, File out, String md5, int versionCode) {
+        if (sPatch == null) return false;
+        try {
+            int baseCode = sPatch.optInt("baseCode", -1);
+            String purl = sPatch.optString("url", "");
+            String pmd5 = sPatch.optString("md5", "");
+            if (baseCode <= 0 || purl.length() == 0) return false;
+            File base = new File(new File(act.getCacheDir(), "apk"), "yuzhou-v" + baseCode + ".apk");
+            if (!base.exists()) return false;
+            File pf = new File(new File(act.getCacheDir(), "apk"), "yuzhou-v" + versionCode + ".patch");
+            if (pf.exists()) pf.delete();
+            downloadOnce(null, purl, pf);
+            if (pmd5.length() == 32) {
+                String got = md5Of(pf);
+                if (!pmd5.equalsIgnoreCase(got)) { pf.delete(); return false; }
+            }
+            File tmp = new File(out.getPath() + ".delta");
+            if (tmp.exists()) tmp.delete();
+            Delta.apply(base, pf, tmp);
+            if (md5 != null && md5.length() == 32) {
+                String actual = md5Of(tmp);
+                if (!md5.equalsIgnoreCase(actual)) {
+                    tmp.delete();
+                    pf.delete();
+                    return false;
+                }
+            }
+            if (out.exists()) out.delete();
+            boolean ok = tmp.renameTo(out);
+            pf.delete();
+            return ok;
+        } catch (Throwable t) {
+            return false;
+        }
+    }
+
     /** 安装包可能的高 GitHub 直链，在国内网络优先走 gh-proxy 反代 */
     private static java.util.List<String> downloadSources(String url) {
         java.util.List<String> out = new java.util.ArrayList<String>();
@@ -381,6 +424,7 @@ public class Update {
                     final int pct = total > 0 ? (int) (gotNow * 100 / total) : 0;
                     UI.post(new Runnable() {
                         @Override public void run() {
+                            if (pd == null) return;
                             pd.setMessage(pct + "%" + (total > 0
                                     ? "（" + (gotNow / 1024) + "/" + (total / 1024) + " KB）" : ""));
                         }

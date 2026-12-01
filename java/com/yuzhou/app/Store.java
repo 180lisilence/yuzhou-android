@@ -562,5 +562,85 @@ public class Store {
         } catch (Exception e) { e.printStackTrace(); }
         return added;
     }
+
+    /* ---------- 1.18.0 新增：清空会话 / 音色 / 提示词库 / 会话标签 ---------- */
+
+    public static void clearMessages(Context c, String sid) {
+        p(c).edit().remove("msgs_" + sid).apply();
+    }
+
+    /** 0=温和 1=标准 2=明快 3=庄重 */
+    public static int voice(Context c) { return p(c).getInt("voice", 1); }
+    public static void setVoice(Context c, int v) { p(c).edit().putInt("voice", v).apply(); }
+
+    public static float voicePitch(Context c) {
+        int v = voice(c);
+        if (v == 0) return 0.92f;
+        if (v == 2) return 1.10f;
+        if (v == 3) return 0.84f;
+        return 1.0f;
+    }
+
+    public static float voiceRate(Context c) {
+        int v = voice(c);
+        if (v == 0) return 0.92f;
+        if (v == 2) return 1.14f;
+        if (v == 3) return 0.94f;
+        return 1.0f;
+    }
+
+    /** 用户自建提示词：{title, body} 数组 */
+    public static org.json.JSONArray prompts(Context c) {
+        try {
+            return new org.json.JSONArray(p(c).getString("userPrompts", "[]"));
+        } catch (Exception e) {
+            return new org.json.JSONArray();
+        }
+    }
+
+    public static int addPrompt(Context c, String title, String body) {
+        org.json.JSONArray arr = prompts(c);
+        try {
+            org.json.JSONObject o = new org.json.JSONObject();
+            o.put("title", title);
+            o.put("body", body);
+            arr.put(o);
+        } catch (Exception e) { return 0; }
+        p(c).edit().putString("userPrompts", arr.toString()).apply();
+        return 1;
+    }
+
+    public static void deletePrompt(Context c, int index) {
+        org.json.JSONArray arr = prompts(c);
+        org.json.JSONArray next = new org.json.JSONArray();
+        for (int i = 0; i < arr.length(); i++) {
+            if (i == index) continue;
+            try { next.put(arr.getJSONObject(i)); } catch (Exception ignored) { }
+        }
+        p(c).edit().putString("userPrompts", next.toString()).apply();
+    }
+
+    /** 会话标签：一个短词，可选 */
+    public static String tag(Context c, String sid) {
+        return p(c).getString("tag_" + sid, "");
+    }
+    public static void setTag(Context c, String sid, String v) {
+        p(c).edit().putString("tag_" + sid, v == null ? "" : v).apply();
+    }
+
+    /** 联网搜索是否对当前请求生效（UI 角标用） */
+    public static boolean webBadge(Context c) {
+        return searchOn(c);
+    }
+
+    /** 灰度覆盖：-1 表示跟随服务端 rollout */
+    public static int rolloutOverride(Context c) { return p(c).getInt("rolloutOverride", -1); }
+    public static void setRolloutOverride(Context c, int v) { p(c).edit().putInt("rolloutOverride", v).apply(); }
+
+    /** 通知栏直接回复的待发送文本 */
+    public static String pendingReply(Context c) { return p(c).getString("pendingReply", ""); }
+    public static void setPendingReply(Context c, String v) {
+        p(c).edit().putString("pendingReply", v == null ? "" : v).apply();
+    }
 }
 

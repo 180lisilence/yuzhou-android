@@ -13,6 +13,7 @@ public class Notifier {
 
     private static final String CH_ID = "yuzhou_reply";
     private static final int ID = 1001;
+    public static final String KEY_REPLY = "reply";
 
     public static void replyDone(Context c, String title, String body) {
         try {
@@ -39,6 +40,17 @@ public class Notifier {
                     .setContentText(shorten(body))
                     .setAutoCancel(true)
                     .setContentIntent(pi);
+            if (Build.VERSION.SDK_INT >= 23) {
+                android.app.RemoteInput ri = new android.app.RemoteInput.Builder(KEY_REPLY)
+                        .setLabel("直接回复…").build();
+                Intent rr = new Intent(c, ReplyReceiver.class);
+                PendingIntent rpi = PendingIntent.getBroadcast(c, 1, rr,
+                        PendingIntent.FLAG_IMMUTABLE);
+                Notification.Action act = new Notification.Action.Builder(
+                        android.graphics.drawable.Icon.createWithResource(c, R.drawable.ic_send),
+                        "回复", rpi).addRemoteInput(ri).build();
+                b.addAction(act);
+            }
             nm.notify(ID, b.build());
         } catch (Throwable ignored) { }
     }

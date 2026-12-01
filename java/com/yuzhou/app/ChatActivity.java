@@ -81,6 +81,15 @@ public class ChatActivity extends BaseActivity {
             input.setSelection(prompt.length());
         }
 
+        // 通知栏「直接回复」带进来的文本：进来即发
+        String pending = Store.pendingReply(this);
+        if (pending.length() > 0) {
+            Store.setPendingReply(this, "");
+            input.setText(pending);
+            input.setSelection(input.getText().length());
+            send();
+        }
+
         tts = new TextToSpeech(this, new TextToSpeech.OnInitListener() {
             @Override public void onInit(int status) { }
         });
@@ -148,6 +157,15 @@ public class ChatActivity extends BaseActivity {
         names.addView(sub);
         header.addView(names);
 
+        ImageView more = Ui.icon(this, R.drawable.ic_more, 21);
+        more.setColorFilter(Ui.textSub(this));
+        more.setContentDescription("更多");
+        more.setLayoutParams(new LinearLayout.LayoutParams(Ui.dp(this, 32), Ui.dp(this, 32)));
+        more.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { sessionMore(); }
+        });
+        header.addView(more);
+
         ImageView phone = Ui.icon(this, R.drawable.ic_phone, 21);
         phone.setContentDescription("语音通话");
         phone.setLayoutParams(new LinearLayout.LayoutParams(Ui.dp(this, 32), Ui.dp(this, 32)));
@@ -177,6 +195,17 @@ public class ChatActivity extends BaseActivity {
         scroll.setBackgroundColor(Ui.pageBg(this));
         messages = Ui.column(this);
         messages.setPadding(Ui.dp(this, 14), Ui.dp(this, 12), Ui.dp(this, 14), Ui.dp(this, 16));
+        if (Store.searchOn(this)) {
+            TextView badge = Ui.text(this, "⟡ 联网搜索已开启，回答会标注来源", 11, Ui.BRAND, false);
+            badge.setBackground(Ui.round(Ui.alphaColor(Ui.BRAND, 22), Ui.dp(this, 4)));
+            badge.setPadding(Ui.dp(this, 8), Ui.dp(this, 3), Ui.dp(this, 8), Ui.dp(this, 3));
+            LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            blp.gravity = Gravity.CENTER_HORIZONTAL;
+            blp.bottomMargin = Ui.dp(this, 4);
+            badge.setLayoutParams(blp);
+            messages.addView(badge);
+        }
         scroll.addView(messages);
         return scroll;
     }
@@ -320,9 +349,11 @@ public class ChatActivity extends BaseActivity {
 
     private void pickImage() {
         try {
-            Intent i = new Intent(Intent.ACTION_PICK);
+            Intent i = new Intent(Intent.ACTION_GET_CONTENT);
             i.setType("image/*");
-            startActivityForResult(i, REQ_IMAGE);
+            i.addCategory(Intent.CATEGORY_OPENABLE);
+            i.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+            startActivityForResult(Intent.createChooser(i, "选择图片"), REQ_IMAGE);
         } catch (Exception e) {
             toast("无法打开相册");
         }
@@ -339,7 +370,12 @@ public class ChatActivity extends BaseActivity {
                 input.setSelection(input.getText().length());
             }
         } else if (req == REQ_IMAGE) {
-            sendImage(data.getData());
+            android.content.ClipData cp = data.getClipData();
+            if (cp != null && cp.getItemCount() > 1) {
+                for (int i = 0; i < cp.getItemCount(); i++) sendImage(cp.getItemAt(i).getUri());
+            } else if (data.getData() != null) {
+                sendImage(data.getData());
+            }
         }
     }
 
@@ -748,6 +784,73 @@ public class ChatActivity extends BaseActivity {
 
     /* ---------------- Markdown 轻渲染 ---------------- */
 
+    /* ---------------- 会话更多：导出 / 清空 ---------------- */
+
+    private void sessionMore() {
+        String[] items = {"导出 Markdown", "导出纯文本", "清空本会话"};
+        new AlertDialog.Builder(this).setItems(items, new android.content.DialogInterface.OnClickListener() {
+            @Override public void onClick(android.content.DialogInterface d, int w) {
+                if (w == 0) export(true);
+                else if (w == 1) export(false);
+                else clearConversation();
+            }
+        }).show();
+    }
+
+    /** 把整段对话落到文件并分享出去（无存储权限依赖，走分享 Intent） */
+    private void export(boolean markdown) {
+        List<Store.Msg> all = Store.messages(this, sid);
+        if (all.isEmpty()) { toast("本会话还没有消息"); return; }
+        StringBuilder sb = new StringBuilder();
+        if (markdown) sb.append("# ").append(agentName).append("\n\n");
+        for (Store.Msg m : all) {
+            if ("user".equals(m.role)) {
+                if (markdown) sb.append("**我**\n\n");
+                sb.append(m.text);
+            } else {
+                if (markdown) sb.append("\n**").append(agentName).append("**\n\n");
+                else sb.append(agentName).append("：");
+                sb.append(m.text);
+            }
+            sb.append("\n\n");
+        }
+        String ext = markdown ? ".md" : ".txt";
+        String safe = agentName.replaceAll("[\\\\/:*?\"<>|]", "_");
+        try {
+            java.io.File dir = getExternalFilesDir("export");
+            if (dir == null) dir = new java.io.File(getFilesDir(), "export");
+            if (!dir.exists()) dir.mkdirs();
+            java.io.File f = new java.io.File(dir, safe + "-" + System.currentTimeMillis() + ext);
+            java.io.FileOutputStream fos = new java.io.FileOutputStream(f);
+            fos.write(sb.toString().getBytes("UTF-8"));
+            fos.flush();
+            fos.close();
+            Intent share = new Intent(Intent.ACTION_SEND);
+            share.setType(markdown ? "text/markdown" : "text/plain");
+            share.putExtra(Intent.EXTRA_STREAM, android.net.Uri.fromFile(f));
+            share.putExtra(Intent.EXTRA_TEXT, sb.length() > 2000 ? sb.substring(0, 2000) : sb.toString());
+            share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            startActivity(Intent.createChooser(share, "导出对话"));
+            toast("已导出：" + f.getName());
+        } catch (Throwable t) {
+            toast("导出失败：" + t.getMessage());
+        }
+    }
+
+    private void clearConversation() {
+        new AlertDialog.Builder(this).setTitle("清空本会话")
+                .setMessage("会删除这条会话里的全部消息，不可恢复。")
+                .setPositiveButton("清空", new android.content.DialogInterface.OnClickListener() {
+                    @Override public void onClick(android.content.DialogInterface d, int w) {
+                        Store.clearMessages(ChatActivity.this, sid);
+                        messages.removeAllViews();
+                        loadHistory();
+                        toast("已清空");
+                    }
+                })
+                .setNegativeButton("取消", null).show();
+    }
+
     static SpannableStringBuilder md(String s) {
         SpannableStringBuilder sb = new SpannableStringBuilder(s);
         // 代码块 ``` ... ``` → 等宽字体 + 浅底色
@@ -771,6 +874,24 @@ public class ChatActivity extends BaseActivity {
             i = b + 2;
         }
         int k = 0;
+        // 行级样式：标题加粗放大、无序列表加项目符号
+        String str = sb.toString();
+        int ls = 0;
+        while (ls < str.length()) {
+            int nl = str.indexOf('\n', ls);
+            if (nl < 0) nl = str.length();
+            String line = str.substring(ls, nl).trim();
+            if (line.startsWith("### ")) {
+                sb.setSpan(new StyleSpan(Typeface.BOLD), ls, nl, 0);
+                sb.setSpan(new android.text.style.RelativeSizeSpan(1.06f), ls, nl, 0);
+            } else if (line.startsWith("## ") || line.startsWith("# ")) {
+                sb.setSpan(new StyleSpan(Typeface.BOLD), ls, nl, 0);
+                sb.setSpan(new android.text.style.RelativeSizeSpan(1.15f), ls, nl, 0);
+            } else if (line.startsWith("- ") || line.startsWith("* ")) {
+                sb.setSpan(new android.text.style.BulletSpan(22), ls, nl, 0);
+            }
+            ls = nl + 1;
+        }
         while (true) {
             int a = sb.toString().indexOf("`", k);
             if (a < 0) break;
@@ -795,6 +916,8 @@ public class ChatActivity extends BaseActivity {
     private void speak(String text) {
         if (tts == null) { toast("朗读引擎未就绪"); return; }
         tts.setLanguage(Locale.CHINA);
+        tts.setPitch(Store.voicePitch(this));
+        tts.setSpeechRate(Store.voiceRate(this));
         tts.speak(text, TextToSpeech.QUEUE_FLUSH, null);
         toast("开始朗读");
     }

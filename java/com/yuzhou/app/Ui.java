@@ -14,6 +14,13 @@ import android.widget.TextView;
 /** 轻量 UI 工具：dp 换算、圆角背景、文本工厂 */
 public class Ui {
 
+    /* ---------- 字号阶梯（素纸五级 / 墨航同尺度） ---------- */
+    public static final float T_DISPLAY = 22f;   // 页面主标题
+    public static final float T_TITLE = 17f;     // 区块标题
+    public static final float T_BODY = 15f;      // 正文 / 列表主信息
+    public static final float T_SUB = 13f;       // 次级说明
+    public static final float T_CAP = 11f;       // 标签 / 时间戳
+
     /* ---------- 两套原创色板：墨航（深冷）/ 素纸（浅暖） ---------- */
     public static final int STYLE_INK = 0;
     public static final int STYLE_PAPER = 1;

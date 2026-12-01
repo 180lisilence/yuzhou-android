@@ -63,6 +63,15 @@ public class SettingsActivity extends BaseActivity {
         page.addView(toggleRow("自动朗读 AI 回复", Store.readAloud(this), new OnToggle() {
             @Override public void onChanged(boolean v) { Store.setReadAloud(SettingsActivity.this, v); }
         }));
+        page.addView(entry("朗读音色：" + voiceLabel(Store.voice(this)), new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                Store.setVoice(SettingsActivity.this, (Store.voice(SettingsActivity.this) + 1) % 4);
+                recreate();
+            }
+        }));
+        page.addView(entry("提示词库管理", new View.OnClickListener() {
+            @Override public void onClick(View v) { open("prompts"); }
+        }));
 
         page.addView(section("模型接口（可选）"));
         page.addView(field("Base URL", Store.baseUrl(this), false));
@@ -130,6 +139,8 @@ public class SettingsActivity extends BaseActivity {
             }
         }));
         page.addView(field("更新源地址（留空用默认）", Store.updateUrl(this), false));
+        page.addView(field("灰度覆盖 0-100（留空跟随服务端）",
+                Store.rolloutOverride(this) < 0 ? "" : String.valueOf(Store.rolloutOverride(this)), false));
         page.addView(entry("崩溃日志", new View.OnClickListener() {
             @Override public void onClick(View v) { showCrashLog(); }
         }));
@@ -150,6 +161,13 @@ public class SettingsActivity extends BaseActivity {
         root.addView(scroll, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
         setContentView(root);
+    }
+
+    private String voiceLabel(int v) {
+        if (v == 0) return "温和";
+        if (v == 2) return "明快";
+        if (v == 3) return "庄重";
+        return "标准";
     }
 
     private String updateHint() {
@@ -415,6 +433,9 @@ public class SettingsActivity extends BaseActivity {
         else if (label.startsWith("更新源地址")) {
             Store.setUpdateUrl(this, v);
             Store.setLastUpdateCheck(this, 0L);
+        }
+        else if (label.startsWith("灰度覆盖")) {
+            Store.setRolloutOverride(this, v.length() == 0 ? -1 : Integer.parseInt(v));
         }
         toast(label + " 已保存");
     }

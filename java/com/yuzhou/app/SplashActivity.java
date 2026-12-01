@@ -17,8 +17,9 @@ public class SplashActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        Ui.applyStyle(this);
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(0xFFFFFFFF);
+        root.setBackgroundColor(Ui.pageBg(this));
 
         LinearLayout col = Ui.column(this);
         col.setGravity(Gravity.CENTER);
@@ -31,9 +32,9 @@ public class SplashActivity extends Activity {
         LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(s, s);
         alp.gravity = Gravity.CENTER_HORIZONTAL;
         avatar.setLayoutParams(alp);
-        avatar.config("语舟", 0, 0xFF4D6BFE, Ui.MINT);
+        avatar.config("语舟", 0, Ui.BRAND, Ui.MINT);
 
-        TextView name = Ui.text(this, "语舟", 30, Ui.TEXT_MAIN, true);
+        TextView name = Ui.text(this, "语舟", 30, Ui.textMain(this), true);
         name.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));
         LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
@@ -41,7 +42,7 @@ public class SplashActivity extends Activity {
         nlp.topMargin = Ui.dp(this, 18);
         name.setLayoutParams(nlp);
 
-        TextView slogan = Ui.text(this, "你的 AI 朋友，随时都在", 14, Ui.TEXT_SUB, false);
+        TextView slogan = Ui.text(this, "你的 AI 朋友，随时都在", Ui.T_SUB, Ui.textSub(this), false);
         LinearLayout.LayoutParams slp = new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
         slp.gravity = Gravity.CENTER_HORIZONTAL;
@@ -52,7 +53,7 @@ public class SplashActivity extends Activity {
         col.addView(name);
         col.addView(slogan);
 
-        TextView foot = Ui.text(this, "内容由 AI 生成", 11, Ui.TEXT_HINT, false);
+        TextView foot = Ui.text(this, "内容由 AI 生成", Ui.T_CAP, Ui.textHint(this), false);
         FrameLayout.LayoutParams flp = new FrameLayout.LayoutParams(
                 FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT);
         flp.gravity = Gravity.BOTTOM | Gravity.CENTER_HORIZONTAL;
