@@ -19,6 +19,7 @@ public class BaseActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         CrashLog.install(getApplicationContext());
+        Ui.applyStyle(this);
         applyWindowStyle();
     }
 

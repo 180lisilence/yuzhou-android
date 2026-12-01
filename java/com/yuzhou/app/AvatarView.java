@@ -31,14 +31,32 @@ public class AvatarView extends View {
         invalidate();
     }
 
+    /** 素纸：压低饱和度，避免彩色头像抢戏 */
+    private static int paperTone(int color) {
+        float[] hsv = new float[3];
+        Color.colorToHSV(color, hsv);
+        hsv[1] = hsv[1] * 0.30f;
+        hsv[2] = Math.min(1f, hsv[2] * 0.70f + 0.12f);
+        return Color.HSVToColor(hsv);
+    }
+
     @Override
     protected void onDraw(Canvas canvas) {
         int w = getWidth(), h = getHeight();
         float r = Math.min(w, h) / 2f;
         float cx = w / 2f, cy = h / 2f;
 
-        p.setShader(new LinearGradient(cx - r, cy - r, cx + r, cy + r, color1, color2, Shader.TileMode.CLAMP));
-        canvas.drawCircle(cx, cy, r, p);
+        int c1 = color1, c2 = color2;
+        if (Ui.paper(getContext())) { c1 = paperTone(color1); c2 = paperTone(color2); }
+        p.setShader(new LinearGradient(cx - r, cy - r, cx + r, cy + r, c1, c2, Shader.TileMode.CLAMP));
+        if (Ui.paper(getContext())) {
+            // 素纸：方形微圆角，与整体硬朗语言一致
+            float rr = Ui.dp(getContext(), 6);
+            RectF box = new RectF(0, 0, w, h);
+            canvas.drawRoundRect(box, rr, rr, p);
+        } else {
+            canvas.drawCircle(cx, cy, r, p);
+        }
         p.setShader(null);
 
         if (style == 0) {

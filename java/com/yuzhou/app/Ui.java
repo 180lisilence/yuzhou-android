@@ -14,26 +14,60 @@ import android.widget.TextView;
 /** 轻量 UI 工具：dp 换算、圆角背景、文本工厂 */
 public class Ui {
 
-    /* ---------- 墨航色板 ---------- */
-    public static final int BRAND = 0xFF10B6A0;
-    public static final int BRAND_DEEP = 0xFF0A8D7C;
-    public static final int MINT = 0xFF6FE3C9;
-    public static final int BRAND_LIGHT = 0xFF0F2C2A;
-    public static final int BUBBLE = 0xFF1F4A44;
-    public static final int TEXT_MAIN = 0xFFEDF1F5;
-    public static final int TEXT_SUB = 0xFF9AA5B1;
-    public static final int TEXT_HINT = 0xFF6B7280;
-    public static final int DIVIDER = 0xFF212734;
-    public static final int CHAT_BG = 0xFF0B0E14;
-    public static final int CHIP_BG = 0xFF1B212C;
-    public static final int CARD = 0xFF141922;
-    public static final int CARD_LINE = 0xFF212734;
+    /* ---------- 两套原创色板：墨航（深冷）/ 素纸（浅暖） ---------- */
+    public static final int STYLE_INK = 0;
+    public static final int STYLE_PAPER = 1;
+
+    // 非 final：由 applyStyle() 按风格写入，全站直接引用即自动跟随
+    public static int BRAND = 0xFF10B6A0;
+    public static int BRAND_DEEP = 0xFF0A8D7C;
+    public static int MINT = 0xFF6FE3C9;
+    public static int BRAND_LIGHT = 0xFF0F2C2A;
+    public static int BUBBLE = 0xFF1F4A44;
+    public static int TEXT_MAIN = 0xFFEDF1F5;
+    public static int TEXT_SUB = 0xFF9AA5B1;
+    public static int TEXT_HINT = 0xFF6B7280;
+    public static int DIVIDER = 0xFF212734;
+    public static int CHAT_BG = 0xFF0B0E14;
+    public static int CHIP_BG = 0xFF1B212C;
+    public static int CARD = 0xFF141922;
+    public static int CARD_LINE = 0xFF212734;
+
+    /** 按当前风格装载色板；每个 Activity 创建时调用一次 */
+    public static void applyStyle(Context c) {
+        IS_PAPER = Store.style(c) == STYLE_PAPER;
+        DENSITY = c.getResources().getDisplayMetrics().density;
+        if (IS_PAPER) {
+            BRAND = 0xFFC8543A; BRAND_DEEP = 0xFF9E3F2C; MINT = 0xFFB07A45;
+            BRAND_LIGHT = 0xFFF3E7E3; BUBBLE = 0xFF1C1B18;
+            TEXT_MAIN = 0xFF1C1B18; TEXT_SUB = 0xFF8A8578; TEXT_HINT = 0xFFB3ADA0;
+            DIVIDER = 0xFFE6E1D7; CHAT_BG = 0xFFF7F4EF; CHIP_BG = 0xFFF3EFE7;
+            CARD = 0xFFFFFFFF; CARD_LINE = 0xFFE6E1D7;
+        } else {
+            BRAND = 0xFF10B6A0; BRAND_DEEP = 0xFF0A8D7C; MINT = 0xFF6FE3C9;
+            BRAND_LIGHT = 0xFF0F2C2A; BUBBLE = 0xFF1F4A44;
+            TEXT_MAIN = 0xFFEDF1F5; TEXT_SUB = 0xFF9AA5B1; TEXT_HINT = 0xFF6B7280;
+            DIVIDER = 0xFF212734; CHAT_BG = 0xFF0B0E14; CHIP_BG = 0xFF1B212C;
+            CARD = 0xFF141922; CARD_LINE = 0xFF212734;
+        }
+    }
+
+    /** 素纸风格：浅底 + 6dp 硬圆角 */
+    private static boolean IS_PAPER = false;
+    private static float DENSITY = 3f;
+
+    public static boolean paper(Context c) { return IS_PAPER; }
+
+    /** 素纸把任何圆角收到 6dp，实现硬朗的印刷感 */
+    private static float rad(float radiusPx) {
+        return IS_PAPER ? Math.min(radiusPx, 6f * DENSITY) : radiusPx;
+    }
 
     /** 主色渐变（左上→右下），用于按钮、用户气泡 */
     public static GradientDrawable gradient(int c1, int c2, float radiusPx) {
         GradientDrawable d = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 new int[]{c1, c2});
-        d.setCornerRadius(radiusPx);
+        d.setCornerRadius(rad(radiusPx));
         return d;
     }
 
@@ -41,7 +75,8 @@ public class Ui {
     public static GradientDrawable gradientCorners(int c1, int c2, float tl, float tr, float br, float bl) {
         GradientDrawable d = new GradientDrawable(GradientDrawable.Orientation.TL_BR,
                 new int[]{c1, c2});
-        d.setCornerRadii(new float[]{tl, tl, tr, tr, br, br, bl, bl});
+        float q1 = rad(tl), q2 = rad(tr), q3 = rad(br), q4 = rad(bl);
+        d.setCornerRadii(new float[]{q1, q1, q2, q2, q3, q3, q4, q4});
         return d;
     }
 
@@ -62,6 +97,7 @@ public class Ui {
     /* ---------- 深浅色自适应配色 ---------- */
 
     public static boolean dark(Context c) {
+        if (IS_PAPER) return false;
         int mode = Store.themeMode(c);
         if (mode == 2) return true;
         if (mode == 1) return false;
@@ -71,18 +107,22 @@ public class Ui {
     }
 
     public static int pageBg(Context c) {
+        if (IS_PAPER) return 0xFFF7F4EF;
         return dark(c) ? 0xFF0B0E14 : 0xFFF2F5F4;
     }
 
     public static int cardBg(Context c) {
+        if (IS_PAPER) return 0xFFFFFFFF;
         return dark(c) ? 0xFF141922 : 0xFFFFFFFF;
     }
 
     public static int chipBg(Context c) {
+        if (IS_PAPER) return 0xFFF3EFE7;
         return dark(c) ? 0xFF1B212C : 0xFFEDF1F0;
     }
 
     public static int cardLine(Context c) {
+        if (IS_PAPER) return 0xFFE6E1D7;
         return dark(c) ? 0xFF212734 : 0xFFE1E7E5;
     }
 
@@ -149,7 +189,7 @@ public class Ui {
     public static GradientDrawable round(int color, float radiusPx) {
         GradientDrawable d = new GradientDrawable();
         d.setColor(color);
-        d.setCornerRadius(radiusPx);
+        d.setCornerRadius(rad(radiusPx));
         return d;
     }
 
@@ -162,7 +202,8 @@ public class Ui {
     public static GradientDrawable roundCorners(int color, float tl, float tr, float br, float bl) {
         GradientDrawable d = new GradientDrawable();
         d.setColor(color);
-        d.setCornerRadii(new float[]{tl, tl, tr, tr, br, br, bl, bl});
+        float q1 = rad(tl), q2 = rad(tr), q3 = rad(br), q4 = rad(bl);
+        d.setCornerRadii(new float[]{q1, q1, q2, q2, q3, q3, q4, q4});
         return d;
     }
 

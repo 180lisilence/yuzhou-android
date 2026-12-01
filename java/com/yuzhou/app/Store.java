@@ -408,6 +408,10 @@ public class Store {
     public static boolean dark(Context c) { return themeMode(c) == 2; }
     public static void setDark(Context c, boolean v) { setThemeMode(c, v ? 2 : 1); }
 
+    /** 界面风格：0 墨航（深冷）/ 1 素纸（浅暖） */
+    public static int style(Context c) { return p(c).getInt("uiStyle", 0); }
+    public static void setStyle(Context c, int v) { p(c).edit().putInt("uiStyle", v).apply(); }
+
     public static int fontScale(Context c) { return p(c).getInt("fontScale", 100); }
     public static void setFontScale(Context c, int v) { p(c).edit().putInt("fontScale", v).apply(); }
 

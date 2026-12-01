@@ -22,6 +22,7 @@ public class NavBarView extends LinearLayout {
     private final ImageView[] icons = new ImageView[5];
     private final TextView[] labels = new TextView[5];
     private final LinearLayout[] items = new LinearLayout[5];
+    private final View[] underlines = new View[5];
     private int current = 0;
     private OnTabClick listener;
 
@@ -61,7 +62,20 @@ public class NavBarView extends LinearLayout {
 
             item.addView(iv);
             item.addView(tv);
+            View ul = new View(c);
+            ul.setBackgroundColor(Ui.BRAND);
+            LinearLayout.LayoutParams ullp = new LinearLayout.LayoutParams(Ui.dp(c, 20), Ui.dp(c, 2));
+            ullp.topMargin = Ui.dp(c, 3);
+            ul.setLayoutParams(ullp);
+            ul.setVisibility(Ui.paper(c) ? INVISIBLE : GONE);
+            item.addView(ul);
+            underlines[i] = ul;
             item.setPadding(Ui.dp(c, 2), Ui.dp(c, 2), Ui.dp(c, 2), Ui.dp(c, 2));
+            if (Ui.paper(c)) {
+                iv.setVisibility(GONE);
+                tv.setTextSize(13);
+                tv.setPadding(0, Ui.dp(c, 12), 0, Ui.dp(c, 8));
+            }
 
             Ui.ripple(item, c, 12);
             final int idx = i;
@@ -88,9 +102,18 @@ public class NavBarView extends LinearLayout {
             icons[i].setAlpha(active ? 1f : 0.55f);
             icons[i].setColorFilter(active ? Ui.BRAND : Ui.textSub(getContext()));
             if (items[i] != null) {
-                items[i].setBackground(active
+                // 素纸：选中靠朱砂下划线，不用胶囊底
+                items[i].setBackground(active && !Ui.paper(getContext())
                         ? Ui.round(Ui.alphaColor(Ui.BRAND, 34), Ui.dp(getContext(), 19))
                         : null);
+            }
+            if (underlines[i] != null && Ui.paper(getContext())) {
+                underlines[i].setVisibility(active ? VISIBLE : INVISIBLE);
+            }
+            if (Ui.paper(getContext())) {
+                labels[i].getPaint().setFakeBoldText(active);
+                labels[i].setTextColor(active ? Ui.textMain(getContext()) : Ui.textSub(getContext()));
+                labels[i].setTextSize(active ? 13.5f : 13f);
             }
         }
     }

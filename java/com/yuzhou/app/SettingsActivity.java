@@ -33,6 +33,7 @@ public class SettingsActivity extends BaseActivity {
         page.setPadding(Ui.dp(this, 14), Ui.dp(this, 12), Ui.dp(this, 14), Ui.dp(this, 30));
 
         page.addView(section("外观"));
+        page.addView(styleRow());
         page.addView(themeRow());
 
         SeekBar seek = new SeekBar(this);
@@ -295,6 +296,44 @@ public class SettingsActivity extends BaseActivity {
         return wrap;
     }
 
+    /** 界面风格：两套原创设计并存，点一下整套换 */
+    private View styleRow() {
+        LinearLayout box = Ui.column(this);
+        box.setBackground(Ui.card(this, 14));
+        Ui.elevate(box, this, 1f);
+        box.setPadding(Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14));
+
+        box.addView(Ui.text(this, "界面风格", 14, Ui.textMain(this), true));
+        TextView sub = Ui.text(this, "两套原创设计，切换后立即生效", 11, Ui.textSub(this), false);
+        sub.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 10));
+        box.addView(sub);
+
+        String[][] opts = {{"墨航", "深冷 · 青瓷 · 圆润"}, {"素纸", "浅暖 · 朱砂 · 方正"}};
+        LinearLayout row = Ui.row(this);
+        for (int i = 0; i < opts.length; i++) {
+            final int idx = i;
+            boolean active = Store.style(this) == i;
+            LinearLayout cell = Ui.column(this);
+            cell.setPadding(Ui.dp(this, 12), Ui.dp(this, 10), Ui.dp(this, 12), Ui.dp(this, 10));
+            cell.setBackground(Ui.round(active ? Ui.alphaColor(Ui.BRAND, 28) : Ui.chipBg(this), Ui.dp(this, 10),
+                    active ? Ui.BRAND : Ui.cardLine(this), Ui.dp(this, 1)));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0,
+                    LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+            lp.rightMargin = Ui.dp(this, i == 0 ? 8 : 0);
+            cell.setLayoutParams(lp);
+            cell.addView(Ui.text(this, opts[i][0], 14, active ? Ui.BRAND : Ui.textMain(this), true));
+            cell.addView(Ui.text(this, opts[i][1], 11, Ui.textSub(this), false));
+            cell.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    Store.setStyle(SettingsActivity.this, idx);
+                    recreate();
+                }
+            });
+            row.addView(cell);
+        }
+        box.addView(row);
+        return box;
+    }
     private TextView section(String title) {
         TextView t = Ui.text(this, title, 13, Ui.textSub(this), false);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
