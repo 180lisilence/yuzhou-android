@@ -49,7 +49,7 @@ public class Store {
     /** 头像字与主色（我的页可换） */
     public static String avatarText(Context c) { return p(c).getString("avatarText", "语"); }
     public static void setAvatarText(Context c, String v) { p(c).edit().putString("avatarText", v).apply(); }
-    public static int avatarColor(Context c) { return p(c).getInt("avatarColor", 0xFF4F6BFF); }
+    public static int avatarColor(Context c) { return p(c).getInt("avatarColor", 0xFF10B6A0); }
     public static void setAvatarColor(Context c, int v) { p(c).edit().putInt("avatarColor", v).apply(); }
 
     /** 智能体收藏（存名称列表） */
@@ -95,7 +95,8 @@ public class Store {
                 s.pinned = o.optBoolean("pinned");
                 s.custom = o.optBoolean("custom");
                 s.archived = o.optBoolean("archived");
-                s.color = o.optInt("color", 0xFF4F6BFF);
+                s.color = o.optInt("color", 0xFF10B6A0);
+                if (s.color == 0xFF4F6BFF || s.color == 0xFF3350F0) s.color = 0xFF10B6A0; // 旧蓝迁到青瓷
                 out.add(s);
             }
         } catch (Exception e) { e.printStackTrace(); }
@@ -395,7 +396,7 @@ public class Store {
     public static int themeMode(Context c) {
         int mode = p(c).getInt("themeMode", -1);
         if (mode < 0) {
-            mode = p(c).getBoolean("dark", false) ? 2 : 0; // 兼容旧的 dark 开关
+            mode = p(c).getBoolean("dark", true) ? 2 : 0; // 墨航默认深色
         }
         return mode;
     }
@@ -507,7 +508,7 @@ public class Store {
                 s.desc = o.optString("desc", "导入的会话");
                 s.time = "刚刚";
                 s.archived = o.optBoolean("archived");
-                s.color = 0xFF4F6BFF;
+                s.color = 0xFF10B6A0;
                 list.add(0, s);
                 JSONArray msgs = o.optJSONArray("messages");
                 List<Msg> cur = new ArrayList<>();

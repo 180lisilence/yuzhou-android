@@ -40,7 +40,7 @@ public class CallActivity extends BaseActivity {
         if (n != null && n.length() > 0) agentName = n;
 
         LinearLayout root = Ui.column(this);
-        root.setBackgroundColor(0xFF12141A);
+        root.setBackgroundColor(0xFF070A0E);
         root.setGravity(Gravity.CENTER_HORIZONTAL);
         root.setPadding(Ui.dp(this, 24), Ui.dp(this, 40), Ui.dp(this, 24), Ui.dp(this, 40));
 
@@ -52,7 +52,7 @@ public class CallActivity extends BaseActivity {
         LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(s, s);
         alp.gravity = Gravity.CENTER_HORIZONTAL;
         av.setLayoutParams(alp);
-        av.config(agentName, 1, Ui.BRAND, 0xFF8AA6FF);
+        av.config(agentName, 1, Ui.BRAND, Ui.MINT);
         root.addView(av);
 
         TextView name = Ui.text(this, agentName, 20, 0xFFFFFFFF, true);

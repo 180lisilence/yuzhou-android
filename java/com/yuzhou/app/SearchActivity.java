@@ -179,7 +179,7 @@ public class SearchActivity extends BaseActivity {
             row.setLayoutParams(lp);
             AvatarView av = new AvatarView(this);
             av.setLayoutParams(new LinearLayout.LayoutParams(Ui.dp(this, 36), Ui.dp(this, 36)));
-            av.config(a, 0, Ui.BRAND, 0xFF7E93FF);
+            av.config(a, 0, Ui.BRAND, Ui.MINT);
             row.addView(av);
             TextView t = Ui.text(this, a, 14, Ui.textMain(this), false);
             t.setText(hl(a, q));

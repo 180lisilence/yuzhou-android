@@ -63,11 +63,20 @@ public class MainActivity extends BaseActivity {
         pageNotice.setVisibility(View.GONE);
         pageMine.setVisibility(View.GONE);
 
-        root.addView(Ui.divider(this, 1));
+        // 悬浮胶囊导航（不贴底，留边距，圆端）
+        LinearLayout navWrap = new LinearLayout(this);
+        navWrap.setOrientation(LinearLayout.HORIZONTAL);
+        navWrap.setBackground(Ui.round(Ui.cardBg(this), Ui.dp(this, 30), Ui.cardLine(this), Ui.dp(this, 1)));
+        Ui.elevate(navWrap, this, 12f);
         nav = new NavBarView(this);
-        Ui.elevate(nav, this, 8f);
-        root.addView(nav, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 58)));
+        navWrap.addView(nav, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, Ui.dp(this, 54)));
+        LinearLayout.LayoutParams wlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        wlp.leftMargin = Ui.dp(this, 12);
+        wlp.rightMargin = Ui.dp(this, 12);
+        wlp.bottomMargin = Ui.dp(this, 8);
+        root.addView(navWrap, wlp);
         nav.setListener(new NavBarView.OnTabClick() {
             @Override public void onTab(int index) { showPage(index); }
         });
@@ -557,7 +566,7 @@ public class MainActivity extends BaseActivity {
                 AvatarView av = new AvatarView(this);
                 int s = Ui.dp(this, 38);
                 av.setLayoutParams(new LinearLayout.LayoutParams(s, s));
-                av.config(agentName, 1, 0xFF4F6BFF, 0xFF8AA6FF);
+                av.config(agentName, 1, 0xFF4F6BFF, Ui.MINT);
                 head.addView(av);
                 TextView name = Ui.text(this, agentName, 13, Ui.textMain(this), true);
                 LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(
@@ -829,7 +838,7 @@ public class MainActivity extends BaseActivity {
         page.setPadding(Ui.dp(this, 14), Ui.dp(this, 12), Ui.dp(this, 14), Ui.dp(this, 24));
 
         LinearLayout profile = Ui.row(this);
-        profile.setBackground(Ui.gradient(Ui.dark(this) ? 0xFF1E2740 : 0xFFE4EBFF,
+        profile.setBackground(Ui.gradient(Ui.dark(this) ? 0xFF10201D : 0xFF12312C,
                 Ui.cardBg(this), Ui.dp(this, 18)));
         Ui.elevate(profile, this, 3f);
         profile.setPadding(Ui.dp(this, 16), Ui.dp(this, 20), Ui.dp(this, 16), Ui.dp(this, 20));
@@ -838,7 +847,7 @@ public class MainActivity extends BaseActivity {
         AvatarView av = new AvatarView(this);
         int s = Ui.dp(this, 56);
         av.setLayoutParams(new LinearLayout.LayoutParams(s, s));
-        av.config(Store.avatarText(this), 1, Store.avatarColor(this), 0xFF8AA6FF);
+        av.config(Store.avatarText(this), 1, Store.avatarColor(this), Ui.MINT);
         profile.addView(av);
 
         LinearLayout info = Ui.column(this);

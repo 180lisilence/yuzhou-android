@@ -14,18 +14,20 @@ import android.widget.TextView;
 /** 轻量 UI 工具：dp 换算、圆角背景、文本工厂 */
 public class Ui {
 
-    public static final int BRAND = 0xFF4F6BFF;
-    public static final int BRAND_DEEP = 0xFF3350F0;
-    public static final int BRAND_LIGHT = 0xFFE8EDFF;
-    public static final int BUBBLE = 0xFFD9E4FF;
-    public static final int TEXT_MAIN = 0xFF1F2429;
-    public static final int TEXT_SUB = 0xFF8A8F99;
-    public static final int TEXT_HINT = 0xFFB4B8C0;
-    public static final int DIVIDER = 0xFFEDEEF2;
-    public static final int CHAT_BG = 0xFFF4F5FA;
-    public static final int CHIP_BG = 0xFFF4F5F7;
-    public static final int CARD = 0xFFFFFFFF;
-    public static final int CARD_LINE = 0xFFE9EBF2;
+    /* ---------- 墨航色板 ---------- */
+    public static final int BRAND = 0xFF10B6A0;
+    public static final int BRAND_DEEP = 0xFF0A8D7C;
+    public static final int MINT = 0xFF6FE3C9;
+    public static final int BRAND_LIGHT = 0xFF0F2C2A;
+    public static final int BUBBLE = 0xFF1F4A44;
+    public static final int TEXT_MAIN = 0xFFEDF1F5;
+    public static final int TEXT_SUB = 0xFF9AA5B1;
+    public static final int TEXT_HINT = 0xFF6B7280;
+    public static final int DIVIDER = 0xFF212734;
+    public static final int CHAT_BG = 0xFF0B0E14;
+    public static final int CHIP_BG = 0xFF1B212C;
+    public static final int CARD = 0xFF141922;
+    public static final int CARD_LINE = 0xFF212734;
 
     /** 主色渐变（左上→右下），用于按钮、用户气泡 */
     public static GradientDrawable gradient(int c1, int c2, float radiusPx) {
@@ -50,6 +52,13 @@ public class Ui {
         return d;
     }
 
+    /** 四角不等圆角卡片：用于非对称气泡（一角收小） */
+    public static GradientDrawable cardCorners(Context c, float tl, float tr, float br, float bl) {
+        GradientDrawable d = roundCorners(cardBg(c), dp(c, tl), dp(c, tr), dp(c, br), dp(c, bl));
+        d.setStroke(dp(c, 0.5f) + 1, cardLine(c));
+        return d;
+    }
+
     /* ---------- 深浅色自适应配色 ---------- */
 
     public static boolean dark(Context c) {
@@ -62,35 +71,35 @@ public class Ui {
     }
 
     public static int pageBg(Context c) {
-        return dark(c) ? 0xFF14161C : 0xFFF4F5FA;
+        return dark(c) ? 0xFF0B0E14 : 0xFFF2F5F4;
     }
 
     public static int cardBg(Context c) {
-        return dark(c) ? 0xFF1D2029 : 0xFFFFFFFF;
+        return dark(c) ? 0xFF141922 : 0xFFFFFFFF;
     }
 
     public static int chipBg(Context c) {
-        return dark(c) ? 0xFF262A35 : 0xFFF1F3F9;
+        return dark(c) ? 0xFF1B212C : 0xFFEDF1F0;
     }
 
     public static int cardLine(Context c) {
-        return dark(c) ? 0xFF2C313D : 0xFFE9EBF2;
+        return dark(c) ? 0xFF212734 : 0xFFE1E7E5;
     }
 
     public static int textMain(Context c) {
-        return dark(c) ? 0xFFEDEFF5 : 0xFF1F2429;
+        return dark(c) ? 0xFFEDF1F5 : 0xFF13211F;
     }
 
     public static int textSub(Context c) {
-        return dark(c) ? 0xFF9AA1AF : 0xFF8A8F99;
+        return dark(c) ? 0xFF9AA5B1 : 0xFF6C7A78;
     }
 
     public static int textHint(Context c) {
-        return dark(c) ? 0xFF6B7280 : 0xFFB4B8C0;
+        return dark(c) ? 0xFF6B7280 : 0xFFA7B3B0;
     }
 
     public static int disabledBg(Context c) {
-        return dark(c) ? 0xFF2E3340 : 0xFFD8DCE6;
+        return dark(c) ? 0xFF262E3A : 0xFFD6DEDA;
     }
 
     /** 字号缩放：100 = 标准，按设置里 85~130 生效 */

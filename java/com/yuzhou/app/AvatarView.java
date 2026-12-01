@@ -17,7 +17,7 @@ public class AvatarView extends View {
     private Paint p = new Paint(Paint.ANTI_ALIAS_FLAG);
     private String seed = "";
     private int style = 0; // 0=face 1=initial 2=plain
-    private int color1 = 0xFF4D6BFE, color2 = 0xFF8AA6FF;
+    private int color1 = 0xFF4D6BFE, color2 = Ui.MINT;
 
     public AvatarView(Context c) { super(c); }
 

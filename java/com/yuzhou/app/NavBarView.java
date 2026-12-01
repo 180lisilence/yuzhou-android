@@ -21,6 +21,7 @@ public class NavBarView extends LinearLayout {
 
     private final ImageView[] icons = new ImageView[5];
     private final TextView[] labels = new TextView[5];
+    private final LinearLayout[] items = new LinearLayout[5];
     private int current = 0;
     private OnTabClick listener;
 
@@ -28,7 +29,7 @@ public class NavBarView extends LinearLayout {
         super(c);
         setOrientation(HORIZONTAL);
         setGravity(Gravity.CENTER);
-        setBackgroundColor(Ui.cardBg(c));
+        setBackgroundColor(0x00000000);
         build();
     }
 
@@ -56,9 +57,11 @@ public class NavBarView extends LinearLayout {
 
             icons[i] = iv;
             labels[i] = tv;
+            items[i] = item;
 
             item.addView(iv);
             item.addView(tv);
+            item.setPadding(Ui.dp(c, 2), Ui.dp(c, 2), Ui.dp(c, 2), Ui.dp(c, 2));
 
             Ui.ripple(item, c, 12);
             final int idx = i;
@@ -82,8 +85,13 @@ public class NavBarView extends LinearLayout {
             boolean active = i == index;
             labels[i].setTextColor(active ? Ui.BRAND : Ui.textSub(getContext()));
             labels[i].setTypeface(active ? Typeface.DEFAULT_BOLD : Typeface.DEFAULT);
-            icons[i].setAlpha(active ? 1f : 0.5f);
+            icons[i].setAlpha(active ? 1f : 0.55f);
             icons[i].setColorFilter(active ? Ui.BRAND : Ui.textSub(getContext()));
+            if (items[i] != null) {
+                items[i].setBackground(active
+                        ? Ui.round(Ui.alphaColor(Ui.BRAND, 34), Ui.dp(getContext(), 19))
+                        : null);
+            }
         }
     }
 }

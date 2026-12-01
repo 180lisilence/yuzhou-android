@@ -31,7 +31,7 @@ public class SplashActivity extends Activity {
         LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(s, s);
         alp.gravity = Gravity.CENTER_HORIZONTAL;
         avatar.setLayoutParams(alp);
-        avatar.config("语舟", 0, 0xFF4D6BFE, 0xFF7E93FF);
+        avatar.config("语舟", 0, 0xFF4D6BFE, Ui.MINT);
 
         TextView name = Ui.text(this, "语舟", 30, Ui.TEXT_MAIN, true);
         name.setTypeface(Typeface.create("sans-serif-medium", Typeface.BOLD));

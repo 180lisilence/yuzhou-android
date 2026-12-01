@@ -130,7 +130,7 @@ public class ChatActivity extends BaseActivity {
         avWrap.setLayoutParams(alp);
         AvatarView av = new AvatarView(this);
         av.setLayoutParams(new FrameLayout.LayoutParams(Ui.dp(this, 34), Ui.dp(this, 34)));
-        av.config(agentName, 0, Ui.BRAND, 0xFF7E93FF);
+        av.config(agentName, 0, Ui.BRAND, Ui.MINT);
         avWrap.addView(av);
         header.addView(avWrap);
 
@@ -545,7 +545,8 @@ public class ChatActivity extends BaseActivity {
         TextView bubble = Ui.text(this, text, 14, 0xFFFFFFFF, false);
         bubble.setLineSpacing(Ui.dp(this, 3), 1f);
         bubble.setMaxWidth(maxBubbleWidth());
-        bubble.setBackground(Ui.gradient(Ui.BRAND, Ui.BRAND_DEEP, Ui.dp(this, 14)));
+        bubble.setBackground(Ui.gradientCorners(Ui.MINT, Ui.BRAND, Ui.dp(this, 16),
+                Ui.dp(this, 16), Ui.dp(this, 6), Ui.dp(this, 16)));
         Ui.elevate(bubble, this, 2f);
         bubble.setPadding(Ui.dp(this, 13), Ui.dp(this, 10), Ui.dp(this, 13), Ui.dp(this, 10));
         attachMenu(bubble, text, row, "user");
@@ -567,7 +568,7 @@ public class ChatActivity extends BaseActivity {
         row.setGravity(Gravity.TOP);
 
         AvatarView av = new AvatarView(this);
-        av.config(agentName, 0, Ui.BRAND, 0xFF7E93FF);
+        av.config(agentName, 0, Ui.BRAND, Ui.MINT);
         LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(Ui.dp(this, 30), Ui.dp(this, 30));
         alp.rightMargin = Ui.dp(this, 8);
         av.setLayoutParams(alp);
@@ -576,7 +577,7 @@ public class ChatActivity extends BaseActivity {
         TextView bubble = Ui.text(this, " ", 14, Ui.textMain(this), false);
         bubble.setLineSpacing(Ui.dp(this, 3), 1f);
         bubble.setMaxWidth(maxBubbleWidth() - Ui.dp(this, 38));
-        bubble.setBackground(Ui.card(this, 14));
+        bubble.setBackground(Ui.cardCorners(this, 6, 16, 16, 16));
         Ui.elevate(bubble, this, 2f);
         bubble.setPadding(Ui.dp(this, 13), Ui.dp(this, 10), Ui.dp(this, 13), Ui.dp(this, 10));
         row.addView(bubble);
@@ -595,7 +596,7 @@ public class ChatActivity extends BaseActivity {
         row.setGravity(Gravity.TOP);
 
         AvatarView av = new AvatarView(this);
-        av.config(agentName, 0, Ui.BRAND, 0xFF7E93FF);
+        av.config(agentName, 0, Ui.BRAND, Ui.MINT);
         LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(Ui.dp(this, 30), Ui.dp(this, 30));
         alp.rightMargin = Ui.dp(this, 8);
         av.setLayoutParams(alp);
@@ -605,7 +606,7 @@ public class ChatActivity extends BaseActivity {
         bubble.setText(md(text));
         bubble.setLineSpacing(Ui.dp(this, 3), 1f);
         bubble.setMaxWidth(maxBubbleWidth() - Ui.dp(this, 38));
-        bubble.setBackground(Ui.card(this, 14));
+        bubble.setBackground(Ui.cardCorners(this, 6, 16, 16, 16));
         Ui.elevate(bubble, this, 2f);
         bubble.setPadding(Ui.dp(this, 13), Ui.dp(this, 10), Ui.dp(this, 13), Ui.dp(this, 10));
         attachMenu(bubble, text, row, "ai");

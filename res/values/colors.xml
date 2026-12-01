@@ -1,18 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="brand">#4D6BFE</color>
-    <color name="brand_dark">#3A55D8</color>
-    <color name="brand_light">#E8EDFF</color>
-    <color name="bubble_user">#D9E4FF</color>
-    <color name="page_bg">#FFFFFF</color>
-    <color name="chat_bg">#F7F8FA</color>
-    <color name="divider">#EDEEF2</color>
-    <color name="text_main">#1F2429</color>
-    <color name="text_sub">#8A8F99</color>
-    <color name="text_hint">#B4B8C0</color>
-    <color name="chip_bg">#F4F5F7</color>
-    <color name="nav_active">#1F2429</color>
-    <color name="nav_inactive">#B0B4BC</color>
+    <color name="brand">#10B6A0</color>
+    <color name="brand_dark">#0A8D7C</color>
+    <color name="brand_light">#0F2C2A</color>
+    <color name="bubble_user">#1F4A44</color>
+    <color name="page_bg">#0B0E14</color>
+    <color name="chat_bg">#0B0E14</color>
+    <color name="divider">#212734</color>
+    <color name="text_main">#EDF1F5</color>
+    <color name="text_sub">#9AA5B1</color>
+    <color name="text_hint">#6B7280</color>
+    <color name="chip_bg">#1B212C</color>
+    <color name="nav_active">#10B6A0</color>
+    <color name="nav_inactive">#9AA5B1</color>
     <color name="white">#FFFFFF</color>
     <color name="black_10">#1A000000</color>
 </resources>

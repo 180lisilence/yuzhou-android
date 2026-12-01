@@ -29,7 +29,7 @@ public class AgentDetailActivity extends BaseActivity {
 
         // 头部卡片
         LinearLayout head = Ui.column(this);
-        head.setBackground(Ui.gradient(0xFFE4EBFF, Ui.cardBg(this), Ui.dp(this, 18)));
+        head.setBackground(Ui.gradient(0xFF12312C, Ui.cardBg(this), Ui.dp(this, 18)));
         Ui.elevate(head, this, 2f);
         head.setPadding(Ui.dp(this, 18), Ui.dp(this, 20), Ui.dp(this, 18), Ui.dp(this, 20));
         head.setGravity(Gravity.CENTER_HORIZONTAL);
@@ -37,7 +37,7 @@ public class AgentDetailActivity extends BaseActivity {
         LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(Ui.dp(this, 78), Ui.dp(this, 78));
         alp.gravity = Gravity.CENTER_HORIZONTAL;
         av.setLayoutParams(alp);
-        av.config(name, 0, Ui.BRAND, 0xFF7E93FF);
+        av.config(name, 0, Ui.BRAND, Ui.MINT);
         head.addView(av);
 
         TextView title = Ui.text(this, name, 20, Ui.textMain(this), true);

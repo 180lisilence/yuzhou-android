@@ -372,7 +372,7 @@ public class PagesActivity extends BaseActivity {
                 LinearLayout row = Ui.row(this);
                 AvatarView av = new AvatarView(this);
                 av.setLayoutParams(new LinearLayout.LayoutParams(Ui.dp(this, 40), Ui.dp(this, 40)));
-                av.config(name, 1, Ui.BRAND, 0xFF7E93FF);
+                av.config(name, 1, Ui.BRAND, Ui.MINT);
                 row.addView(av);
                 TextView t = Ui.text(this, name, 14, Ui.textMain(this), true);
                 LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0,
@@ -812,7 +812,7 @@ public class PagesActivity extends BaseActivity {
         LinearLayout card = card();
         AvatarView av = new AvatarView(this);
         av.setLayoutParams(new LinearLayout.LayoutParams(Ui.dp(this, 64), Ui.dp(this, 64)));
-        av.config("语舟", 0, Ui.BRAND, 0xFF7E93FF);
+        av.config("语舟", 0, Ui.BRAND, Ui.MINT);
         LinearLayout.LayoutParams alp = new LinearLayout.LayoutParams(
                 Ui.dp(this, 64), Ui.dp(this, 64));
         alp.gravity = Gravity.CENTER_HORIZONTAL;

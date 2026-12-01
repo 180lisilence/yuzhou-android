@@ -1,12 +1,12 @@
 {
-  "versionCode": 18,
-  "versionName": "1.15.0",
+  "versionCode": 19,
+  "versionName": "1.16.0",
   "channel": "stable",
   "minCode": 0,
   "rollout": 100,
   "size": 120642,
-  "md5": "bdb9bd65f23041d6d8b5789ad45e522f",
-  "url": "http://59.110.105.227:8081/yuzhou/yuzhou-1.15.0.apk",
+  "md5": "70b7fdfe8a56ab2226d303c5fb1ceb2d",
+  "url": "http://59.110.105.227:8081/yuzhou/yuzhou-1.16.0.apk",
   "force": false,
-  "notes": "搜索消息正文 / 引用回复与分享 / 会话手动排序 / 智能体数据面板 / 提示词库 / 创作记录分组 / 导入恢复 / 安装引导 / 崩溃上报 / 灰度更新 / 完成通知 / 语音自动续聊 / 网关预设"
+  "notes": "全新原创视觉「墨航」：墨夜底 + 青瓷主色、非对称气泡、悬浮胶囊导航、统一圆角与单线图标"
 }
