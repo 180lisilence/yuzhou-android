@@ -1,8 +1,9 @@
 {
-  "versionCode": 39,
-  "versionName": "1.26.9",
-  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.26.9.apk",
-  "size": 212362,
-  "md5": "0ef229b9ed9d11414c02cec574cddcbd",
-  "notes": "1.26.9：发现图标改成真正的指南针指针（上一版那条斜线看着像禁止符号）；其余保持视觉整理：导航图标重画、五栏收紧、我的页统一彩色矢量图标。"
+  "versionCode": 40,
+  "versionName": "1.27.0",
+  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.27.0.apk",
+  "size": 216458,
+  "md5": "5f5bd5bd51b9f434584e4c3850d85375",
+  "sha256": "d4e61e1008a95c41d4805216b5bb5565d0841b72494da7b4cd1c1641ace65d2a",
+  "notes": "1.27.0：安全与合规基线。更新包加 SHA-256 与签名校验（不一致直接拦截），清单与安装包只走 HTTPS；模型/检索 Key 改用系统密钥库加密落盘；新增《隐私政策》《用户协议》，登录页与首页标注演示环境。"
 }
