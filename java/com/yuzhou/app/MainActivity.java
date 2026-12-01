@@ -193,7 +193,9 @@ public class MainActivity extends BaseActivity {
 
     private void reloadSessions() {
         data.clear();
-        data.addAll(Store.sessions(this));
+        for (Store.Session s : Store.sessions(this)) {
+            if (!s.archived) data.add(s);
+        }
         if (adapter != null) adapter.notifyDataSetChanged();
     }
 
@@ -339,7 +341,7 @@ public class MainActivity extends BaseActivity {
     }
 
     private void sessionMenu(final Store.Session s) {
-        String[] items = {s.pinned ? "取消置顶" : "置顶", "重命名", "清空消息", "删除会话"};
+        String[] items = {s.pinned ? "取消置顶" : "置顶", "重命名", "清空消息", "归档", "删除会话"};
         new AlertDialog.Builder(this).setItems(items, new DialogInterface.OnClickListener() {
             @Override public void onClick(DialogInterface d, int which) {
                 if (which == 0) {
@@ -350,6 +352,10 @@ public class MainActivity extends BaseActivity {
                 } else if (which == 2) {
                     Store.saveMessages(MainActivity.this, s.id, new ArrayList<Store.Msg>());
                     toast("已清空消息");
+                    reloadSessions();
+                } else if (which == 3) {
+                    Store.setArchived(MainActivity.this, s.id, true);
+                    toast("已归档，可在「我的 - 会话归档」查看");
                     reloadSessions();
                 } else {
                     confirmDelete(s);
@@ -465,17 +471,60 @@ public class MainActivity extends BaseActivity {
         toolScroll.addView(grid);
         page.addView(toolScroll);
 
+        LinearLayout recHead = Ui.row(this);
+        recHead.setLayoutParams(margTop(22));
         TextView sec2 = Ui.text(this, "为你推荐", 16, Ui.textMain(this), true);
-        sec2.setLayoutParams(margTop(22));
-        page.addView(sec2);
+        LinearLayout.LayoutParams s2lp = new LinearLayout.LayoutParams(0,
+                LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+        sec2.setLayoutParams(s2lp);
+        recHead.addView(sec2);
+        TextView shuffle = Ui.text(this, "换一批 ⟳", 12, Ui.BRAND, false);
+        shuffle.setBackground(Ui.card(this, 12));
+        shuffle.setPadding(Ui.dp(this, 10), Ui.dp(this, 5), Ui.dp(this, 10), Ui.dp(this, 5));
+        recHead.addView(shuffle);
+        page.addView(recHead);
 
-        String[] agents = {"英语学习助手", "超爱聊天的小宁", "全能写作助手", "每日星座", "情感建议", "AI 图片生成"};
-        String[] agentDesc = {"今天一起练口语", "陪你聊到半夜", "文案报告一把抓", "看今天的运势", "恋爱问题来找我", "描述一句话就出图"};
-        for (int i = 0; i < agents.length; i += 2) {
+        final LinearLayout recBox = Ui.column(this);
+        page.addView(recBox);
+        fillRecommend(recBox);
+        shuffle.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                recBatch = (recBatch + 1) % AGENT_BATCHES.length;
+                recBox.removeAllViews();
+                fillRecommend(recBox);
+            }
+        });
+
+        scroll.addView(page);
+        LinearLayout holder = Ui.column(this);
+        holder.addView(scroll, new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT));
+        return holder;
+    }
+
+    /** 推荐分三批轮换 */
+    private static final String[][] AGENT_BATCHES = {
+            {"英语学习助手|今天一起练口语", "超爱聊天的小宁|陪你聊到半夜",
+             "全能写作助手|文案报告一把抓", "每日星座|看今天的运势",
+             "情感建议|恋爱问题来找我", "AI 图片生成|描述一句话就出图"},
+            {"代码助手|看懂每一行在做什么", "翻译官|中英日韩随时切",
+             "读书搭子|陪你读一本好书", "健身教练|今天练哪块肌肉",
+             "职场顾问|汇报与沟通怎么讲", "旅行规划|行程一步步排"},
+            {"塔罗占卜|看看今天适合做什么", "学习规划|把目标拆成日程",
+             "面试模拟|一问一答练一遍", "理财记账|教你把钱理清",
+             "诗词大会|陪你对一句诗", "冷笑话大王|随时丢个包袱"},
+    };
+    private int recBatch = 0;
+
+    private void fillRecommend(LinearLayout box) {
+        String[] batch = AGENT_BATCHES[recBatch];
+        for (int i = 0; i < batch.length; i += 2) {
             LinearLayout row = Ui.row(this);
             row.setLayoutParams(margTop(10));
             for (int k = 0; k < 2; k++) {
                 final int idx = i + k;
+                final String[] split = batch[idx].split("\\|");
+                final String agentName = split[0];
                 LinearLayout card = Ui.column(this);
                 card.setBackground(Ui.card(this, 16));
                 Ui.elevate(card, this, 1.5f);
@@ -490,9 +539,9 @@ public class MainActivity extends BaseActivity {
                 AvatarView av = new AvatarView(this);
                 int s = Ui.dp(this, 38);
                 av.setLayoutParams(new LinearLayout.LayoutParams(s, s));
-                av.config(agents[idx], 1, 0xFF4F6BFF, 0xFF8AA6FF);
+                av.config(agentName, 1, 0xFF4F6BFF, 0xFF8AA6FF);
                 head.addView(av);
-                TextView name = Ui.text(this, agents[idx], 13, Ui.textMain(this), true);
+                TextView name = Ui.text(this, agentName, 13, Ui.textMain(this), true);
                 LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
                 nlp.leftMargin = Ui.dp(this, 10);
@@ -501,31 +550,23 @@ public class MainActivity extends BaseActivity {
                 head.addView(name);
                 card.addView(head);
 
-                TextView d = Ui.text(this, agentDesc[idx], 11, Ui.textSub(this), false);
+                TextView d = Ui.text(this, split.length > 1 ? split[1] : "", 11, Ui.textSub(this), false);
                 d.setLayoutParams(margTop(10));
                 card.addView(d);
 
-                Ui.ripple(card, MainActivity.this, 16);
+                Ui.ripple(card, this, 16);
                 card.setOnClickListener(new View.OnClickListener() {
                     @Override public void onClick(View v) {
                         Intent it = new Intent(MainActivity.this, AgentDetailActivity.class);
-                        it.putExtra("name", agents[idx]);
+                        it.putExtra("name", agentName);
                         startActivity(it);
                     }
                 });
                 row.addView(card);
             }
-            page.addView(row);
+            box.addView(row);
         }
-
-        scroll.addView(page);
-        LinearLayout holder = Ui.column(this);
-        holder.addView(scroll, new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT));
-        return holder;
-    }
-
-    private void openTool(String tool) {
+    }    private void openTool(String tool) {
         if ("AI 生图".equals(tool) || "帮我写作".equals(tool) || "翻译".equals(tool)
                 || "智能翻译".equals(tool)) {
             Intent i = new Intent(this, ChatActivity.class);
@@ -735,7 +776,35 @@ public class MainActivity extends BaseActivity {
 
     /* ---------------- 我的页 ---------------- */
 
-    private LinearLayout buildMinePage() {
+    /** 换头像：一次选字 + 选色，立即生效 */
+    private void changeAvatar() {
+        final String[] texts = {"语", "舟", "Y", "AI", "☁️"};
+        new AlertDialog.Builder(this)
+                .setTitle("选择头像文字")
+                .setItems(texts, new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface d, int which) {
+                        Store.setAvatarText(MainActivity.this, texts[which]);
+                        pickAvatarColor();
+                    }
+                })
+                .setNegativeButton("取消", null)
+                .show();
+    }
+
+    private void pickAvatarColor() {
+        final String[] names = {"蓝紫", "青绿", "橙粉", "深灰"};
+        final int[] colors = {0xFF4F6BFF, 0xFF37B98C, 0xFFE58A63, 0xFF5B6472};
+        new AlertDialog.Builder(this)
+                .setTitle("选择头像颜色")
+                .setItems(names, new DialogInterface.OnClickListener() {
+                    @Override public void onClick(DialogInterface d, int which) {
+                        Store.setAvatarColor(MainActivity.this, colors[which]);
+                        toast("头像已更新，重新进入我的页生效");
+                    }
+                })
+                .setNegativeButton("取消", null)
+                .show();
+    }    private LinearLayout buildMinePage() {
         ScrollView scroll = new ScrollView(this);
         scroll.setBackgroundColor(Ui.pageBg(this));
         LinearLayout page = Ui.column(this);
@@ -751,7 +820,7 @@ public class MainActivity extends BaseActivity {
         AvatarView av = new AvatarView(this);
         int s = Ui.dp(this, 56);
         av.setLayoutParams(new LinearLayout.LayoutParams(s, s));
-        av.config("语", 1, 0xFF4F6BFF, 0xFF8AA6FF);
+        av.config(Store.avatarText(this), 1, Store.avatarColor(this), 0xFF8AA6FF);
         profile.addView(av);
 
         LinearLayout info = Ui.column(this);
@@ -765,6 +834,16 @@ public class MainActivity extends BaseActivity {
         info.addView(uid);
         profile.addView(info);
         profile.addView(Ui.text(this, "›", 20, Ui.textHint(this), false));
+        profile.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                Intent it = new Intent(MainActivity.this, PagesActivity.class);
+                it.putExtra("mode", "account");
+                startActivity(it);
+            }
+        });
+        av.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { changeAvatar(); }
+        });
         page.addView(profile);
 
         LinearLayout stats = Ui.row(this);
@@ -800,8 +879,8 @@ public class MainActivity extends BaseActivity {
         page.addView(stats);
 
         String[] items = {"⭐️  我的收藏", "🤖  我的智能体", "📝  创作记录", "📊  用量统计",
-                "⚙️  设置", "❓  帮助与反馈", "ℹ️  关于语舟"};
-        String[] modes = {"favorites", "agents", "records", "usage", null, "help", "about"};
+                "🗂  会话归档", "🔐  账号与安全", "⚙️  设置", "❓  帮助与反馈", "ℹ️  关于语舟"};
+        String[] modes = {"favorites", "agents", "records", "usage", "archive", "account", null, "help", "about"};
         LinearLayout group = Ui.column(this);
         group.setBackground(Ui.card(this, 14));
         Ui.elevate(group, this, 1f);
@@ -896,6 +975,10 @@ public class MainActivity extends BaseActivity {
     }
 
 }
+
+
+
+
 
 
 

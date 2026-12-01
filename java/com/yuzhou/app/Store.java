@@ -14,7 +14,7 @@ public class Store {
 
     public static class Session {
         public String id, name, desc, time;
-        public boolean pinned, custom;
+        public boolean pinned, custom, archived;
         public int color;
     }
 
@@ -33,6 +33,48 @@ public class Store {
 
     /* ---------- 会话 ---------- */
 
+    /** 归档 / 取消归档 */
+    public static void setArchived(Context c, String id, boolean v) {
+        List<Session> all = sessions(c);
+        for (Session s : all) if (s.id.equals(id)) s.archived = v;
+        save(c, all);
+    }
+
+    public static List<Session> archivedSessions(Context c) {
+        List<Session> out = new ArrayList<>();
+        for (Session s : sessions(c)) if (s.archived) out.add(s);
+        return out;
+    }
+
+    /** 头像字与主色（我的页可换） */
+    public static String avatarText(Context c) { return p(c).getString("avatarText", "语"); }
+    public static void setAvatarText(Context c, String v) { p(c).edit().putString("avatarText", v).apply(); }
+    public static int avatarColor(Context c) { return p(c).getInt("avatarColor", 0xFF4F6BFF); }
+    public static void setAvatarColor(Context c, int v) { p(c).edit().putInt("avatarColor", v).apply(); }
+
+    /** 智能体收藏（存名称列表） */
+    public static JSONArray agentFavs(Context c) {
+        try { return new JSONArray(p(c).getString("agentFavs", "[]")); }
+        catch (Exception e) { return new JSONArray(); }
+    }
+
+    public static boolean isAgentFav(Context c, String name) {
+        JSONArray a = agentFavs(c);
+        for (int i = 0; i < a.length(); i++) if (name.equals(a.optString(i))) return true;
+        return false;
+    }
+
+    public static void toggleAgentFav(Context c, String name) {
+        JSONArray a = agentFavs(c);
+        JSONArray out = new JSONArray();
+        boolean found = false;
+        for (int i = 0; i < a.length(); i++) {
+            if (name.equals(a.optString(i))) { found = true; continue; }
+            out.put(a.optString(i));
+        }
+        if (!found) out.put(name);
+        p(c).edit().putString("agentFavs", out.toString()).apply();
+    }
     public static List<Session> sessions(Context c) {
         List<Session> out = new ArrayList<>();
         String raw = p(c).getString("sessions", null);
@@ -52,6 +94,7 @@ public class Store {
                 s.time = o.optString("time", "刚刚");
                 s.pinned = o.optBoolean("pinned");
                 s.custom = o.optBoolean("custom");
+                s.archived = o.optBoolean("archived");
                 s.color = o.optInt("color", 0xFF4F6BFF);
                 out.add(s);
             }
@@ -70,6 +113,7 @@ public class Store {
                 o.put("time", s.time);
                 o.put("pinned", s.pinned);
                 o.put("custom", s.custom);
+                o.put("archived", s.archived);
                 o.put("color", s.color);
                 arr.put(o);
             }
@@ -432,3 +476,4 @@ public class Store {
     public static String crashLog(Context c) { return p(c).getString("crashLog", ""); }
     public static void clearCrash(Context c) { p(c).edit().remove("crashLog").apply(); }
 }
+

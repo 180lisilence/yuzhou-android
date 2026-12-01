@@ -118,6 +118,30 @@ public class AgentDetailActivity extends BaseActivity {
         });
         page.addView(start);
 
+        // 收藏这个智能体
+        final boolean faved = Store.isAgentFav(this, name);
+        LinearLayout fav = Ui.row(this);
+        fav.setBackground(Ui.card(this, 14));
+        Ui.elevate(fav, this, 1f);
+        fav.setGravity(Gravity.CENTER);
+        fav.setPadding(0, Ui.dp(this, 12), 0, Ui.dp(this, 12));
+        LinearLayout.LayoutParams flp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        flp.topMargin = Ui.dp(this, 10);
+        fav.setLayoutParams(flp);
+        final TextView favLabel = Ui.text(this, faved ? "★  已收藏" : "☆  收藏这个智能体",
+                13, Ui.BRAND, true);
+        fav.addView(favLabel);
+        fav.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                Store.toggleAgentFav(AgentDetailActivity.this, name);
+                boolean now = Store.isAgentFav(AgentDetailActivity.this, name);
+                favLabel.setText(now ? "★  已收藏" : "☆  收藏这个智能体");
+                toast(now ? "已收藏" : "已取消收藏");
+            }
+        });
+        page.addView(fav);
+
         scroll.addView(page);
         root.addView(scroll, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
@@ -165,3 +189,5 @@ public class AgentDetailActivity extends BaseActivity {
                 "帮我写一段产品介绍", "把这句话翻译成英文：今天天气很好", "讲讲第一次世界大战的起因"};
     }
 }
+
+

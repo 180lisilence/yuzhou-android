@@ -67,6 +67,7 @@ public class SettingsActivity extends BaseActivity {
         page.addView(field("Base URL", Store.baseUrl(this), false));
         page.addView(field("Model", Store.model(this), false));
         page.addView(field("API Key", Store.apiKey(this), true));
+        page.addView(field("图片模型", ImageGen.model(this), false));
         TextView tip = Ui.text(this, "填写 OpenAI 兼容接口即可启用流式对话；留空则使用本地演示回复。",
                 11, Ui.textHint(this), false);
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
@@ -334,6 +335,10 @@ public class SettingsActivity extends BaseActivity {
         if ("Base URL".equals(label)) Store.setBaseUrl(this, v);
         else if ("Model".equals(label)) Store.setModel(this, v);
         else if ("API Key".equals(label)) Store.setApiKey(this, v);
+        else if ("图片模型".equals(label)) {
+            getSharedPreferences("doubao.store", MODE_PRIVATE).edit()
+                    .putString("imageModel", v.length() == 0 ? "dall-e-3" : v).apply();
+        }
         else if (label.startsWith("更新源地址")) {
             Store.setUpdateUrl(this, v);
             Store.setLastUpdateCheck(this, 0L);
@@ -360,3 +365,4 @@ public class SettingsActivity extends BaseActivity {
         return row;
     }
 }
+

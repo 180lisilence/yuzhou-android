@@ -1,5 +1,6 @@
 package com.yuzhou.app;
 
+import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.view.Gravity;
 import android.view.View;
@@ -11,6 +12,7 @@ import android.widget.TextView;
 import java.util.ArrayList;
 import java.util.List;
 
+
 /**
  * 创作工具通用页：AI 生图 / 帮我写作 / 音乐生成 / 视频生成 / PPT 生成 / 智能翻译
  * 统一走「输入一句话 → 流式生成 → 复制 / 保存到创作记录」
@@ -20,6 +22,8 @@ public class ToolActivity extends BaseActivity {
     private String tool = "帮我写作";
     private EditText input;
     private TextView output;
+    private android.widget.ImageView imageView;
+    private final ImageGen imageGen = new ImageGen();
     private TextView genBtn;
     private final Llm llm = new Llm();
     private final StringBuilder acc = new StringBuilder();
@@ -30,6 +34,7 @@ public class ToolActivity extends BaseActivity {
         super.onCreate(b);
         String t = getIntent().getStringExtra("tool");
         if (t != null && t.length() > 0) tool = t;
+        String preset = getIntent().getStringExtra("prompt");
 
         LinearLayout root = Ui.column(this);
         root.setBackgroundColor(Ui.pageBg(this));
@@ -66,6 +71,34 @@ public class ToolActivity extends BaseActivity {
         box.addView(input);
         page.addView(box);
 
+        // 风格模板：点一下把关键词追加到需求里
+        LinearLayout styleRow = Ui.row(this);
+        LinearLayout.LayoutParams srp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        srp.topMargin = Ui.dp(this, 10);
+        styleRow.setLayoutParams(srp);
+        String[] styles = styles();
+        for (final String s : styles) {
+            TextView chip = Ui.text(this, s, 12, Ui.textMain(this), false);
+            chip.setBackground(Ui.card(this, 14));
+            chip.setPadding(Ui.dp(this, 10), Ui.dp(this, 6), Ui.dp(this, 10), Ui.dp(this, 6));
+            Ui.ripple(chip, this, 14);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            lp.rightMargin = Ui.dp(this, 8);
+            chip.setLayoutParams(lp);
+            chip.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    String cur = input.getText().toString().trim();
+                    if (cur.contains(s)) return;
+                    input.setText(cur.length() == 0 ? s : cur + "，" + s);
+                    input.setSelection(input.getText().length());
+                }
+            });
+            styleRow.addView(chip);
+        }
+        page.addView(styleRow);
+
         genBtn = Ui.text(this, "开始生成", 15, 0xFFFFFFFF, true);
         genBtn.setGravity(Gravity.CENTER);
         genBtn.setBackground(Ui.gradient(Ui.BRAND, Ui.BRAND_DEEP, Ui.dp(this, 14)));
@@ -82,6 +115,11 @@ public class ToolActivity extends BaseActivity {
         });
         page.addView(genBtn);
 
+        if (preset != null && preset.length() > 0) {
+            input.setText(preset);
+            input.setSelection(preset.length());
+        }
+
         // 输出区
         LinearLayout outBox = Ui.column(this);
         outBox.setBackground(Ui.card(this, 14));
@@ -92,6 +130,19 @@ public class ToolActivity extends BaseActivity {
         outBox.setLayoutParams(olp);
 
         outBox.addView(Ui.text(this, "生成结果", 12, Ui.textSub(this), false));
+        imageView = new android.widget.ImageView(this);
+        imageView.setAdjustViewBounds(true);
+        LinearLayout.LayoutParams ivlp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        ivlp.topMargin = Ui.dp(this, 10);
+        imageView.setLayoutParams(ivlp);
+        imageView.setVisibility(View.GONE);
+        imageView.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                android.widget.Toast.makeText(ToolActivity.this, "长按结果可保存到创作记录", android.widget.Toast.LENGTH_SHORT).show();
+            }
+        });
+        outBox.addView(imageView);
         output = Ui.text(this, "还没有内容，先在上方写一句需求。", 14, Ui.textMain(this), false);
         output.setLineSpacing(Ui.dp(this, 4), 1f);
         LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
@@ -151,6 +202,16 @@ public class ToolActivity extends BaseActivity {
         return t;
     }
 
+    private String[] styles() {
+        switch (tool) {
+            case "AI 生图": return new String[]{"写实", "赛博朋克", "国风", "水彩", "16:9"};
+            case "音乐生成": return new String[]{"民谣", "流行", "摇滚", "轻音乐", "3 段"};
+            case "视频生成": return new String[]{"30 秒", "竖屏", "Vlog", "口播", "快节奏"};
+            case "PPT 生成": return new String[]{"10 页", "极简", "商务", "学术", "带数据"};
+            case "智能翻译": return new String[]{"英文", "日文", "韩文", "口语化", "正式"};
+            default: return new String[]{"简洁", "正式", "口语化", "300 字", "带标题"};
+        }
+    }
     private String desc() {
         switch (tool) {
             case "AI 生图": return "描述画面（主体 / 风格 / 光线 / 尺寸），我会给出可直接用于生图模型的详细提示词，并存进创作记录。";
@@ -206,6 +267,10 @@ public class ToolActivity extends BaseActivity {
         genBtn.setBackground(Ui.round(Ui.chipBg(this), Ui.dp(this, 14)));
         genBtn.setTextColor(Ui.BRAND);
 
+        if ("AI 生图".equals(tool) && ImageGen.hasKey(this)) {
+            genImage(text);
+            return;
+        }
         if (!llm.hasKey(this)) {
             localDemo(text);
             return;
@@ -236,6 +301,34 @@ public class ToolActivity extends BaseActivity {
         });
     }
 
+    /** 真出图：走 /images/generations */
+    private void genImage(String text) {
+        imageView.setVisibility(View.GONE);
+        output.setText("正在生成图片…");
+        imageGen.generate(this, text, new ImageGen.Callback() {
+            @Override public void onImage(final Bitmap bmp) {
+                runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        finishGen();
+                        imageView.setImageBitmap(bmp);
+                        imageView.setVisibility(View.VISIBLE);
+                        output.setText("图片已生成（" + bmp.getWidth() + "×" + bmp.getHeight() + "）");
+                        acc.setLength(0);
+                        acc.append("[图片]").append(text);
+                    }
+                });
+            }
+            @Override public void onError(final String message) {
+                runOnUiThread(new Runnable() {
+                    @Override public void run() {
+                        finishGen();
+                        output.setText("出图失败：" + message
+                                + "\n可检查：设置里的 Base URL 是否支持 /images/generations、图片模型名是否正确。");
+                    }
+                });
+            }
+        });
+    }
     private void finishGen() {
         generating = false;
         genBtn.setText("开始生成");
@@ -310,3 +403,8 @@ public class ToolActivity extends BaseActivity {
         super.onDestroy();
     }
 }
+
+
+
+
+

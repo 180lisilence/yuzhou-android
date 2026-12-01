@@ -617,7 +617,7 @@ public class ChatActivity extends BaseActivity {
                             final LinearLayout row, final String role) {
         bubble.setOnLongClickListener(new View.OnLongClickListener() {
             @Override public boolean onLongClick(View v) {
-                String[] items = {"复制", "收藏", "朗读", "重新生成", "删除这条"};
+                String[] items = {"复制", "收藏", "朗读", "重新生成", "删除这条", "多选删除…"};
                 new AlertDialog.Builder(ChatActivity.this)
                         .setItems(items, new android.content.DialogInterface.OnClickListener() {
                             @Override public void onClick(android.content.DialogInterface d, int which) {
@@ -636,12 +636,52 @@ public class ChatActivity extends BaseActivity {
                                     Store.deleteMessage(ChatActivity.this, sid, role, raw);
                                     messages.removeView(row);
                                     toast("已删除这条");
+                                } else if (which == 5) {
+                                    showMultiSelect();
                                 }
                             }
                         }).show();
                 return true;
             }
         });
+    }
+
+    /** 多选批量删除 */
+    private void showMultiSelect() {
+        final List<Store.Msg> all = Store.messages(this, sid);
+        if (all.isEmpty()) { toast("没有可以删除的消息"); return; }
+        String[] labels = new String[all.size()];
+        for (int i = 0; i < all.size(); i++) {
+            Store.Msg m = all.get(i);
+            String body = m.text == null ? "" : m.text.replace("\n", " ");
+            if (body.length() > 28) body = body.substring(0, 28) + "…";
+            labels[i] = ("user".equals(m.role) ? "我：" : "AI：") + body;
+        }
+        final boolean[] checked = new boolean[all.size()];
+        new AlertDialog.Builder(this)
+                .setTitle("多选删除")
+                .setMultiChoiceItems(labels, checked,
+                        new android.content.DialogInterface.OnMultiChoiceClickListener() {
+                            @Override public void onClick(android.content.DialogInterface d, int which, boolean isChecked) {
+                                checked[which] = isChecked;
+                            }
+                        })
+                .setPositiveButton("删除选中", new android.content.DialogInterface.OnClickListener() {
+                    @Override public void onClick(android.content.DialogInterface d, int which) {
+                        List<Store.Msg> keep = new ArrayList<>();
+                        int removed = 0;
+                        for (int i = 0; i < all.size(); i++) {
+                            if (checked[i]) removed++;
+                            else keep.add(all.get(i));
+                        }
+                        if (removed == 0) { toast("没有选中任何消息"); return; }
+                        Store.saveMessages(ChatActivity.this, sid, keep);
+                        rebuildMessages(keep);
+                        toast("已删除 " + removed + " 条");
+                    }
+                })
+                .setNegativeButton("取消", null)
+                .show();
     }
 
     /** 重新生成：以该条 AI 回复之前的上下文重跑一次 */

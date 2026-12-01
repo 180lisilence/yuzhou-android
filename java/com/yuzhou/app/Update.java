@@ -236,6 +236,17 @@ public class Update {
         final File out = new File(dir, "yuzhou-v" + versionCode + ".apk");
         final File part = new File(dir, "yuzhou-v" + versionCode + ".part");
 
+        // 增量思路：本机已缓存过同一版且 MD5 一致，直接安装，不再重复下载
+        if (out.exists() && md5 != null && md5.length() == 32) {
+            try {
+                if (md5.equalsIgnoreCase(md5Of(out))) {
+                    toast(act, "已检测到本地缓存安装包，跳过下载直接安装");
+                    install(act, out);
+                    return;
+                }
+            } catch (Exception ignored) { }
+            out.delete();
+        }
         final ProgressDialog pd = new ProgressDialog(act);
         pd.setTitle("正在更新");
         pd.setMessage("0%");

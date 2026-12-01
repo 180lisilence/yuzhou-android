@@ -53,6 +53,8 @@ public class PagesActivity extends BaseActivity {
             case "help": return "帮助中心";
             case "usage": return "用量与额度";
             case "feedback": return "意见反馈";
+            case "archive": return "会话归档";
+            case "account": return "账号与安全";
             default: return "关于语舟";
         }
     }
@@ -65,6 +67,8 @@ public class PagesActivity extends BaseActivity {
         else if ("help".equals(mode)) fillHelp();
         else if ("usage".equals(mode)) fillUsage();
         else if ("feedback".equals(mode)) fillFeedback();
+        else if ("archive".equals(mode)) fillArchive();
+        else if ("account".equals(mode)) fillAccount();
         else fillAbout();
     }
 
@@ -128,6 +132,44 @@ public class PagesActivity extends BaseActivity {
                 tlp.topMargin = Ui.dp(this, 6);
                 time.setLayoutParams(tlp);
                 card.addView(time);
+
+                final String title = o.optString("title");
+                final String bodyText = o.optString("body");
+                LinearLayout ops = Ui.row(this);
+                LinearLayout.LayoutParams olp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                olp.topMargin = Ui.dp(this, 10);
+                ops.setLayoutParams(olp);
+                TextView again = Ui.text(this, "再生成一遍", 12, Ui.BRAND, true);
+                again.setPadding(0, Ui.dp(this, 4), Ui.dp(this, 16), Ui.dp(this, 4));
+                again.setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View v) {
+                        // 把原提示词带回创作工具页，直接重跑
+                        String tool = "帮我写作";
+                        String prompt = title;
+                        int sep = title.indexOf("：");
+                        if (sep > 0) {
+                            tool = title.substring(0, sep);
+                            prompt = title.substring(sep + 1);
+                        }
+                        Intent it = new Intent(PagesActivity.this, ToolActivity.class);
+                        it.putExtra("tool", tool);
+                        it.putExtra("prompt", prompt);
+                        startActivity(it);
+                    }
+                });
+                ops.addView(again);
+                TextView copy = Ui.text(this, "复制正文", 12, Ui.textSub(this), false);
+                copy.setPadding(0, Ui.dp(this, 4), 0, Ui.dp(this, 4));
+                copy.setOnClickListener(new View.OnClickListener() {
+                    @Override public void onClick(View v) {
+                        ClipboardManager cm = (ClipboardManager) getSystemService(Context.CLIPBOARD_SERVICE);
+                        cm.setPrimaryClip(ClipData.newPlainText("record", bodyText));
+                        toast("已复制正文");
+                    }
+                });
+                ops.addView(copy);
+                card.addView(ops);
                 list.addView(card);
             } catch (Exception ignored) { }
         }
@@ -394,6 +436,169 @@ public class PagesActivity extends BaseActivity {
         list.addView(card3);
     }
 
+    /* ---------- 会话归档 ---------- */
+
+    private void fillArchive() {
+        java.util.List<Store.Session> arr = Store.archivedSessions(this);
+        if (arr.isEmpty()) { empty("没有归档的会话。在对话列表长按会话即可归档。"); return; }
+        for (final Store.Session s : arr) {
+            LinearLayout card = card();
+            LinearLayout row = Ui.row(this);
+            AvatarView av = new AvatarView(this);
+            av.setLayoutParams(new LinearLayout.LayoutParams(Ui.dp(this, 40), Ui.dp(this, 40)));
+            av.config(s.name, 1, s.color, Ui.alphaColor(s.color, 190));
+            row.addView(av);
+            LinearLayout col = Ui.column(this);
+            LinearLayout.LayoutParams clp = new LinearLayout.LayoutParams(0,
+                    LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+            clp.leftMargin = Ui.dp(this, 10);
+            col.setLayoutParams(clp);
+            col.addView(Ui.text(this, s.name, 14, Ui.textMain(this), true));
+            col.addView(Ui.text(this, s.desc, 12, Ui.textSub(this), false));
+            row.addView(col);
+            card.addView(row);
+            TextView back = Ui.text(this, "恢复会话", 12, Ui.BRAND, true);
+            LinearLayout.LayoutParams blp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            blp.topMargin = Ui.dp(this, 8);
+            back.setLayoutParams(blp);
+            back.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) {
+                    Store.setArchived(PagesActivity.this, s.id, false);
+                    toast("已恢复");
+                    list.removeAllViews();
+                    fillArchive();
+                }
+            });
+            card.addView(back);
+            list.addView(card);
+        }
+    }
+
+    /* ---------- 账号与安全 ---------- */
+
+    private void fillAccount() {
+        LinearLayout card = card();
+        card.addView(Ui.text(this, "账号", 13, Ui.textSub(this), false));
+        card.addView(Ui.text(this, "语舟用户 8823", 15, Ui.textMain(this), true));
+        TextView id = Ui.text(this, "ID: yuzhou_8823 · 本机登录", 12, Ui.textSub(this), false);
+        LinearLayout.LayoutParams ilp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        ilp.topMargin = Ui.dp(this, 6);
+        id.setLayoutParams(ilp);
+        card.addView(id);
+        list.addView(card);
+
+        LinearLayout sec = card();
+        sec.addView(Ui.text(this, "安全", 13, Ui.textSub(this), false));
+        String[] tips = {"消息与收藏只保存在本机，不上传服务器",
+                "接口 Key 保存在本机配置，可用「清除 Key」随时删除",
+                "安装包校验 MD5 后才安装，拒绝被篡改的包"};
+        for (String t : tips) {
+            TextView tv = Ui.text(this, "· " + t, 12, Ui.textSub(this), false);
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            lp.topMargin = Ui.dp(this, 6);
+            tv.setLayoutParams(lp);
+            sec.addView(tv);
+        }
+        list.addView(sec);
+
+        LinearLayout ops = card();
+        ops.setGravity(Gravity.CENTER);
+        TextView clearKey = Ui.text(this, "清除接口 Key", 13, Ui.BRAND, true);
+        ops.addView(clearKey);
+        ops.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                new android.app.AlertDialog.Builder(PagesActivity.this)
+                        .setTitle("清除接口 Key")
+                        .setMessage("清除后需要重新填写才能使用在线对话，本地记录不受影响。")
+                        .setPositiveButton("清除", new android.content.DialogInterface.OnClickListener() {
+                            @Override public void onClick(android.content.DialogInterface d, int w) {
+                                Store.setApiKey(PagesActivity.this, "");
+                                toast("已清除接口 Key");
+                            }
+                        })
+                        .setNegativeButton("取消", null)
+                        .show();
+            }
+        });
+        list.addView(ops);
+
+        LinearLayout logout = card();
+        logout.setGravity(Gravity.CENTER);
+        TextView out = Ui.text(this, "退出登录", 13, 0xFFE0555A, true);
+        logout.addView(out);
+        logout.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) {
+                new android.app.AlertDialog.Builder(PagesActivity.this)
+                        .setTitle("退出登录")
+                        .setMessage("退出后回到登录页；本机聊天记录会保留。")
+                        .setPositiveButton("退出", new android.content.DialogInterface.OnClickListener() {
+                            @Override public void onClick(android.content.DialogInterface d, int w) {
+                                android.content.SharedPreferences sp =
+                                        getSharedPreferences("doubao.store", MODE_PRIVATE);
+                                sp.edit().putBoolean("loggedIn", false).apply();
+                                startActivity(new Intent(PagesActivity.this, LoginActivity.class));
+                                finish();
+                            }
+                        })
+                        .setNegativeButton("取消", null)
+                        .show();
+            }
+        });
+        list.addView(logout);
+
+        LinearLayout exp = card();
+        exp.setGravity(Gravity.CENTER);
+        exp.addView(Ui.text(this, "导出本地数据（JSON）", 13, Ui.BRAND, true));
+        exp.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { exportData(); }
+        });
+        list.addView(exp);
+    }
+
+    /** 把会话、收藏、智能体、创作记录导出成 JSON 文件并调起分享 */
+    private void exportData() {
+        try {
+            org.json.JSONObject root = new org.json.JSONObject();
+            root.put("exportedAt", new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss",
+                    java.util.Locale.CHINA).format(new java.util.Date()));
+            root.put("version", Update.localName(this));
+            org.json.JSONArray ss = new org.json.JSONArray();
+            for (Store.Session s : Store.sessions(this)) {
+                org.json.JSONObject o = new org.json.JSONObject();
+                o.put("id", s.id);
+                o.put("name", s.name);
+                o.put("desc", s.desc);
+                o.put("archived", s.archived);
+                org.json.JSONArray msgs = new org.json.JSONArray();
+                for (Store.Msg m : Store.messages(this, s.id)) {
+                    org.json.JSONObject mo = new org.json.JSONObject();
+                    mo.put("role", m.role);
+                    mo.put("text", m.text);
+                    msgs.put(mo);
+                }
+                o.put("messages", msgs);
+                ss.put(o);
+            }
+            root.put("sessions", ss);
+            root.put("favorites", Store.favorites(this));
+            root.put("agents", Store.agents(this));
+            root.put("records", Store.records(this));
+
+            String json = root.toString(2);
+            java.io.File dir = getExternalFilesDir(null);
+            if (dir == null) dir = getFilesDir();
+            java.io.File f = new java.io.File(dir, "yuzhou-export.json");
+            java.io.FileOutputStream fos = new java.io.FileOutputStream(f);
+            fos.write(json.getBytes("UTF-8"));
+            fos.close();
+            toast("已导出到 " + f.getAbsolutePath());
+        } catch (Exception e) {
+            toast("导出失败：" + e.getMessage());
+        }
+    }
     private void fillAbout() {
         LinearLayout card = card();
         AvatarView av = new AvatarView(this);
@@ -556,4 +761,6 @@ public class PagesActivity extends BaseActivity {
         list.addView(t);
     }
 }
+
+
 

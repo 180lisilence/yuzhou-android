@@ -97,8 +97,12 @@ public class SearchActivity extends BaseActivity {
                     LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
             lp.bottomMargin = Ui.dp(this, 8);
             card.setLayoutParams(lp);
-            card.addView(Ui.text(this, s.name, 14, Ui.textMain(this), true));
-            card.addView(Ui.text(this, s.desc, 12, Ui.textSub(this), false));
+            TextView nm = Ui.text(this, s.name, 14, Ui.textMain(this), true);
+            nm.setText(hl(s.name, q));
+            card.addView(nm);
+            TextView dsc = Ui.text(this, s.desc, 12, Ui.textSub(this), false);
+            dsc.setText(hl(s.desc, q));
+            card.addView(dsc);
             card.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) {
                     Intent i = new Intent(SearchActivity.this, ChatActivity.class);
@@ -127,6 +131,7 @@ public class SearchActivity extends BaseActivity {
             av.config(a, 0, Ui.BRAND, 0xFF7E93FF);
             row.addView(av);
             TextView t = Ui.text(this, a, 14, Ui.textMain(this), false);
+            t.setText(hl(a, q));
             LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(0,
                     LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
             tlp.leftMargin = Ui.dp(this, 10);
@@ -143,6 +148,26 @@ public class SearchActivity extends BaseActivity {
         }
     }
 
+    /** 关键词高亮 */
+    private android.text.SpannableStringBuilder hl(String text, String q) {
+        android.text.SpannableStringBuilder sb = new android.text.SpannableStringBuilder(text == null ? "" : text);
+        if (q == null || q.length() == 0) return sb;
+        String lower = sb.toString().toLowerCase();
+        String ql = q.toLowerCase();
+        int from = 0;
+        while (true) {
+            int at = lower.indexOf(ql, from);
+            if (at < 0) break;
+            sb.setSpan(new android.text.style.BackgroundColorSpan(Ui.alphaColor(Ui.BRAND, 60)),
+                    at, at + q.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            sb.setSpan(new android.text.style.StyleSpan(android.graphics.Typeface.BOLD),
+                    at, at + q.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            from = at + q.length();
+            if (from >= sb.length()) break;
+        }
+        return sb;
+    }
+
     private TextView head(String s) {
         TextView t = Ui.text(this, s, 12, Ui.textHint(this), false);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
@@ -153,3 +178,4 @@ public class SearchActivity extends BaseActivity {
         return t;
     }
 }
+
