@@ -1,8 +1,8 @@
 {
-  "versionCode": 36,
-  "versionName": "1.26.6",
-  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.26.6.apk",
-  "size": 204170,
-  "md5": "d2d7d824c14fb0c682c0d4c001d082f0",
-  "notes": "1.26.6：欢迎弹窗分三档（每次打开 / 每天一次 / 不显示），弹窗内可点「今天不再提示」；设置页对应项改为三档选择。"
+  "versionCode": 37,
+  "versionName": "1.26.7",
+  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.26.7.apk",
+  "size": 208266,
+  "md5": "70741ea1c866c466db158c521741d9ab",
+  "notes": "1.26.7：新增记忆功能，设置页可开关 / 添加 / 删除 / 清空，对话说「记住……」自动存一条并参与回答；上限 40 条，超出自动丢最早的。"
 }
