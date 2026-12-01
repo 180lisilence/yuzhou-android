@@ -1,9 +1,9 @@
 {
-  "versionCode": 45,
-  "versionName": "1.27.5",
-  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.27.5.apk",
+  "versionCode": 46,
+  "versionName": "1.27.6",
+  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.27.6.apk",
   "size": 216458,
-  "md5": "bc7014490bc92a85c05d3543be291dbf",
-  "sha256": "592d9206dee41fa003a56ed7686aacc54faa6bc6e3a9e53d167663e5a49ef354",
-  "notes": "1.27.5：崩溃兜底改为纯本地（只写本机日志，不再向明文 HTTP 地址上报），欢迎弹窗独立成类，MainActivity 1587 行降到约 1500 行；新增统一发版脚本 tools/release.py 与线上健康巡检 tools/health.py。"
+  "md5": "e120b22989d840140be20266bd8aad95",
+  "sha256": "a91a6298b34ef7b61c30fb0ffaa882baa103d9e78c8d5621745198b7a2e43cac",
+  "notes": "1.27.6：对话页/发现页/创作页/通知页拆成独立类，会话列表适配器 ConvAdapter 与欢迎弹窗外移，MainActivity 1587 行降到 917 行；联网搜索开着但没配检索 Key 时明确提示本条不会联网。"
 }
