@@ -66,4 +66,16 @@ public class BaseActivity extends Activity {
     protected void toast(String s) {
         android.widget.Toast.makeText(this, s, android.widget.Toast.LENGTH_SHORT).show();
     }
+
+    @Override
+    public void startActivity(android.content.Intent intent) {
+        super.startActivity(intent);
+        Ui.transition(this, false);
+    }
+
+    @Override
+    public void finish() {
+        super.finish();
+        Ui.transition(this, true);
+    }
 }

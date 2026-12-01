@@ -226,32 +226,8 @@ public class MainActivity extends BaseActivity {
         page.addView(convList, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
 
-        LinearLayout fab = Ui.row(this);
-        fab.setBackground(Ui.card(this, 24));
-        Ui.elevate(fab, this, 4f);
-        fab.setPadding(Ui.dp(this, 16), Ui.dp(this, 11), Ui.dp(this, 18), Ui.dp(this, 11));
-        ImageView ic = Ui.icon(this, R.drawable.ic_plus, 16);
-        fab.addView(ic);
-        TextView t = Ui.text(this, "新对话", 13, Ui.BRAND, true);
-        LinearLayout.LayoutParams tlp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-        tlp.leftMargin = Ui.dp(this, 6);
-        t.setLayoutParams(tlp);
-        fab.addView(t);
-        FrameLayout.LayoutParams flp = new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT);
-        flp.gravity = Gravity.BOTTOM | Gravity.RIGHT;
-        flp.rightMargin = Ui.dp(this, 18);
-        flp.bottomMargin = Ui.dp(this, 18);
-        fab.setOnClickListener(new View.OnClickListener() {
-            @Override public void onClick(View v) { newChat(); }
-        });
-
-        FrameLayout wrap = new FrameLayout(this);
-        wrap.addView(page);
-        wrap.addView(fab, flp);
         LinearLayout holder = Ui.column(this);
-        holder.addView(wrap, new LinearLayout.LayoutParams(
+        holder.addView(page, new LinearLayout.LayoutParams(
                 LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.MATCH_PARENT));
         return holder;
     }
@@ -290,7 +266,17 @@ public class MainActivity extends BaseActivity {
             texts.setLayoutParams(tlp);
 
             LinearLayout nameRow = Ui.row(MainActivity.this);
-            TextView name = Ui.text(MainActivity.this, s.name, 15, Ui.textMain(MainActivity.this), true);
+            String showName = s.name;
+            if (!s.pinned && dupName(s.name) > 1) {
+                int idx = indexOfSameName(s);
+                showName = s.name + " · " + idx;
+            }
+            TextView name = Ui.text(MainActivity.this, showName, 15, Ui.textMain(MainActivity.this), true);
+            name.setMaxLines(1);
+            name.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            LinearLayout.LayoutParams nlp0 = new LinearLayout.LayoutParams(0,
+                    LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+            name.setLayoutParams(nlp0);
             nameRow.addView(name);
             if (s.pinned) {
                 TextView tag = Ui.text(MainActivity.this, "置顶", 10, Ui.BRAND, false);
@@ -317,11 +303,14 @@ public class MainActivity extends BaseActivity {
 
             TextView time = Ui.text(MainActivity.this, s.time, 11, Ui.textHint(MainActivity.this), false);
             LinearLayout.LayoutParams timeLp = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                    Ui.dp(MainActivity.this, 54), LinearLayout.LayoutParams.WRAP_CONTENT);
             timeLp.leftMargin = Ui.dp(MainActivity.this, 8);
             time.setLayoutParams(timeLp);
+            time.setGravity(Gravity.RIGHT | Gravity.TOP);
+            time.setMaxLines(1);
             row.addView(time);
 
+            Ui.ripple(row, MainActivity.this, 16);
             row.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) { openChat(s); }
             });
@@ -330,6 +319,23 @@ public class MainActivity extends BaseActivity {
             });
             return outer;
         }
+    }
+
+    private int dupName(String name) {
+        int n = 0;
+        for (Store.Session s : data) if (s.name.equals(name)) n++;
+        return n;
+    }
+
+    private int indexOfSameName(Store.Session target) {
+        int n = 0;
+        for (Store.Session s : data) {
+            if (s.name.equals(target.name)) {
+                n++;
+                if (s == target) return n;
+            }
+        }
+        return 1;
     }
 
     private void sessionMenu(final Store.Session s) {
@@ -421,44 +427,43 @@ public class MainActivity extends BaseActivity {
         String[] tools = {"AI 生图", "帮我写作", "音乐生成", "翻译"};
         String[] toolDesc = {"一句话出图", "文案/报告/脚本", "哼一句就能唱", "中英日韩互译"};
         String[] toolColor = {"#FF8FA0", "#7EA2FF", "#B48CFF", "#5FD3A6"};
-        LinearLayout grid = Ui.column(this);
-        grid.setLayoutParams(margTop(10));
-        for (int i = 0; i < tools.length; i += 2) {
-            LinearLayout row = Ui.row(this);
-            row.setLayoutParams(margTop(10));
-            for (int k = 0; k < 2; k++) {
-                final int idx = i + k;
-                LinearLayout card = Ui.column(this);
-                card.setBackground(Ui.card(this, 16));
-                Ui.elevate(card, this, 2f);
-                card.setPadding(Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14));
-                LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0,
-                        LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-                lp.rightMargin = Ui.dp(this, k == 0 ? 10 : 0);
-                card.setLayoutParams(lp);
+        android.widget.HorizontalScrollView toolScroll = new android.widget.HorizontalScrollView(this);
+        toolScroll.setHorizontalScrollBarEnabled(false);
+        toolScroll.setLayoutParams(margTop(10));
+        LinearLayout grid = Ui.row(this);
+        grid.setPadding(Ui.dp(this, 2), 0, Ui.dp(this, 2), 0);
+        for (int idx = 0; idx < tools.length; idx++) {
+            final int fi = idx;
+            LinearLayout card = Ui.column(this);
+            card.setBackground(Ui.card(this, 16));
+            Ui.elevate(card, this, 2f);
+            card.setPadding(Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14));
+            LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(Ui.dp(this, 132),
+                    LinearLayout.LayoutParams.WRAP_CONTENT);
+            lp.rightMargin = Ui.dp(this, 10);
+            card.setLayoutParams(lp);
 
-                View dot = new View(this);
-                int c1 = android.graphics.Color.parseColor(toolColor[idx]);
-                dot.setBackground(Ui.gradient(c1, Ui.alphaColor(c1, 60), Ui.dp(this, 13)));
-                dot.setLayoutParams(new LinearLayout.LayoutParams(Ui.dp(this, 38), Ui.dp(this, 38)));
-                card.addView(dot);
+            View dot = new View(this);
+            int c1 = android.graphics.Color.parseColor(toolColor[idx]);
+            dot.setBackground(Ui.gradient(c1, Ui.alphaColor(c1, 60), Ui.dp(this, 19)));
+            dot.setLayoutParams(new LinearLayout.LayoutParams(Ui.dp(this, 38), Ui.dp(this, 38)));
+            card.addView(dot);
 
-                TextView t = Ui.text(this, tools[idx], 15, Ui.textMain(this), true);
-                t.setLayoutParams(margTop(11));
-                card.addView(t);
+            TextView t = Ui.text(this, tools[idx], 15, Ui.textMain(this), true);
+            t.setLayoutParams(margTop(11));
+            card.addView(t);
 
-                TextView d = Ui.text(this, toolDesc[idx], 12, Ui.textSub(this), false);
-                d.setLayoutParams(margTop(4));
-                card.addView(d);
+            TextView d = Ui.text(this, toolDesc[idx], 12, Ui.textSub(this), false);
+            d.setLayoutParams(margTop(4));
+            card.addView(d);
 
-                card.setOnClickListener(new View.OnClickListener() {
-                    @Override public void onClick(View v) { openTool(tools[idx]); }
-                });
-                row.addView(card);
-            }
-            grid.addView(row);
+            card.setOnClickListener(new View.OnClickListener() {
+                @Override public void onClick(View v) { openTool(tools[fi]); }
+            });
+            grid.addView(card);
         }
-        page.addView(grid);
+        toolScroll.addView(grid);
+        page.addView(toolScroll);
 
         TextView sec2 = Ui.text(this, "为你推荐", 16, Ui.textMain(this), true);
         sec2.setLayoutParams(margTop(22));
@@ -474,30 +479,33 @@ public class MainActivity extends BaseActivity {
                 LinearLayout card = Ui.column(this);
                 card.setBackground(Ui.card(this, 16));
                 Ui.elevate(card, this, 1.5f);
-                card.setPadding(Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14), Ui.dp(this, 14));
+                card.setPadding(Ui.dp(this, 16), Ui.dp(this, 16), Ui.dp(this, 16), Ui.dp(this, 16));
+                card.setMinimumHeight(Ui.dp(this, 104));
                 LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0,
                         LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-                lp.rightMargin = Ui.dp(this, k == 0 ? 8 : 0);
+                lp.rightMargin = Ui.dp(this, k == 0 ? 10 : 0);
                 card.setLayoutParams(lp);
 
                 LinearLayout head = Ui.row(this);
                 AvatarView av = new AvatarView(this);
-                int s = Ui.dp(this, 34);
+                int s = Ui.dp(this, 38);
                 av.setLayoutParams(new LinearLayout.LayoutParams(s, s));
                 av.config(agents[idx], 1, 0xFF4F6BFF, 0xFF8AA6FF);
                 head.addView(av);
                 TextView name = Ui.text(this, agents[idx], 13, Ui.textMain(this), true);
                 LinearLayout.LayoutParams nlp = new LinearLayout.LayoutParams(
                         LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-                nlp.leftMargin = Ui.dp(this, 8);
+                nlp.leftMargin = Ui.dp(this, 10);
+                nlp.rightMargin = Ui.dp(this, 2);
                 name.setLayoutParams(nlp);
                 head.addView(name);
                 card.addView(head);
 
                 TextView d = Ui.text(this, agentDesc[idx], 11, Ui.textSub(this), false);
-                d.setLayoutParams(margTop(8));
+                d.setLayoutParams(margTop(10));
                 card.addView(d);
 
+                Ui.ripple(card, MainActivity.this, 16);
                 card.setOnClickListener(new View.OnClickListener() {
                     @Override public void onClick(View v) {
                         Intent it = new Intent(MainActivity.this, AgentDetailActivity.class);
@@ -770,20 +778,30 @@ public class MainActivity extends BaseActivity {
         String[][] st = {{"会话", String.valueOf(Store.sessions(this).size())},
                 {"收藏", String.valueOf(Store.favorites(this).length())},
                 {"智能体", String.valueOf(Store.agents(this).length())}};
-        for (String[] kv : st) {
+        for (int i = 0; i < st.length; i++) {
+            if (i > 0) {
+                View line = new View(this);
+                LinearLayout.LayoutParams vlp = new LinearLayout.LayoutParams(
+                        Ui.dp(this, 1), Ui.dp(this, 26));
+                line.setLayoutParams(vlp);
+                line.setBackgroundColor(Ui.cardLine(this));
+                stats.addView(line);
+            }
             LinearLayout cell = Ui.column(this);
             cell.setGravity(Gravity.CENTER);
             cell.setLayoutParams(new LinearLayout.LayoutParams(0,
                     LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-            cell.addView(Ui.text(this, kv[1], 16, Ui.textMain(this), true));
-            cell.addView(Ui.text(this, kv[0], 11, Ui.textSub(this), false));
+            cell.addView(Ui.text(this, st[i][1], 18, Ui.textMain(this), true));
+            TextView lab = Ui.text(this, st[i][0], 11, Ui.textSub(this), false);
+            lab.setLayoutParams(margTop(2));
+            cell.addView(lab);
             stats.addView(cell);
         }
         page.addView(stats);
 
         String[] items = {"⭐️  我的收藏", "🤖  我的智能体", "📝  创作记录", "📊  用量统计",
-                "⚙️  设置", "❓  帮助与反馈", "ℹ️  关于语舟", "⬆️  检查更新"};
-        String[] modes = {"favorites", "agents", "records", "usage", null, "help", "about", "update"};
+                "⚙️  设置", "❓  帮助与反馈", "ℹ️  关于语舟"};
+        String[] modes = {"favorites", "agents", "records", "usage", null, "help", "about"};
         LinearLayout group = Ui.column(this);
         group.setBackground(Ui.card(this, 14));
         Ui.elevate(group, this, 1f);
@@ -813,6 +831,7 @@ public class MainActivity extends BaseActivity {
             View flex = new View(this);
             row.addView(flex, new LinearLayout.LayoutParams(0, 1, 1f));
             row.addView(Ui.text(this, "›", 18, Ui.textHint(this), false));
+            Ui.ripple(row, MainActivity.this, 14);
             row.setOnClickListener(new View.OnClickListener() {
                 @Override public void onClick(View v) {
                     if ("update".equals(mode)) {
@@ -877,3 +896,6 @@ public class MainActivity extends BaseActivity {
     }
 
 }
+
+
+

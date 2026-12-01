@@ -60,6 +60,7 @@ public class NavBarView extends LinearLayout {
             item.addView(iv);
             item.addView(tv);
 
+            Ui.ripple(item, c, 12);
             final int idx = i;
             item.setOnClickListener(new OnClickListener() {
                 @Override public void onClick(View v) {
@@ -86,3 +87,4 @@ public class NavBarView extends LinearLayout {
         }
     }
 }
+

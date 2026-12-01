@@ -412,9 +412,25 @@ public class PagesActivity extends BaseActivity {
         name.setLayoutParams(nlp);
         card.addView(name);
         TextView ver = Ui.text(this, "版本 " + Update.localName(this)
-                + "（code " + Update.localCode(this) + "）· 原生 Android", 12, Ui.textSub(this), false);
+                + "（code " + Update.localCode(this) + "）", 12, Ui.textSub(this), false);
         ver.setGravity(Gravity.CENTER_HORIZONTAL);
         card.addView(ver);
+        TextView ver2 = Ui.text(this, "原生 Android · 单包 100KB 级 · 本地存储不上传", 11, Ui.textHint(this), false);
+        ver2.setGravity(Gravity.CENTER_HORIZONTAL);
+        LinearLayout.LayoutParams v2lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        v2lp.topMargin = Ui.dp(this, 4);
+        ver2.setLayoutParams(v2lp);
+        card.addView(ver2);
+
+        // 检查更新并入关于页
+        TextView upd = Ui.text(this, "检查更新", 13, Ui.BRAND, true);
+        upd.setGravity(Gravity.CENTER);
+        upd.setPadding(0, Ui.dp(this, 12), 0, 0);
+        card.addView(upd);
+        card.setOnClickListener(new View.OnClickListener() {
+            @Override public void onClick(View v) { Update.checkManual(PagesActivity.this); }
+        });
         list.addView(card);
 
         String[][] rows = {
@@ -440,6 +456,9 @@ public class PagesActivity extends BaseActivity {
         list.addView(histTitle);
 
         String[][] changelog = {
+                {"1.13.0", "发现页工具卡横滑 · 推荐卡留白 · 列表时间对齐 · 检查更新并入关于 · 点击涟漪与转场"},
+                {"1.12.0", "去豆包化（ID/头像）· 创建图标换魔法棒 · 发现页搜索条 · 菜单图标"},
+                {"1.11.1", "音乐生成 / 视频生成 / PPT 生成 · 语音通话页 · 用量统计真实数据"},
                 {"1.9.0", "图片发送与大图预览 · 智能体编辑/删除 · 接口连通性测试 · 升级后更新日志 · 清缓存分级 · 退出确认"},
                 {"1.8.0", "消息删除 / 重新生成 / 失败重试 · 主题跟随系统 · 更新红点与断点续传 · 崩溃日志"},
                 {"1.7.0", "包名迁移为 com.yuzhou.app · 自有服务器更新通道"},
@@ -537,3 +556,4 @@ public class PagesActivity extends BaseActivity {
         list.addView(t);
     }
 }
+

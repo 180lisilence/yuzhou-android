@@ -111,6 +111,28 @@ public class Ui {
         v.setElevation(dp(c, dpVal));
     }
 
+    /** 点击涟漪：保留原背景，前景画一层水波 */
+    public static void ripple(View v, Context c, float radiusDp) {
+        GradientDrawable mask = new GradientDrawable();
+        mask.setColor(0xFFFFFFFF);
+        mask.setCornerRadius(dp(c, radiusDp));
+        android.graphics.drawable.RippleDrawable r = new android.graphics.drawable.RippleDrawable(
+                android.content.res.ColorStateList.valueOf(alphaColor(dark(c) ? 0xFFFFFFFF : 0xFF000000, 30)),
+                null, mask);
+        v.setForeground(r);
+    }
+
+    /** 统一页面转场：淡入 + 轻微上移 */
+    public static void transition(android.app.Activity a, boolean back) {
+        try {
+            if (back) {
+                a.overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
+            } else {
+                a.overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
+            }
+        } catch (Throwable ignored) { }
+    }
+
     public static int dp(Context c, float v) {
         return (int) (v * c.getResources().getDisplayMetrics().density + 0.5f);
     }
