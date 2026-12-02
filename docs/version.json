@@ -1,9 +1,9 @@
 {
-  "versionCode": 50,
-  "versionName": "1.30.0",
-  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.30.0.apk",
+  "versionCode": 51,
+  "versionName": "1.31.0",
+  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.31.0.apk",
   "size": 224650,
-  "md5": "68506598b9428ba8a53ad92313536a41",
-  "sha256": "1658b9a6301d4c3494e822b6dff3bb7bace8495f5fcba6bb2ff9bd5fc267d283",
-  "notes": "补全应用内更新日志：此前关于页的日志停在 1.27.6，1.28.0（接口配置与测试连接、本机用量）与 1.29.0（会话消息改 SQLite、对话页 20 条分页）两版没有留下记录，本次一并补齐。功能与界面不变。"
+  "md5": "0a59d52b21704f56c1bf6c245f99230d",
+  "sha256": "1b98adf313786e98dc065aa60abdbdb1a6fda7f4ab197a040f16f888684d18ac",
+  "notes": "新增两处提示：1）主界面按返回键弹出「退出语舟」确认框，点取消停在原页，点退出才关闭；2）进入应用弹出「语舟已收尾」公告，说明功能冻结、只保留必要更新与修复，会话仍只存本机、卸载即删，可选「不再提示」。其余功能与界面不变。"
 }
