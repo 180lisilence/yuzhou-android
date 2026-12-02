@@ -1,9 +1,9 @@
 {
-  "versionCode": 46,
-  "versionName": "1.27.6",
-  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.27.6.apk",
+  "versionCode": 47,
+  "versionName": "1.27.7",
+  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.27.7.apk",
   "size": 216458,
-  "md5": "e120b22989d840140be20266bd8aad95",
-  "sha256": "a91a6298b34ef7b61c30fb0ffaa882baa103d9e78c8d5621745198b7a2e43cac",
-  "notes": "1.27.6：对话页/发现页/创作页/通知页拆成独立类，会话列表适配器 ConvAdapter 与欢迎弹窗外移，MainActivity 1587 行降到 917 行；联网搜索开着但没配检索 Key 时明确提示本条不会联网。"
+  "md5": "33a5f0c99cafa18037ff29a829915210",
+  "sha256": "dc988e352f8be33995279a04857dea6699925a04a8def5fb2583590aad1a8f22",
+  "notes": "修：联网搜索开着但没配检索 Key 时，本条不会联网的提示在演示模式下也会出现"
 }
