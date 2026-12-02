@@ -1,9 +1,9 @@
 {
-  "versionCode": 47,
-  "versionName": "1.27.7",
-  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.27.7.apk",
-  "size": 216458,
-  "md5": "33a5f0c99cafa18037ff29a829915210",
-  "sha256": "dc988e352f8be33995279a04857dea6699925a04a8def5fb2583590aad1a8f22",
-  "notes": "修：联网搜索开着但没配检索 Key 时，本条不会联网的提示在演示模式下也会出现"
+  "versionCode": 48,
+  "versionName": "1.28.0",
+  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.28.0.apk",
+  "size": 220554,
+  "md5": "cf1f214293e6fb175a9fcb91c52f4413",
+  "sha256": "7ee50f584dab1d82d41a0ff6c976155eeb9a4ae43eb347fc2ecd38ef21943ebe",
+  "notes": "模型接口加服务商预设；测试连接改为发一条真实最小请求；订阅与额度改为本机用量（会话数/字符数/占用）"
 }
