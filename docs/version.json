@@ -1,9 +1,9 @@
 {
-  "versionCode": 52,
-  "versionName": "1.32.0",
-  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.32.0.apk",
+  "versionCode": 53,
+  "versionName": "1.32.1",
+  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.32.1.apk",
   "size": 224650,
-  "md5": "390d316addfaaea5fa4bfa81352b7f23",
-  "sha256": "118d36a8d5d28e75e86901847e76561f1c42c495d342d8e96f54dfb02b685c00",
-  "notes": "1.32.0：登录页移除演示环境标注与说明卡片；记住上次登录账号，再次进入可一键登录或切换其他账号；获取验证码后自动填入；表单区间距收紧、视觉重心居中。"
+  "md5": "94eac0ec03ab820bdc799bc15c968bf2",
+  "sha256": "71c3a21366ea420377ef092951e92e5e88cc51a46aebae59894b085b0d414d44",
+  "notes": "1.32.1：修复上次登录快捷页底部第三方与本机一键入口误卡协议勾选的问题；登录页去演示标注、记住上次账号一键登录、验证码自动填入等调整同 1.32.0。"
 }
