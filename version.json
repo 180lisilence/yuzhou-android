@@ -1,9 +1,9 @@
 {
-  "versionCode": 51,
-  "versionName": "1.31.0",
-  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.31.0.apk",
+  "versionCode": 52,
+  "versionName": "1.32.0",
+  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.32.0.apk",
   "size": 224650,
-  "md5": "0a59d52b21704f56c1bf6c245f99230d",
-  "sha256": "1b98adf313786e98dc065aa60abdbdb1a6fda7f4ab197a040f16f888684d18ac",
-  "notes": "新增两处提示：1）主界面按返回键弹出「退出语舟」确认框，点取消停在原页，点退出才关闭；2）进入应用弹出「语舟已收尾」公告，说明功能冻结、只保留必要更新与修复，会话仍只存本机、卸载即删，可选「不再提示」。其余功能与界面不变。"
+  "md5": "390d316addfaaea5fa4bfa81352b7f23",
+  "sha256": "118d36a8d5d28e75e86901847e76561f1c42c495d342d8e96f54dfb02b685c00",
+  "notes": "1.32.0：登录页移除演示环境标注与说明卡片；记住上次登录账号，再次进入可一键登录或切换其他账号；获取验证码后自动填入；表单区间距收紧、视觉重心居中。"
 }
