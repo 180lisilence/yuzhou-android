@@ -1,9 +1,9 @@
 {
-  "versionCode": 54,
-  "versionName": "1.32.2",
-  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.32.2.apk",
+  "versionCode": 55,
+  "versionName": "1.33.0",
+  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.0.apk",
   "size": 224650,
-  "md5": "0121b01aeb44e37c19dcede9aa2d6a4b",
-  "sha256": "43f9a33293c29af001a6408d4369a1ca3a9ec2231aa7fe73d3a526a963a6a7b0",
-  "notes": "1.32.2：退出登录后保留上次登录账号记录，回到登录页仍可一键登录；其余同 1.32.1。"
+  "md5": "e0ef04b565d8aa4e15d8bd0b45809b73",
+  "sha256": "ae2d0e222066b25475b6e537a1b52f1772274b9e03201245d0c69b3ac8bf7b26",
+  "notes": "1.33.0：模型接口设置新增「检测模型」按钮，填好地址与 API Key 后拉取可用模型列表，在二级窗口点选即可自动回填模型名，无需手抄模型 ID。"
 }
