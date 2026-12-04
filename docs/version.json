@@ -1,9 +1,9 @@
 {
-  "versionCode": 57,
-  "versionName": "1.33.2",
-  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.2.apk",
+  "versionCode": 58,
+  "versionName": "1.33.3",
+  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.3.apk",
   "size": 228746,
-  "md5": "c37f214203000a6dd8b8baaf21bea820",
-  "sha256": "9fcbf3d0c0114ffa8960c1b5cb2cbb3e1ce4799645a6a2b7c14b95ef1526f7d6",
-  "notes": "1.33.2：修复流式回复把 JSON null 拼成大量 null 乱码的问题；非 200 错误读取服务端返回说明；新增「连接日志」面板（设置 → 连接日志），记录对话请求/完成/失败及测试连接、检测模型结果，支持复制全部与清空，日志不含 API Key。"
+  "md5": "77a185737c0f5b120529be34dbc93e89",
+  "sha256": "3e047c6f6c9b116d272220db6868ac4b7e6d4675b943f013c067fbb8125a1750",
+  "notes": "1.33.3：我的页菜单调整——创作记录、提示词库、用量统计、会话归档合并为「对话统计」二级菜单；新增「配置模型」入口，直达模型接口配置弹窗。"
 }
