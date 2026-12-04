@@ -1,9 +1,9 @@
 {
-  "versionCode": 55,
-  "versionName": "1.33.0",
-  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.0.apk",
+  "versionCode": 56,
+  "versionName": "1.33.1",
+  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.1.apk",
   "size": 224650,
-  "md5": "e0ef04b565d8aa4e15d8bd0b45809b73",
-  "sha256": "ae2d0e222066b25475b6e537a1b52f1772274b9e03201245d0c69b3ac8bf7b26",
-  "notes": "1.33.0：模型接口设置新增「检测模型」按钮，填好地址与 API Key 后拉取可用模型列表，在二级窗口点选即可自动回填模型名，无需手抄模型 ID。"
+  "md5": "fe1ebb945ee7926793ff3ef22c901f85",
+  "sha256": "f483395b0a3c730f293f3a322d8dc5c9de63caab1fe3d23b7995ab1cf9d43228",
+  "notes": "1.33.1：修复深色模式下 AI 回复气泡文字沿用提示色、偏暗看不清的问题；流式回复与本地演示回复首段即切回主文字色，历史消息保持亮白。"
 }
