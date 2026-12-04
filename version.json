@@ -1,9 +1,9 @@
 {
-  "versionCode": 59,
-  "versionName": "1.33.4",
-  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.4.apk",
+  "versionCode": 60,
+  "versionName": "1.33.5",
+  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.5.apk",
   "size": 228746,
-  "md5": "d4c62f9bfcb1f4bb09db84fee019f3d9",
-  "sha256": "99cab6645b3ea58fc551156d751de5b457cd16290277726de5b29cc868e13e4a",
-  "notes": "1.33.4：修复删会话后 SQLite 残留孤儿消息；图片大图采样解码防 OOM、错误流判空与下载流关闭；对话发送前校验 Key/接口地址/模型并给友好提示；联网检索失败读取错误原因写入连接日志；更新链路摘要流关闭、签名校验兼容 v2/v3 方案；发版脚本加固 token 校验与 Release/资产去重。"
+  "md5": "035a2bd8e49a1cbc5e23444a703cbd58",
+  "sha256": "70941206cbd8918568c8d7913e5c7c63735c54519108f088bf3022bc0f535acd",
+  "notes": "1.33.5：跨会话全文搜索——消息正文检索下推到 SQLite 层（LIKE 匹配，只回命中行），结果按会话聚合展示命中条数与最新命中摘要；不再把每个会话的全部消息读入内存遍历。"
 }
