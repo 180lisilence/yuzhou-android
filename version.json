@@ -1,9 +1,9 @@
 {
-  "versionCode": 66,
-  "versionName": "1.33.11",
-  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.11.apk",
+  "versionCode": 67,
+  "versionName": "1.33.12",
+  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.12.apk",
   "size": 236938,
-  "md5": "a0b06b83df7abfefeb07d91aabbede11",
-  "sha256": "df162239e0a525b3eae5834e4aad828f64c601eba1d40c17507f055e52d70328",
-  "notes": "1.33.11：长上下文摘要压缩——本地裁剪触发时，先把被省略的早期对话送一次非流式摘要，要点作为早期上下文保留；摘要不可用或离线时自动退化为本地有界裁剪；摘要只作用于发送副本，本地仍存全文，不经自有后端。"
+  "md5": "2a2fd9a681fab72187229caa8f3119af",
+  "sha256": "d540c3e23368caa1e662eca56e0ebb16d51285bbfd8f71a293abf01431455e99",
+  "notes": "1.33.12：本地离线排队补发——网络不可达、超时、5xx、限流等可恢复失败会落本地待补发队列，回到该对话自动重放（最多 2 次），成功后清队；Key/地址/鉴权类错误不排队，仍可手动点击重试；队列只存本机，不经自有后端。"
 }
