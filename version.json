@@ -1,9 +1,9 @@
 {
-  "versionCode": 61,
-  "versionName": "1.33.6",
-  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.6.apk",
+  "versionCode": 62,
+  "versionName": "1.33.7",
+  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.7.apk",
   "size": 228746,
-  "md5": "a99ab4fcf96978e9efcd7d8b03b181d9",
-  "sha256": "1c03b4998f51beb74f586eda999e3badfca7bad6d9862a4efacb3a915a0f5b63",
-  "notes": "1.33.6：诊断日志增强——对话请求、连接探测、拉取模型列表全链路记录完整请求地址、模型、Key 长度（不落明文）、耗时、HTTP 状态码与原始返回；异常分支补全请求地址；连接日志容量上调，便于后续定位 404 等接口问题。"
+  "md5": "2e1927eeda1ebe92107884df9279f4c4",
+  "sha256": "46bf36c65a90f9a3a5fa73aedc85b01a4c208f3ca989caf234486137923fa961",
+  "notes": "1.33.7：AI 回复气泡 Markdown 渲染增强——行内链接可点击跳转、引用块弱化斜体、有序列表缩进、删除线、行内代码等宽字体、四级标题、代码块区间保护（加粗/链接/行内代码不再误染代码块内部）；纯本地 Spannable 解析，零第三方依赖、不占用服务器。"
 }
