@@ -1,9 +1,9 @@
 {
-  "versionCode": 62,
-  "versionName": "1.33.7",
-  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.7.apk",
-  "size": 228746,
-  "md5": "2e1927eeda1ebe92107884df9279f4c4",
-  "sha256": "46bf36c65a90f9a3a5fa73aedc85b01a4c208f3ca989caf234486137923fa961",
-  "notes": "1.33.7：AI 回复气泡 Markdown 渲染增强——行内链接可点击跳转、引用块弱化斜体、有序列表缩进、删除线、行内代码等宽字体、四级标题、代码块区间保护（加粗/链接/行内代码不再误染代码块内部）；纯本地 Spannable 解析，零第三方依赖、不占用服务器。"
+  "versionCode": 63,
+  "versionName": "1.33.8",
+  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.8.apk",
+  "size": 232842,
+  "md5": "455a825b0d50ce42d2a876e92d348961",
+  "sha256": "57c23881e4d58d0db2a1026fad84817d077cdb5f923973e7609c586335dce196",
+  "notes": "1.33.8：长上下文本地裁剪——长会话发送前在本机做有界裁剪（保留最近若干轮、总字符与单条长度封顶，早期对话省略并记入连接日志），避免历史过长撑爆模型上下文；裁剪只作用于发送副本，本地仍存全文，纯本地处理、不占服务器。"
 }
