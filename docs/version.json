@@ -1,9 +1,9 @@
 {
-  "versionCode": 64,
-  "versionName": "1.33.9",
-  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.9.apk",
+  "versionCode": 65,
+  "versionName": "1.33.10",
+  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.10.apk",
   "size": 232842,
-  "md5": "2bd8f37b6de66e39543812c13591abbd",
-  "sha256": "650a8612e2b85cfa34b74b07b664a394d83cc953f4b488e131ef2682225417f1",
-  "notes": "1.33.9：消息编辑重发——用户消息长按可改写后重发，自动回退该条及之后的对话，再以新内容重新请求；长按菜单按角色区分（用户侧为编辑重发，AI 侧为重新生成）；纯本地处理，不占服务器。离线失败排队补发留后续。"
+  "md5": "f36ab3210cbe8da3e7c4bee90f058517",
+  "sha256": "adec526ea1a27baa3607fe683f1f8ba4bfe16b0fd86b0a98e65ae54cb3540b6d",
+  "notes": "1.33.10：附件本地解析——选择文本/代码/标记类与 DOCX 文件时，在本机抽取正文（截断 4000 字）随消息带入上下文；PDF、老版 Office、图片等暂不解析，仅记录文件名；二进制不上传，纯本地处理、不占服务器。"
 }
