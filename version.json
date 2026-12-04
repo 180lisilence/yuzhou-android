@@ -1,9 +1,9 @@
 {
-  "versionCode": 56,
-  "versionName": "1.33.1",
-  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.1.apk",
-  "size": 224650,
-  "md5": "fe1ebb945ee7926793ff3ef22c901f85",
-  "sha256": "f483395b0a3c730f293f3a322d8dc5c9de63caab1fe3d23b7995ab1cf9d43228",
-  "notes": "1.33.1：修复深色模式下 AI 回复气泡文字沿用提示色、偏暗看不清的问题；流式回复与本地演示回复首段即切回主文字色，历史消息保持亮白。"
+  "versionCode": 57,
+  "versionName": "1.33.2",
+  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.2.apk",
+  "size": 228746,
+  "md5": "c37f214203000a6dd8b8baaf21bea820",
+  "sha256": "9fcbf3d0c0114ffa8960c1b5cb2cbb3e1ce4799645a6a2b7c14b95ef1526f7d6",
+  "notes": "1.33.2：修复流式回复把 JSON null 拼成大量 null 乱码的问题；非 200 错误读取服务端返回说明；新增「连接日志」面板（设置 → 连接日志），记录对话请求/完成/失败及测试连接、检测模型结果，支持复制全部与清空，日志不含 API Key。"
 }
