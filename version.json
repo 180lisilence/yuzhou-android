@@ -1,9 +1,9 @@
 {
-  "versionCode": 60,
-  "versionName": "1.33.5",
-  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.5.apk",
+  "versionCode": 61,
+  "versionName": "1.33.6",
+  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.6.apk",
   "size": 228746,
-  "md5": "035a2bd8e49a1cbc5e23444a703cbd58",
-  "sha256": "70941206cbd8918568c8d7913e5c7c63735c54519108f088bf3022bc0f535acd",
-  "notes": "1.33.5：跨会话全文搜索——消息正文检索下推到 SQLite 层（LIKE 匹配，只回命中行），结果按会话聚合展示命中条数与最新命中摘要；不再把每个会话的全部消息读入内存遍历。"
+  "md5": "a99ab4fcf96978e9efcd7d8b03b181d9",
+  "sha256": "1c03b4998f51beb74f586eda999e3badfca7bad6d9862a4efacb3a915a0f5b63",
+  "notes": "1.33.6：诊断日志增强——对话请求、连接探测、拉取模型列表全链路记录完整请求地址、模型、Key 长度（不落明文）、耗时、HTTP 状态码与原始返回；异常分支补全请求地址；连接日志容量上调，便于后续定位 404 等接口问题。"
 }
