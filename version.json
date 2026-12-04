@@ -1,9 +1,9 @@
 {
-  "versionCode": 65,
-  "versionName": "1.33.10",
-  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.10.apk",
-  "size": 232842,
-  "md5": "f36ab3210cbe8da3e7c4bee90f058517",
-  "sha256": "adec526ea1a27baa3607fe683f1f8ba4bfe16b0fd86b0a98e65ae54cb3540b6d",
-  "notes": "1.33.10：附件本地解析——选择文本/代码/标记类与 DOCX 文件时，在本机抽取正文（截断 4000 字）随消息带入上下文；PDF、老版 Office、图片等暂不解析，仅记录文件名；二进制不上传，纯本地处理、不占服务器。"
+  "versionCode": 66,
+  "versionName": "1.33.11",
+  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.11.apk",
+  "size": 236938,
+  "md5": "a0b06b83df7abfefeb07d91aabbede11",
+  "sha256": "df162239e0a525b3eae5834e4aad828f64c601eba1d40c17507f055e52d70328",
+  "notes": "1.33.11：长上下文摘要压缩——本地裁剪触发时，先把被省略的早期对话送一次非流式摘要，要点作为早期上下文保留；摘要不可用或离线时自动退化为本地有界裁剪；摘要只作用于发送副本，本地仍存全文，不经自有后端。"
 }
