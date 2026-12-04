@@ -65,6 +65,8 @@ section{padding:26px 0}
 .chat .pill{flex:1;border:1px solid var(--line);background:#111823;border-radius:20px;padding:9px 14px;color:#67748a;font-size:13px}
 .chat .plus{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);display:grid;place-items:center;color:var(--sub)}
 .chat .send{width:38px;height:38px;border-radius:50%;background:var(--teal);color:#04231f;display:grid;place-items:center;font-weight:700}
+.more{margin-top:16px;font-size:13px}
+.more a{color:var(--mint)}
 footer{border-top:1px solid var(--line);margin-top:40px;padding:30px 0 46px;color:#697586;font-size:13px}
 footer .row{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap}
 footer a:hover{color:var(--mint)}
@@ -99,17 +101,7 @@ footer a:hover{color:var(--mint)}
   <section class="wrap" id="features">
     <div class="sec-title">为什么是语舟</div>
     <div class="grid">
-      <div class="card"><span class="k">1.33.0</span><h3>检测模型</h3><p>模型接口设置新增「检测模型」按钮，填好地址与 API Key 后拉取可用模型列表，在二级窗口点选即可自动回填模型名，无需手抄模型 ID。</p></div>
-      <div class="card"><span class="k">1.32.2</span><h3>登录账号记忆保留补丁</h3><p>退出登录后保留上次登录账号记录，回到登录页仍可一键登录；其余同 1.32.1。</p></div>
-      <div class="card"><span class="k">1.32.1</span><h3>登录页快捷登录补丁</h3><p>修复上次登录快捷页底部第三方与本机一键入口误卡协议勾选的问题；登录页去演示标注、记住上次账号一键登录、验证码自动填入等调整同 1.32.0。</p></div>
-      <div class="card"><span class="k">1.32.0</span><h3>登录页快捷登录</h3><p>登录页移除演示环境标注与说明卡片；记住上次登录账号，再次进入可一键登录或切换其他账号；获取验证码后自动填入；表单区间距收紧、视觉重心居中。</p></div>
-      <div class="card"><span class="k">1.31.0</span><h3>1.31.0 退出确认与收尾公告</h3><p>1）主界面按返回键弹出「退出语舟」确认框，点取消停在原页，点退出才关闭；2）进入应用弹出「语舟已收尾」公告，说明功能冻结、只保留必要更新与修复，会话仍只存本机、卸载即删，可选「不再提示」。其余功能与界面不变。</p></div>
-      <div class="card"><span class="k">1.30.0</span><h3>1.30.0 补全应用内更新日志</h3><p>此前关于页的日志停在 1.27.6，1.28.0（接口配置与测试连接、本机用量）与 1.29.0（会话消息改 SQLite、对话页 20 条分页）两版没有留下记录，本次一并补齐。功能与界面不变。</p></div>
-      <div class="card"><span class="k">1.29.0</span><h3>1.29.0 本地消息库</h3><p>会话消息从配置文件迁到本地 SQLite 库，启动时自动迁移旧记录并保留原文；对话页改为只加载最近 20 条，向上可继续加载更早消息；本机用量显示口径不变；本次未引入任何第三方库。</p></div>
-      <div class="card"><span class="k">1.28.0</span><h3>1.28.0 配置更省事</h3><p>模型接口加服务商预设；测试连接改为发一条真实最小请求；订阅与额度改为本机用量（会话数/字符数/占用）</p></div>
-      <div class="card"><span class="k">1.27.7</span><h3>1.27.7 联网提示修正</h3><p>联网搜索开着但没配检索 Key 时，本条不会联网的提示在演示模式下也会出现</p></div>
-      <div class="card"><span class="k">1.27.6</span><h3>工程整理续</h3><p>对话页/发现页/创作页/通知页拆成独立类，会话列表适配器 ConvAdapter 与欢迎弹窗外移，MainActivity 1587 行降到 917 行；联网搜索开着但没配检索 Key 时明确提示本条不会联网。</p></div>
-      <div class="card"><span class="k">1.27.5</span><h3>工程整理</h3><p>崩溃兜底改为纯本地（只写本机日志，不再向明文 HTTP 地址上报），欢迎弹窗独立成类，MainActivity 1587 行降到约 1500 行；新增统一发版脚本 tools/release.py 与线上健康巡检 tools/health.py。</p></div>
+      <div class="card"><span class="k">1.33.0 最新</span><h3>检测模型一键回填</h3><p>填好模型接口地址与 Key 后，可直接拉取可用模型列表，在二级窗口点选即自动回填模型名，不用手抄 ID。</p></div>
       <div class="card"><span class="k">体积</span><h3>一百来 KB</h3><p>没有第三方 SDK、没有重框架，纯原生 View 自绘，装上不占地方。</p></div>
       <div class="card"><span class="k">更新</span><h3>差分 + 断点续传</h3><p>补丁过大自动回退全量，支持 Range 续传；灰度按 versionCode 分桶。</p></div>
       <div class="card"><span class="k">隐私</span><h3>本地优先</h3><p>对话存本地，不采集通讯录与位置；接口地址与 Key 由你自己填。</p></div>
@@ -158,33 +150,16 @@ footer a:hover{color:var(--mint)}
   </section>
 
   <section class="wrap" id="changelog">
-    <div class="sec-title">更新日志</div>
+    <div class="sec-title">版本演进 · 按主题归纳</div>
     <div class="grid">
-      <div class="card"><span class="k">1.27.4</span><h3>实测修复</h3><p>接口报错改成人话、错误气泡不再被遮挡、欢迎弹窗每天一次、协议勾选与链接分开、Key 框禁用自动填充。</p></div>
-      <div class="card"><span class="k">1.27.3</span><h3>Key 加密修复</h3><p>修复部分机型 Key 静默降级明文；旧 Key 升级后自动补加密；接口页可自查落盘状态。</p></div>
-      <div class="card"><span class="k">1.27.1</span><h3>更新校验收紧</h3><p>清单缺摘要直接拒绝，签名逐字节比对。不加功能。</p></div>
-      <div class="card"><span class="k">1.27.0</span><h3>安全与合规</h3><p>更新包 SHA-256 + 签名校验、只走 HTTPS；Key 用系统密钥库加密；新增隐私政策与用户协议，全站标注演示环境。</p></div>
-      <div class="card"><span class="k">1.26.9</span><h3>指南针修正</h3><p>发现图标换成真正的指针；导航图标重画、五栏收紧、我的页统一彩色矢量图标。</p></div>
-      <div class="card"><span class="k">1.26.8</span><h3>视觉整理</h3><p>底部导航图标重画（发现=指南针、创建=铅笔、通知=铃铛），间距收紧；我的页 Emoji 换成统一彩色矢量图标块。</p></div>
-      <div class="card"><span class="k">1.26.7</span><h3>视觉整理</h3><p>底部导航图标重画（发现=指南针、创建=铅笔、通知=铃铛），间距收紧；我的页 Emoji 换成统一彩色矢量图标块。</p></div>
-      <div class="card"><span class="k">1.26.7</span><h3>记忆</h3><p>设置页可开关、添加、逐条删除、清空；对话说「记住……」自动存一条，回答自动带上记忆。</p></div>
-      <div class="card"><span class="k">1.26.6</span><h3>欢迎弹窗三档</h3><p>每次打开 / 每天一次 / 不显示；弹窗内可点「今天不再提示」，设置页直接选档位。</p></div>
-      <div class="card"><span class="k">1.26.5</span><h3>欢迎弹窗开关</h3><p>设置页新增「打开应用时显示欢迎弹窗」，默认开启；关掉后启动不再弹欢迎卡，直接进首页。</p></div>
-      <div class="card"><span class="k">1.26.4</span><h3>欢迎弹窗</h3><p>每次打开应用弹出欢迎卡：语舟标志、按时段问候、随机祝福语，点「开始使用」进入。</p></div>
-      <div class="card"><span class="k">1.26.3</span><h3>设置页重做</h3><p>分组白卡 + 彩色图标、账号卡与订阅额度、字号背景合一、资料库与归档、清理缓存、模型与检索参数集中，页脚带版本与协议。</p></div>
-      <div class="card"><span class="k">1.26.2</span><h3>检索与参数</h3><p>联网检索接入博查（设置里填 Key 即可）；新增温度与最大输出 token；会话可重命名；回复支持分享成白底长图。</p></div>
-      <div class="card"><span class="k">1.26.1</span><h3>贴底与热区</h3><p>底部导航改为贴底全宽、去掉悬浮留白；左上角菜单点按热区 22dp 扩大到 44dp，点击不再漏响应。</p></div>
-      <div class="card"><span class="k">1.26.0</span><h3>瘦身与细节</h3><p>图标与启动图改 WebP + 自适应图标，包体 318 KB → 192 KB；首页搜索栏、会话按时间分组、会话内搜索、思考过程折叠。</p></div>
-      <div class="card"><span class="k">1.25.0</span><h3>新启动页</h3><p>墨黑背景 + 圆形星轨标志 + 品牌字，底部一条呼吸细线，替换原来的绿色笑脸头像。</p></div>
-      <div class="card"><span class="k">1.24.0</span><h3>更像豆包的首屏</h3><p>首屏问候卡 + 蓝色下划线推荐问题，点一下直接开新会话并发出；新会话加空态引导；AI 回复带「来源」行可点开链接；快捷胶囊里联网搜索一键开关。</p></div>
-      <div class="card"><span class="k">1.23.0</span><h3>新图标</h3><p>墨色星轨：深青渐变底 + 发光星体与光环，各密度适配，界面不变。</p></div>
-      <div class="card"><span class="k">1.22.0</span><h3>布局改版</h3><p>顶栏 ☰ 靠左、头像与名称居中，三图标靠右；AI 卡片加宽贴边、内边距与操作行更紧凑；输入栏与快捷胶囊贴合。配色仍为墨航深色。</p></div>
-      <div class="card"><span class="k">1.21.0</span><h3>豆包浅色配色</h3><p>白卡片 AI 回复、蓝色气泡、操作行四项靠左 + 重新生成靠右、快捷胶囊改为快速/买前问豆包/同声传译/AI 创作、消息 5 分钟时间分割、顶栏 ☰ 与电话/喇叭/更多。</p></div>
-      <div class="card"><span class="k">1.20.0</span><h3>官网直连与入口扩散</h3><p>我的页、设置页、关于页都能进官网；新增应用内官网浏览页，断网给重试与复制链接；新增更新日志与 GitHub 反馈入口；AI 创作接图片模型，同声传译走语音识别。</p></div>
-      <div class="card"><span class="k">1.19.1</span><h3>关于页挂官网</h3><p>关于页新增「官方网站」入口，一键直达 GitHub Pages 官网。</p></div>
-      <div class="card"><span class="k">1.19.0</span><h3>对话页对齐</h3><p>蓝色用户气泡、纯文本 AI 回复 + 操作行、横向快捷胶囊、药丸输入框与附件加号。</p></div>
-      <div class="card"><span class="k">1.18.0</span><h3>细节与增量</h3><p>发现页「今日灵感」横幅；素纸装订线与朱砂点；离开底部浮出「↓ 最新」。</p></div>
+      <div class="card"><span class="k">账号登录</span><h3>记住账号，一键进入</h3><p>记住上次登录账号，再次进入可一键登录或切换其他账号；获取验证码自动填入；退出登录保留账号记录；退出前有确认提示。</p></div>
+      <div class="card"><span class="k">本地存储</span><h3>消息入库，分页加载</h3><p>会话消息迁入本地 SQLite 并自动迁移旧记录；对话页只加载最近 20 条，可向上翻更早历史；包体瘦到 190 KB 级，资源转 WebP。</p></div>
+      <div class="card"><span class="k">模型检索</span><h3>多协议接入，参数可调</h3><p>兼容 OpenAI 协议，内置服务商预设；测试连接发真实最小请求；联网检索接入博查；温度与最大输出 token 可调；支持拉取模型列表点选回填。</p></div>
+      <div class="card"><span class="k">界面交互</span><h3>双主题与细节打磨</h3><p>墨航深色 / 素纸浅色双主题；底部导航贴底、图标统一矢量；首页问候卡与会话分组；欢迎弹窗三档；设置页分组重做；分享长图、朗读与记忆管理。</p></div>
+      <div class="card"><span class="k">安全更新</span><h3>校验加密，差分更新</h3><p>安装包 SHA-256 + 签名逐字节比对；Key 用系统密钥库加密；更新走差分与断点续传、灰度分桶；崩溃兜底只写本机日志。</p></div>
+      <div class="card"><span class="k">工程稳定</span><h3>结构瘦身，提示可读</h3><p>页面与适配器拆类、主界面类瘦身；接口报错改成人话；补齐历史版本日志。</p></div>
     </div>
+    <p class="more"><a href="releases.html">查看全部历史版本 →</a></p>
   </section>
 
   <section class="wrap" id="download">
@@ -192,7 +167,7 @@ footer a:hover{color:var(--mint)}
     <div class="grid">
       <div class="card">
         <h3>直接安装</h3>
-        <p>下载 APK 后允许「安装未知应用」即可。首次打开用任意手机号 + 6 位验证码进入演示环境。</p>
+        <p>下载 APK 后允许「安装未知应用」即可。首次打开用任意手机号 + 6 位验证码进入。</p>
         <p style="margin-top:12px"><a class="btn btn-main" href="https://github.com/180lisilence/yuzhou-android/raw/main/yuzhou-1.33.0.apk">下载 1.33.0</a></p>
       </div>
       <div class="card">
