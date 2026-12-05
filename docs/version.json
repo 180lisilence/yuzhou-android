@@ -1,9 +1,9 @@
 {
-  "versionCode": 70,
-  "versionName": "1.33.15",
-  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.15.apk",
+  "versionCode": 71,
+  "versionName": "1.33.16",
+  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.16.apk",
   "size": 241034,
-  "md5": "84ca53b19c7d66ecfab865dce143df67",
-  "sha256": "616950ddd19753d17f3e2d522adda01193c90d12c48960e077f6df173b05e2ee",
-  "notes": "1.33.15：本地可观测计量——失败按鉴权/额度/限流/服务端/网络/超时/其他分类本机统计，用量页分类展示；回复完成按字符折算估算 token 累计；重置用量一并清零。纯本机留存，零上报。"
+  "md5": "73335ef77b2f0b1601690a423969d14e",
+  "sha256": "9add0727c17c0b496c3ed46e75206ad56a63bc40c4dd527178b11ad3163bc2e7",
+  "notes": "1.33.16：会话导出补 HTML 网页格式——离线可打开，内嵌极简样式，正文做 HTML 转义防止标签破坏结构；与 Markdown/纯文本导出并列。纯本地拼装，无依赖、不触网。"
 }
