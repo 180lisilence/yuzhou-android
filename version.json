@@ -1,9 +1,9 @@
 {
-  "versionCode": 71,
-  "versionName": "1.33.16",
-  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.16.apk",
+  "versionCode": 72,
+  "versionName": "1.33.17",
+  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.17.apk",
   "size": 241034,
-  "md5": "73335ef77b2f0b1601690a423969d14e",
-  "sha256": "9add0727c17c0b496c3ed46e75206ad56a63bc40c4dd527178b11ad3163bc2e7",
-  "notes": "1.33.16：会话导出补 HTML 网页格式——离线可打开，内嵌极简样式，正文做 HTML 转义防止标签破坏结构；与 Markdown/纯文本导出并列。纯本地拼装，无依赖、不触网。"
+  "md5": "742d4d638ed98f51a294ed5d95893c9e",
+  "sha256": "c0d706181115f9bcfe087d6bf620460b1c5b7e3c0611de5db257e184a505c618",
+  "notes": "1.33.17：会话导出补 CSV 表格格式——序号/角色/时间/内容，RFC4180 转义并带 UTF-8 BOM，便于表格软件打开；与 MD/TXT/HTML 导出并列。纯本地拼装。"
 }
