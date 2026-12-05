@@ -1,9 +1,9 @@
 {
-  "versionCode": 78,
-  "versionName": "1.33.23",
-  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.23.apk",
+  "versionCode": 79,
+  "versionName": "1.33.24",
+  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.24.apk",
   "size": 249226,
-  "md5": "494e70452d81332a3764c484a1ecc5bd",
-  "sha256": "f0744ccc19a63393a72ecaa5157296df673d7d8142c7d58e3850584b0a488e4f",
-  "notes": "1.33.23：Markdown 补斜体（*x* / _x_）与分割线渲染，加粗、代码、引用等既有样式不受影响。"
+  "md5": "1cbee15f1e1c5790b5d4088325e8d0e3",
+  "sha256": "4148ad4be99e83210140599b2a7e762b7672fa6c2dbef71c62bd661cec92645f",
+  "notes": "1.33.24：使用统计开关真正生效——关闭后本机不再累计用量 token 与失败分类；开关更名为「本机使用统计」，统计仍纯本地留存、不上报。"
 }
