@@ -1,9 +1,9 @@
 {
-  "versionCode": 69,
-  "versionName": "1.33.14",
-  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.14.apk",
-  "size": 236938,
-  "md5": "f251f7ec9bd371b9554c98b431334acc",
-  "sha256": "dfe374254279099c9ba55d2e10e6d45409ad6c5c3597b955df993f3d5bd6197a",
-  "notes": "1.33.14：引用回复完善——长按消息引用时标注来源（我/AI），保留输入框已有草稿并追加引用行；引用摘要随本条消息一并发给模型。纯本地，不触网。"
+  "versionCode": 70,
+  "versionName": "1.33.15",
+  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.15.apk",
+  "size": 241034,
+  "md5": "84ca53b19c7d66ecfab865dce143df67",
+  "sha256": "616950ddd19753d17f3e2d522adda01193c90d12c48960e077f6df173b05e2ee",
+  "notes": "1.33.15：本地可观测计量——失败按鉴权/额度/限流/服务端/网络/超时/其他分类本机统计，用量页分类展示；回复完成按字符折算估算 token 累计；重置用量一并清零。纯本机留存，零上报。"
 }
