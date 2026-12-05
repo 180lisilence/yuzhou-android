@@ -1,9 +1,9 @@
 {
-  "versionCode": 81,
-  "versionName": "1.33.26",
-  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.26.apk",
+  "versionCode": 82,
+  "versionName": "1.33.27",
+  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.27.apk",
   "size": 249226,
-  "md5": "b76ec00693d44a2ac5d03490110b9d10",
-  "sha256": "685abd58279d5371f2ab0bf8269f65ba85c3bde2684c086cff1bd89182edeb74",
-  "notes": "1.33.26：移除界面写死的固定用户编号，本机标识改为首次启动生成后落盘复用的稳定短码，昵称不再携带虚构编号。"
+  "md5": "4560ff35510ff1203819a5f11348d9d5",
+  "sha256": "5e4d97cdc9a23bb88605206260405c09ef88b60b9375f480955c51831f17c6cd",
+  "notes": "1.33.27：安全加固——禁止全局明文流量、关闭整机备份导出、WebView 禁用混合内容并限制仅可访问官网域名，组件导出与文件提供方越权复查通过。"
 }
