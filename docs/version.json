@@ -1,9 +1,9 @@
 {
-  "versionCode": 82,
-  "versionName": "1.33.27",
-  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.27.apk",
+  "versionCode": 83,
+  "versionName": "1.33.28",
+  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.28.apk",
   "size": 249226,
-  "md5": "4560ff35510ff1203819a5f11348d9d5",
-  "sha256": "5e4d97cdc9a23bb88605206260405c09ef88b60b9375f480955c51831f17c6cd",
-  "notes": "1.33.27：安全加固——禁止全局明文流量、关闭整机备份导出、WebView 禁用混合内容并限制仅可访问官网域名，组件导出与文件提供方越权复查通过。"
+  "md5": "6df3767f1a27b8a3259a87a3d1d65fa6",
+  "sha256": "3e4a2acf9dd80ef3839941307029e6754258db6591a7a8fc2aa49eeb1ddbe28b",
+  "notes": "1.33.28：应用配置放行明文 HTTP 出站，连接本地模型网关 http 接口时不再被 Android 明文策略拦截。"
 }
