@@ -1,9 +1,9 @@
 {
-  "versionCode": 80,
-  "versionName": "1.33.25",
-  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.25.apk",
+  "versionCode": 81,
+  "versionName": "1.33.26",
+  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.26.apk",
   "size": 249226,
-  "md5": "eccf2298cecae59561341db7863a5f29",
-  "sha256": "c5ec8225ee5a8b46a205e52a224fd8bdc1cf6818df53d416710f338785bedd02",
-  "notes": "1.33.25：Markdown 图片语法 ![alt](url) 不再裸显，按可点击链接展示 alt 文本并可跳转原图地址。"
+  "md5": "b76ec00693d44a2ac5d03490110b9d10",
+  "sha256": "685abd58279d5371f2ab0bf8269f65ba85c3bde2684c086cff1bd89182edeb74",
+  "notes": "1.33.26：移除界面写死的固定用户编号，本机标识改为首次启动生成后落盘复用的稳定短码，昵称不再携带虚构编号。"
 }
