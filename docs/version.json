@@ -1,9 +1,9 @@
 {
-  "versionCode": 75,
-  "versionName": "1.33.20",
-  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.20.apk",
+  "versionCode": 76,
+  "versionName": "1.33.21",
+  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.21.apk",
   "size": 249226,
-  "md5": "e96d031b54897ea05f7fa40d7e70f75d",
-  "sha256": "1276ef58c1e0df00fc302199d753d0837196c3b522c250302d2943a1d5859528",
-  "notes": "1.33.20：操作日志全量埋点覆盖，进入页面、标签切换、设置项与开关、会话与消息全部动作、工具/通话/智能体/更新/协议等行为均记录；纯本机留存，不含 API Key 与对话正文，设置页可查看、复制、清空。"
+  "md5": "34c7ddb8389487688206c0480eb5c5d6",
+  "sha256": "9f36b21d951eb620616180fc430d8a8594ccc2359e3e100863b255df3ad28de2",
+  "notes": "1.33.21：Markdown 表格渲染——表头加粗高亮、分隔行置灰、数据行缩进，表格在对话里更易读。"
 }
