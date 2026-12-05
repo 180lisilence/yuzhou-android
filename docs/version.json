@@ -1,9 +1,9 @@
 {
-  "versionCode": 74,
-  "versionName": "1.33.19",
-  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.19.apk",
-  "size": 245130,
-  "md5": "81e41436b889acc8e6e64b03f7a01e53",
-  "sha256": "4d2fdb7585e61f662d39aea26aeabeb8076f3e00c191455e864dd162d672f77f",
-  "notes": "1.33.19：新增本机操作日志，与连接日志分开记录应用内行为（启动/会话新建打开删除/发送/导出/保存配置/重置用量等），只存本机、不含 Key 与正文；设置页可查看、复制、清空。"
+  "versionCode": 75,
+  "versionName": "1.33.20",
+  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.20.apk",
+  "size": 249226,
+  "md5": "e96d031b54897ea05f7fa40d7e70f75d",
+  "sha256": "1276ef58c1e0df00fc302199d753d0837196c3b522c250302d2943a1d5859528",
+  "notes": "1.33.20：操作日志全量埋点覆盖，进入页面、标签切换、设置项与开关、会话与消息全部动作、工具/通话/智能体/更新/协议等行为均记录；纯本机留存，不含 API Key 与对话正文，设置页可查看、复制、清空。"
 }
