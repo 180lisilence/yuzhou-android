@@ -1,9 +1,9 @@
 {
-  "versionCode": 79,
-  "versionName": "1.33.24",
-  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.24.apk",
+  "versionCode": 80,
+  "versionName": "1.33.25",
+  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.25.apk",
   "size": 249226,
-  "md5": "1cbee15f1e1c5790b5d4088325e8d0e3",
-  "sha256": "4148ad4be99e83210140599b2a7e762b7672fa6c2dbef71c62bd661cec92645f",
-  "notes": "1.33.24：使用统计开关真正生效——关闭后本机不再累计用量 token 与失败分类；开关更名为「本机使用统计」，统计仍纯本地留存、不上报。"
+  "md5": "eccf2298cecae59561341db7863a5f29",
+  "sha256": "c5ec8225ee5a8b46a205e52a224fd8bdc1cf6818df53d416710f338785bedd02",
+  "notes": "1.33.25：Markdown 图片语法 ![alt](url) 不再裸显，按可点击链接展示 alt 文本并可跳转原图地址。"
 }
