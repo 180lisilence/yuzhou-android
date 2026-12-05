@@ -1,9 +1,9 @@
 {
-  "versionCode": 77,
-  "versionName": "1.33.22",
-  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.22.apk",
+  "versionCode": 78,
+  "versionName": "1.33.23",
+  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.23.apk",
   "size": 249226,
-  "md5": "cee85c8db803c4a04efdea7a103e9410",
-  "sha256": "a613d3d6170bd8b64ef2161b3f7e5ab4761025eb5466f7759994fdf79587f363",
-  "notes": "1.33.22：附件本地解析扩展到 .xlsx / .pptx（OOXML），表格与幻灯片正文可直接带入对话；仍为纯本地抽取，不上传二进制。"
+  "md5": "494e70452d81332a3764c484a1ecc5bd",
+  "sha256": "f0744ccc19a63393a72ecaa5157296df673d7d8142c7d58e3850584b0a488e4f",
+  "notes": "1.33.23：Markdown 补斜体（*x* / _x_）与分割线渲染，加粗、代码、引用等既有样式不受影响。"
 }
