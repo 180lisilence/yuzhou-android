@@ -1,9 +1,9 @@
 {
-  "versionCode": 72,
-  "versionName": "1.33.17",
-  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.17.apk",
-  "size": 241034,
-  "md5": "742d4d638ed98f51a294ed5d95893c9e",
-  "sha256": "c0d706181115f9bcfe087d6bf620460b1c5b7e3c0611de5db257e184a505c618",
-  "notes": "1.33.17：会话导出补 CSV 表格格式——序号/角色/时间/内容，RFC4180 转义并带 UTF-8 BOM，便于表格软件打开；与 MD/TXT/HTML 导出并列。纯本地拼装。"
+  "versionCode": 73,
+  "versionName": "1.33.18",
+  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.18.apk",
+  "size": 245130,
+  "md5": "f79335ca490ac0de1df7becaeb8afb16",
+  "sha256": "ce38c93fbe4d175241741c3b6602f8f32b31ad932c3598f7d1b85dd6057cfa57",
+  "notes": "1.33.18：首次启动按模板弹协议概要（同意进入 / 不同意并退出，同意后不再弹）；原收尾公告改为联网更新公告，启动时拉站点静态 notice.json 按版本去重展示，失败静默降级。"
 }
