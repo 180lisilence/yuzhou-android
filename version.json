@@ -1,9 +1,9 @@
 {
-  "versionCode": 73,
-  "versionName": "1.33.18",
-  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.18.apk",
+  "versionCode": 74,
+  "versionName": "1.33.19",
+  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.19.apk",
   "size": 245130,
-  "md5": "f79335ca490ac0de1df7becaeb8afb16",
-  "sha256": "ce38c93fbe4d175241741c3b6602f8f32b31ad932c3598f7d1b85dd6057cfa57",
-  "notes": "1.33.18：首次启动按模板弹协议概要（同意进入 / 不同意并退出，同意后不再弹）；原收尾公告改为联网更新公告，启动时拉站点静态 notice.json 按版本去重展示，失败静默降级。"
+  "md5": "81e41436b889acc8e6e64b03f7a01e53",
+  "sha256": "4d2fdb7585e61f662d39aea26aeabeb8076f3e00c191455e864dd162d672f77f",
+  "notes": "1.33.19：新增本机操作日志，与连接日志分开记录应用内行为（启动/会话新建打开删除/发送/导出/保存配置/重置用量等），只存本机、不含 Key 与正文；设置页可查看、复制、清空。"
 }
