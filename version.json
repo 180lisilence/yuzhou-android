@@ -1,9 +1,9 @@
 {
-  "versionCode": 67,
-  "versionName": "1.33.12",
-  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.12.apk",
+  "versionCode": 68,
+  "versionName": "1.33.13",
+  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.13.apk",
   "size": 236938,
-  "md5": "2a2fd9a681fab72187229caa8f3119af",
-  "sha256": "d540c3e23368caa1e662eca56e0ebb16d51285bbfd8f71a293abf01431455e99",
-  "notes": "1.33.12：本地离线排队补发——网络不可达、超时、5xx、限流等可恢复失败会落本地待补发队列，回到该对话自动重放（最多 2 次），成功后清队；Key/地址/鉴权类错误不排队，仍可手动点击重试；队列只存本机，不经自有后端。"
+  "md5": "c6747cee6f1032f2e79117eedde22fe6",
+  "sha256": "536875a06e7c72ee9e6d5409882e8a33d6b06409f71a91e07d193c2591deb510",
+  "notes": "1.33.13：上下文占用提示——会话顶部显示当前上下文字数与条数及占用比例，六成转橙、八成五转红并提示接近上限；纯本地计量，不调接口、不上传数据。"
 }
