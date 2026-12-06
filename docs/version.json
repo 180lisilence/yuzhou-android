@@ -1,9 +1,9 @@
 {
-  "versionCode": 85,
-  "versionName": "1.33.30",
-  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.30.apk",
+  "versionCode": 86,
+  "versionName": "1.33.31",
+  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.31.apk",
   "size": 257418,
-  "md5": "dc2a8b77beaea3eab3bccaa0ae897a79",
-  "sha256": "bf3151686327431962a3d6167f7a0ac0ac7d11c72f0bd107248d9835b5e92394",
-  "notes": "1.33.30：接入服务端双角色令牌准入登录：普通用户凭一次性口令注册领取令牌登录，管理员持固定令牌进入后台；对话记录仅存本机；退出保留本机令牌、注销作废令牌、异地登录顶下线校验。"
+  "md5": "88ea71c47ff512dbcb83489a6fff7fe5",
+  "sha256": "d5401973a8748e39336323f91efc519d42571c9332aa48e36defa786fd1e2187",
+  "notes": "1.33.31：修复退出登录后清理后台再进入仍免登录直进主页的问题；退出即清除本机登录凭证并回到登录页，再次进入需重新粘贴令牌，本地对话记录保留。"
 }
