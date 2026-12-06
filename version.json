@@ -1,9 +1,9 @@
 {
-  "versionCode": 86,
-  "versionName": "1.33.31",
-  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.31.apk",
+  "versionCode": 87,
+  "versionName": "1.33.32",
+  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.32.apk",
   "size": 257418,
-  "md5": "88ea71c47ff512dbcb83489a6fff7fe5",
-  "sha256": "d5401973a8748e39336323f91efc519d42571c9332aa48e36defa786fd1e2187",
-  "notes": "1.33.31：修复退出登录后清理后台再进入仍免登录直进主页的问题；退出即清除本机登录凭证并回到登录页，再次进入需重新粘贴令牌，本地对话记录保留。"
+  "md5": "349b4582446ba8b93d9f3dc571fa3b55",
+  "sha256": "3747396822e4b735ddc45021336c2f4242171a0b5f0c5b8dd3c7ef1b469e633e",
+  "notes": "1.33.32：登录页补充品牌标识（徽标、应用名与简介），底部新增本地留存、隐私优先、多模型对话特性标签与版本号，收敛过大留白；适配墨航、素纸、豆包三套主题。"
 }
