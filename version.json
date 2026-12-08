@@ -1,9 +1,9 @@
 {
-  "versionCode": 87,
-  "versionName": "1.33.32",
-  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.32.apk",
+  "versionCode": 88,
+  "versionName": "1.33.33",
+  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.33.apk",
   "size": 257418,
-  "md5": "349b4582446ba8b93d9f3dc571fa3b55",
-  "sha256": "3747396822e4b735ddc45021336c2f4242171a0b5f0c5b8dd3c7ef1b469e633e",
-  "notes": "1.33.32：登录页补充品牌标识（徽标、应用名与简介），底部新增本地留存、隐私优先、多模型对话特性标签与版本号，收敛过大留白；适配墨航、素纸、豆包三套主题。"
+  "md5": "960062428a074d46050964c39c43cee9",
+  "sha256": "f9bc42431f1eb7f4871cdc994690594ed7bcb156de7f50142016caa5839ee3a1",
+  "notes": "1.33.33：令牌输入框右侧新增粘贴按钮，点击读取剪贴板自动填充；移除登录页左上角返回箭头。"
 }
