@@ -1,9 +1,9 @@
 {
-  "versionCode": 88,
-  "versionName": "1.33.33",
-  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.33.apk",
-  "size": 257418,
-  "md5": "960062428a074d46050964c39c43cee9",
-  "sha256": "f9bc42431f1eb7f4871cdc994690594ed7bcb156de7f50142016caa5839ee3a1",
-  "notes": "1.33.33：令牌输入框右侧新增粘贴按钮，点击读取剪贴板自动填充；移除登录页左上角返回箭头。"
+  "versionCode": 89,
+  "versionName": "1.33.34",
+  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.34.apk",
+  "size": 253322,
+  "md5": "4e45e0e70a14c08e9c86bd0894e0faa2",
+  "sha256": "b69c9b1fe8fc9e33287844f56ee42589a0dca79e72752c3c6764642c9eac8140",
+  "notes": "1.33.34：修复大图预览 OOM 与位图回收；空回复可重试、思考过程重进会话仍保留；流式输出更流畅，日志写入不卡界面；检索线程可取消、网络流可靠关闭、数据库连接复用；关键报错接入日志。"
 }
