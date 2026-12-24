@@ -1,9 +1,9 @@
 {
-  "versionCode": 89,
-  "versionName": "1.33.34",
-  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.34.apk",
-  "size": 253322,
-  "md5": "4e45e0e70a14c08e9c86bd0894e0faa2",
-  "sha256": "b69c9b1fe8fc9e33287844f56ee42589a0dca79e72752c3c6764642c9eac8140",
-  "notes": "1.33.34：修复大图预览 OOM 与位图回收；空回复可重试、思考过程重进会话仍保留；流式输出更流畅，日志写入不卡界面；检索线程可取消、网络流可靠关闭、数据库连接复用；关键报错接入日志。"
+  "versionCode": 90,
+  "versionName": "1.33.35",
+  "url": "https://180lisilence.github.io/yuzhou-android/yuzhou-1.33.35.apk",
+  "size": 265610,
+  "md5": "bcbfe6faa8cd772624aaf0bcc77a3b7b",
+  "sha256": "65903079cf1b17e83cdede0edd59ac96a601d390c6cce1e0739da784898b2440",
+  "notes": "1.33.35：链接与图片地址仅放行 http/https，拦截自定义协议；断网/超时不再误踢回登录；本地会话存储加锁防并发覆盖；图片改存私有持久目录并限 8MB；发送入口防并发重复并停旧流；消息按主键删除避免同文本误删；上下文角标与会话搜索防抖；生成参数非法值给出提示；文档解压防 zip 炸弹；导出恢复句柄收尾；生图错误按网络归类；增量补丁更新接线；检索流补关闭。"
 }
